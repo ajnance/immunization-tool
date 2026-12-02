@@ -30,7 +30,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: immunization-tool-build/package-lock.json
-      - run: npm ci
+      # npm ci rejects the macOS-made lock file on Linux (optional platform packages), so install instead.
+      - run: npm install --no-audit --no-fund
       - run: npm run build-storybook
       - uses: actions/upload-pages-artifact@v3
         with:
