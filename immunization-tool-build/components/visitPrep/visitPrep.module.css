@@ -150,18 +150,6 @@ so a long question wraps below them. */
 }
 
 /* A section title with a button at the right ("Add a question +"). */
-.sectionHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-/* The button stays on the title's line; on a narrow phone the title wraps instead. */
-.sectionHead h2 {
-  min-width: 0;
-  margin: 0;
-}
 /* A question's text, its answer (if any) and "Add answer" / "Edit answer" below. */
 .qBody {
   display: flex;

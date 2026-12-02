@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
-import { ButtonLink } from '../../atoms/Button';
+import { Button, ButtonLink } from '../../atoms/Button';
 import { CountTile, CountTiles } from '../../molecules/CountTile';
 import { Tabs } from '../../molecules/Tabs';
 import { DoseCard, DoseCards } from '../../organisms/DoseCard';
@@ -9,7 +9,7 @@ import { sampleChild } from '../../sampleData';
 import { PlusIcon } from '@/components/shell/icons';
 import { AppFrame } from '../AppFrame';
 import { footer, header, tabBar } from '../_parts';
-import { PageHeader, ScreenTemplate } from './ScreenTemplate';
+import { PageHeader, ScreenTemplate, SectionHeader } from './ScreenTemplate';
 
 const meta = { title: 'Templates/Screen', component: ScreenTemplate, parameters: { layout: 'fullscreen' } } satisfies Meta<typeof ScreenTemplate>;
 export default meta;
@@ -88,9 +88,9 @@ export const Simple: Story = {
           <h2>Due now</h2>
           <p>Sections are 32px apart.</p>
         </section>
-        <section>
-          <h2>Questions and notes</h2>
-          <p>Each section has an h2.</p>
+        <section aria-labelledby="story-questions">
+          <SectionHeader title="Questions and notes" titleId="story-questions" actions={<Button icon={PlusIcon}>Add a question</Button>} />
+          <p>Each section has an h2. A SectionHeader puts its buttons under the h2 on a phone.</p>
         </section>
       </ScreenTemplate>
     </AppFrame>

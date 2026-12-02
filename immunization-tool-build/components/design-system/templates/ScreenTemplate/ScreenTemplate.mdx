@@ -6,7 +6,7 @@ import * as Stories from './ScreenTemplate.stories';
 # Screen
 
 The layout of every **tab screen**: Home, a child's page, Visit Prep, Vaccines & Guides, a vaccine or guide page, Settings, Add to record.
-Code: `components/design-system/templates/ScreenTemplate` (**ScreenTemplate** and **PageHeader**), inside the **App frame**.
+Code: `components/design-system/templates/ScreenTemplate` (**ScreenTemplate**, **PageHeader** and **SectionHeader**), inside the **App frame**.
 
 <Canvas of={Stories.ChildPage} />
 
@@ -14,13 +14,14 @@ Code: `components/design-system/templates/ScreenTemplate` (**ScreenTemplate** an
 
 1. **App header** with the child switcher (when the screen is about one child).
 2. **PageHeader**: optional back link → optional eyebrow → **h1** with actions on the right → optional intro → anything under it (Tabs), 16px below.
-3. **Sections**, each with an **h2**, **32px apart**.
+3. **Sections**, each with an **h2**, **32px apart**. A section with its own buttons (Add a question +) uses **SectionHeader**.
 4. **Brand footer**, then the **Tab bar** fixed at the bottom.
 
 ## Rules
 
 - **One h1 per screen**, the PageHeader's title. Section headings are h2, sub-sections h3.
-- **Actions** in the header are for the whole screen (Add Record +, Print): at most one primary, wrapping under the title on narrow screens.
+- **Actions** in the header are for the whole screen (Add Record +, Print): at most one primary.
+- **A heading and buttons on one line** (PageHeader's h1, SectionHeader's h2): on a phone (under 768px) the buttons always go on the next line, under the heading and left-aligned; from 768px they sit at the heading's right. Never squeeze a heading to fit a button beside it.
 - **Back link** only on detail pages reached from a list (a vaccine, a guide, Delayed vaccines, Past questions). It goes back in history when it can.
 - **Tabs** go under the title in the PageHeader; their panels are the sections.
 - The tab bar marks the screen's tab. Screens never have an Action bar, except Add to record, which is a page with a Cancel bar instead of the tab bar.

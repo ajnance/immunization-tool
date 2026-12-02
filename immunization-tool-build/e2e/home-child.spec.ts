@@ -391,7 +391,7 @@ test('Open Questions says so when no child has an open question', async ({ page 
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(0);
 });
 
-test('child page: Add Record + and Print sit beside the name; no Given count', async ({ page }) => {
+test('child page: Add Record + and Print sit under the name on a phone; no Given count', async ({ page }) => {
   await logIn(page);
   await card(page, 'Maya').click();
   const h1 = page.getByRole('heading', { level: 1, name: 'Maya' });
@@ -401,10 +401,11 @@ test('child page: Add Record + and Print sit beside the name; no Given count', a
   await expect(add).toHaveAttribute('href', /\/add\?from=/);
   await expect(print).toHaveAttribute('href', /\/record$/);
   const [hb, ab, pb] = [await h1.boundingBox(), await add.boundingBox(), await print.boundingBox()];
-  for (const b of [ab!, pb!]) {
-    expect(Math.abs(hb!.y + hb!.height / 2 - (b.y + b.height / 2))).toBeLessThan(12);
-    expect(b.x).toBeGreaterThan(hb!.x + hb!.width);
-  }
+  // On a phone the buttons go on the next line, under the name: Add Record + first, Print beside it.
+  for (const b of [ab!, pb!]) expect(b.y).toBeGreaterThanOrEqual(hb!.y + hb!.height - 1);
+  expect(Math.abs(ab!.x - hb!.x)).toBeLessThan(2);
+  expect(Math.abs(ab!.y - pb!.y)).toBeLessThan(2);
+  expect(pb!.x).toBeGreaterThan(ab!.x + ab!.width);
   const summary = page.getByRole('region', { name: 'Vaccine summary' });
   await expect(summary.getByText('Given', { exact: true })).toHaveCount(0);
   await expect(summary.getByText('Due now', { exact: true })).toBeVisible();

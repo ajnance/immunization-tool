@@ -29,7 +29,7 @@ import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
 import { TextArea } from '@/components/design-system/atoms/FormControl';
 import { FieldMessage } from '@/components/design-system/atoms/FieldText';
 import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
-import { PageHeader, ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
+import { PageHeader, ScreenTemplate, SectionHeader } from '@/components/design-system/templates/ScreenTemplate';
 
 export function VisitPrepScreen() {
   const t = useTranslations('visitPrep');
@@ -132,21 +132,24 @@ function VisitPrep({ child }: { child: SetUpChild }) {
       </section>
 
       <section className={s.section} aria-labelledby="vp-questions">
-        {/* Title with "Add a question +" at the right; it opens Home's question popup with this child picked. */}
-        <div className={s.sectionHead}>
-          <h2 id="vp-questions">{t('questionsTitle')}</h2>
-          <Button
-            className="no-print"
-            icon={PlusIcon}
-            aria-haspopup="dialog"
-            onClick={() => {
-              setSaved(null);
-              setAsking(true);
-            }}
-          >
-            {t('addLabel')}
-          </Button>
-        </div>
+        {/* Title with "Add a question +" (under it on a phone); it opens Home's question popup with this child picked. */}
+        <SectionHeader
+          title={t('questionsTitle')}
+          titleId="vp-questions"
+          actions={
+            <Button
+              className="no-print"
+              icon={PlusIcon}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setSaved(null);
+                setAsking(true);
+              }}
+            >
+              {t('addLabel')}
+            </Button>
+          }
+        />
         <QuestionGroups child={child} record={record} questions={open} />
         {/* Resolved questions (with their answers) are on their own page. */}
         <TextLink href={`/visit-prep/past?child=${child.id}`} standalone className={`${s.pastLink} no-print`}>

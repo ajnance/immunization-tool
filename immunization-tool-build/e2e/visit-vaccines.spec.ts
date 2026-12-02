@@ -233,11 +233,11 @@ test('Visit Prep: set the appointment, see what is likely due, add / edit / reso
   await expect(page.getByRole('button', { name: 'Print', exact: true }).filter({ visible: true })).toBeVisible();
 
   const qs = page.getByRole('region', { name: 'Questions and notes' });
-  // Add a general question: "Add a question +" beside the title opens Home's popup, with Maya picked.
+  // Add a general question: "Add a question +" (under the title on a phone) opens Home's popup, with Maya picked.
   const add = qs.getByRole('button', { name: 'Add a question' });
   const [hb, ab] = [await qs.getByRole('heading', { level: 2, name: 'Questions and notes' }).boundingBox(), await add.boundingBox()];
-  expect(Math.abs(hb!.y + hb!.height / 2 - (ab!.y + ab!.height / 2))).toBeLessThan(12); // same line…
-  expect(ab!.x + ab!.width).toBeGreaterThan(page.viewportSize()!.width - 40); // …at the right
+  expect(ab!.y).toBeGreaterThanOrEqual(hb!.y + hb!.height - 1); // on the next line…
+  expect(Math.abs(ab!.x - hb!.x)).toBeLessThan(2); // …left-aligned with the title
   await expect(qs.getByRole('textbox')).toHaveCount(0); // no form on the page
   await add.click();
   const d = page.getByTestId('question-dialog');

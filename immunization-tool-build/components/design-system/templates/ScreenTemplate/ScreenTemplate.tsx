@@ -18,7 +18,7 @@ export interface PageHeaderProps {
   /** The h1 text. */
   title: ReactNode;
   titleId?: string;
-  /** Buttons at the title's right (Add Record +, Print); they wrap under it on narrow screens. */
+  /** Buttons for the whole screen (Add Record +, Print): under the title on a phone, at its right from 768px. */
   actions?: ReactNode;
   /** A sentence under the title. */
   intro?: ReactNode;
@@ -40,5 +40,24 @@ export function PageHeader({ back, eyebrow, title, titleId, actions, intro, chil
       {intro && <p className={s.intro}>{intro}</p>}
       {children && <div className={s.below}>{children}</div>}
     </header>
+  );
+}
+
+export interface SectionHeaderProps {
+  /** The h2 text. */
+  title: ReactNode;
+  /** The h2's id, for the section's aria-labelledby. */
+  titleId?: string;
+  /** Buttons for this section (Add a question +): under the heading on a phone, at its right from 768px. */
+  actions: ReactNode;
+}
+
+/** A section's h2 with buttons on the same line (on a phone, the buttons go under it). */
+export function SectionHeader({ title, titleId, actions }: SectionHeaderProps) {
+  return (
+    <div className={`${s.titleRow} ${s.sectionHeader}`}>
+      <h2 id={titleId}>{title}</h2>
+      <div className={s.actions}>{actions}</div>
+    </div>
   );
 }

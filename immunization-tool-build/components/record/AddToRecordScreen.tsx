@@ -32,7 +32,7 @@ import { FormField } from '@/components/design-system/molecules/FormField';
 import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
 import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
 import { ActionBar } from '@/components/design-system/organisms/ActionBar';
-import { ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
+import { ScreenTemplate, PageHeader } from '@/components/design-system/templates/ScreenTemplate';
 
 const QUICK = 4;
 
@@ -171,10 +171,7 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
 
   return (
     <ScreenTemplate>
-      <header className={s.titleRow}>
-        <h1>{t('title', { name: childName })}</h1>
-        <ButtonLink href={`${base}/add/scan`}>{t('scan')}</ButtonLink>
-      </header>
+      <PageHeader title={t('title', { name: childName })} actions={<ButtonLink href={`${base}/add/scan`}>{t('scan')}</ButtonLink>} />
 
       <FormField>
         <FieldLabel htmlFor={`${uid}-q`}>{t('searchLabel')}</FieldLabel>
