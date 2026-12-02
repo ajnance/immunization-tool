@@ -1,0 +1,27 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './ViewSwitch.stories';
+
+<Meta of={Stories} />
+
+# View switch
+
+Show **the same content another way**. Code: `components/design-system/molecules/ViewSwitch`.
+A group of toggle buttons (`aria-pressed`), not tabs.
+
+<Canvas of={Stories.TimelineList} />
+
+## Options
+
+| Option              | Values                                  |
+| ------------------- | --------------------------------------- |
+| `label`             | what it switches, read out ("View")     |
+| `options`           | `{ value, label, icon? }` for each view |
+| `value`, `onChange` | the selected view and its setter        |
+
+## Rules
+
+- **Two options** with an icon each, so it doesn't look like another set of tabs: Timeline · List.
+- Left-aligned, small, just above the content it changes.
+- The default view (Timeline) isn't in the URL; the other is (`?view=list`), so it survives a trip to Dose Edit and back.
+- Selected: raised (white with a strong border) and `aria-pressed="true"`.
+- Different content belongs in **Tabs**, not here.

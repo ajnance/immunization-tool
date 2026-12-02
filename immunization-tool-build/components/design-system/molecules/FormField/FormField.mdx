@@ -1,0 +1,26 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './FormField.stories';
+
+<Meta of={Stories} />
+
+# Form field
+
+One control with its label, hint and message. Code: `components/design-system/molecules/FormField`.
+Built from: **FieldLabel**, a form control (**Input**, **TextArea** or **Select**), **FieldHint**, **FieldMessage**.
+
+`FormField` is the container: it stacks its children 4px apart. Put the atoms inside in order.
+
+<Canvas of={Stories.WithError} />
+
+## Rules
+
+- **Order**: FieldLabel → (FieldHint, when it explains what to enter) → control → (FieldHint, when it's a note about the answer) → FieldMessage.
+- Every control has a **FieldLabel** with `htmlFor` matching the control's `id`.
+- The control's `aria-describedby` lists the hint's and the message's ids.
+- Set `aria-invalid` and show the **FieldMessage** only after the person tries to save.
+- Fields in a form are **16px** apart (`--space-4`): that's the form's gap, not the field's.
+- A group of controls that answers one question (Date fields, choices) is a fieldset, not a FormField.
+
+<Canvas of={Stories.Basic} />
+<Canvas of={Stories.WithHint} />
+<Canvas of={Stories.InAForm} />

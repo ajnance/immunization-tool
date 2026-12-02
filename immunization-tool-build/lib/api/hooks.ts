@@ -160,8 +160,7 @@ export function useUpdateChild() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Patch<Child> }) => api.children.patch(id, patch),
-    onSuccess: (child) =>
-      qc.setQueryData<Child[]>(queryKeys.children, (old = []) => old.map((c) => (c.id === child.id ? child : c))),
+    onSuccess: (child) => qc.setQueryData<Child[]>(queryKeys.children, (old = []) => old.map((c) => (c.id === child.id ? child : c))),
     onError: (e) => {
       if (e instanceof ApiError && e.isConflict) qc.invalidateQueries({ queryKey: queryKeys.children });
     },
@@ -172,17 +171,11 @@ export function useReminders(enabled = true) {
   return useQuery({ queryKey: queryKeys.reminders, queryFn: api.reminders.get, enabled });
 }
 
-/** Turn reminders for one child on or off (1c, Settings). Keeps the rest of the prefs. */
-export function useSetChildReminders() {
+/** Save the whole reminder preferences (1d Reminders). */
+export function useSaveReminders() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ childId, on }: { childId: string; on: boolean }) => {
-      const prefs: ReminderPrefs =
-        qc.getQueryData<ReminderPrefs>(queryKeys.reminders) ??
-        (await qc.fetchQuery({ queryKey: queryKeys.reminders, queryFn: api.reminders.get }));
-      if (!!prefs.perChild[childId] === on) return prefs; // nothing to change
-      return api.reminders.put({ ...prefs, perChild: { ...prefs.perChild, [childId]: on } });
-    },
+    mutationFn: (prefs: ReminderPrefs) => api.reminders.put(prefs),
     onSuccess: (prefs) => qc.setQueryData(queryKeys.reminders, prefs),
     onError: (e) => {
       if (e instanceof ApiError && e.isConflict) qc.invalidateQueries({ queryKey: queryKeys.reminders });

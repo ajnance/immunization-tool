@@ -1,0 +1,18 @@
+/* Template · App frame. Mobile first: content 16px from the edges, at most --content-max wide. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+/* A screen with an Action bar: keep the logos clear of it. The bar publishes its own height (--action-bar-height), so
+   no route has to declare it and a taller bar (a summary line, stacked buttons) is covered too. */
+.frame:has([data-action-bar]) .footer {
+  padding-bottom: var(--action-bar-height, 70px);
+}

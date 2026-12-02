@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Layout" />
+
+# Layout
+
+| Token                          | Value                         | Rule                                                     |
+| ------------------------------ | ----------------------------- | -------------------------------------------------------- |
+| `--touch-target`               | 44px                          | Minimum height and width of anything tappable            |
+| `--content-max`                | 640px                         | Maximum width of a screen's content                      |
+| `--header-max`                 | 1120px                        | Maximum width of the header on large screens             |
+| `--tabbar-height`              | 64px                          | Height of the bottom tab bar; content leaves room for it |
+| `--safe-bottom` / `--safe-top` | device                        | Padding for phone notches and home indicators            |
+| `--motion-fast`                | 150ms (0 with reduced motion) | The only animation duration                              |
+
+## Rules
+
+- Design at **375px** first. At 768px and wider, the header lays out in one row and content stays within `--content-max`.
+- Screens with a tab bar (Home, Schedule, Visit Prep, Vaccines & Guides) never also show a bottom action bar.
+- Forms (Dose Edit, Add a custom vaccine, Edit profile…) hide the tab bar and the child selector, and show a fixed **bottom action bar** (Cancel / Save).
+- Respect `prefers-reduced-motion`: use `--motion-fast`, which becomes 0.

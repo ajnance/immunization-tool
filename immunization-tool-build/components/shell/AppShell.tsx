@@ -1,7 +1,6 @@
 'use client';
 // Frame for every screen: sample-data banner, child selector or editing
 // banner, content, and the bottom tab bar, all decided by lib/routes.ts.
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
@@ -13,13 +12,14 @@ import { entryPath } from '@/lib/config';
 import { guard } from '@/lib/guards';
 import { routeMeta } from '@/lib/routes';
 import { ChildSelector } from './ChildSelector';
-import { EditingBanner } from './EditingBanner';
 import { SampleDataBanner } from './SampleDataBanner';
 import { SelectedChildProvider, useSelectedChild } from './SelectedChild';
-import { BrandFooter } from './BrandFooter';
+import { BrandFooter } from '@/components/design-system/organisms/BrandFooter';
+import { AppHeader } from '@/components/design-system/organisms/AppHeader';
 import { useTrackInAppHistory } from './inAppHistory';
 import { TabBar } from './TabBar';
-import s from './shell.module.css';
+import { ButtonLink } from '@/components/design-system/atoms/Button';
+import { AppFrame } from '@/components/design-system/templates/AppFrame';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -27,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const t = useTranslations('app');
   const tBrand = useTranslations('brand');
+  const tTabs = useTranslations('tabs');
   const meta = routeMeta(pathname);
   useTrackInAppHistory();
   const accountQ = useAccount();
@@ -53,46 +54,39 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const ready = !failed && decision.kind === 'render';
   const showTabs = ready && signedIn && meta?.kind === 'page' && meta.tab !== null && !meta.actionBar;
-  // Forms and 4a have a fixed action bar at the bottom; keep the logo footer clear of it.
-  const bottomBar = ready && signedIn && !showTabs && (meta?.kind === 'form' || !!meta?.actionBar);
 
   return (
     <SelectedChildProvider enabled={signedIn}>
-      <a href="#main" className="skip-link">
-        {t('skipToContent')}
-      </a>
-      <div className={s.frame}>
-        <header className={s.top}>
-          <SampleDataBanner />
-          <OfflineBanner />
-          <div className={s.brandBar}>
-            <div className={s.brandInner}>
-              <Link href="/" className={s.brand}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- static brand art */}
-                <img src="/brand/healthychildren.svg" alt={tBrand('healthyChildren')} className={s.brandLogo} width={350} height={55} />
-                <span className={s.product}>{t('name')}</span>
-              </Link>
-              {ready && meta?.selector && meta.kind !== 'form' && <ChildSelector />}
-            </div>
-          </div>
-        </header>
-        {ready && meta?.selector && meta.kind === 'form' && (
-          <div className={s.editingBar}>
-            <EditingBanner />
-          </div>
+      <AppFrame
+        skipLabel={t('skipToContent')}
+        screen={meta?.screen}
+        header={
+          <AppHeader
+            banners={
+              <>
+                {/* No dev/sample banner on the reminders screens (1d, 8a). */}
+                {meta?.screen !== '1d' && meta?.screen !== '8a' && <SampleDataBanner />}
+                <OfflineBanner />
+              </>
+            }
+            productName={t('name')}
+            logoAlt={tBrand('healthyChildren')}
+            // Signed-in pages: the child switcher (where the route has one) and Settings.
+            switcher={ready && signedIn && meta?.kind === 'page' && meta.selector ? <ChildSelector /> : undefined}
+            settings={ready && signedIn && meta?.kind === 'page' ? { label: tTabs('settings'), active: meta.tab === 'settings' } : undefined}
+          />
+        }
+        footer={<BrandFooter hcAlt={tBrand('healthyChildren')} aapAlt={tBrand('aap')} clearance={showTabs ? 'tabBar' : 'none'} />}
+        tabBar={showTabs ? <TabBar active={meta!.tab} /> : undefined}
+      >
+        {failed ? (
+          <LoadError onRetry={() => failed.refetch()} offline={failed.error instanceof ApiError && failed.error.kind === 'network'} />
+        ) : ready ? (
+          <ChildGate>{children}</ChildGate>
+        ) : (
+          <Loading />
         )}
-        <main id="main" className={s.main} data-screen={meta?.screen}>
-          {failed ? (
-            <LoadError onRetry={() => failed.refetch()} offline={failed.error instanceof ApiError && failed.error.kind === 'network'} />
-          ) : ready ? (
-            <ChildGate>{children}</ChildGate>
-          ) : (
-            <Loading />
-          )}
-        </main>
-        <BrandFooter withTabs={showTabs} withBar={bottomBar} />
-        {showTabs && <TabBar active={meta!.tab} />}
-      </div>
+      </AppFrame>
     </SelectedChildProvider>
   );
 }
@@ -105,9 +99,9 @@ function ChildGate({ children }: { children: ReactNode }) {
   return (
     <section>
       <h1>{t('childTitle')}</h1>
-      <Link href="/" className="btn btn-primary">
+      <ButtonLink href="/" variant="primary">
         {t('home')}
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

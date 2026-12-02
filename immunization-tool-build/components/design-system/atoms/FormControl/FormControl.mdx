@@ -1,0 +1,55 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './FormControl.stories';
+
+<Meta of={Stories} />
+
+# Form controls
+
+**Input**, **TextArea** and **Select** share one look. Code: `components/design-system/atoms/FormControl`.
+They pass every native attribute through (`id`, `value`, `onChange`, `type`, `inputMode`, `aria-*`), and forward a `ref` so a form can focus the first field with an error.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Component | Option         | Values           | Default |
+| --------- | -------------- | ---------------- | ------- |
+| Input     | `appearance`   | default · filled | default |
+| TextArea  | `size`         | md · sm          | md      |
+| Select    | `appearance`   | default · pill   | default |
+| all       | `aria-invalid` | true · false     | false   |
+| all       | `disabled`     | true · false     | false   |
+
+## Rules: which control
+
+| Control      | Use for                                                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Input**    | One line: a name, a year, an email, a phone number, a search. Set `type` and `inputMode` (`numeric` for a year) so phones show the right keyboard. |
+| **TextArea** | Free text that can run several lines: notes, questions, answers, medical conditions.                                                               |
+| **Select**   | Pick one from a long list (more than about 5: month, vaccine, language). For 2–5 options, use radio choices.                                       |
+
+- Dates are never one text box: use **Date fields** (a molecule: month Select + year Input, sometimes day).
+
+## Rules: states
+
+<Canvas of={Stories.InputStates} />
+
+- **invalid**: set `aria-invalid` after the person tries to save, never while they're still typing. The border turns 2px charcoal, and a **FieldMessage** with the error is linked by `aria-describedby`.
+- **disabled**: only while saving. Don't disable a field to say "not allowed"; hide it or explain why.
+- Focus shows a 3px charcoal outline.
+
+## Rules: appearance and size
+
+<Canvas of={Stories.TextAreaSizes} />
+<Canvas of={Stories.SelectAppearances} />
+
+- **Input filled** only on **Log in**, to match HealthyChildren.org's sign-in. Every other input is default.
+- **TextArea md** (88px) for new text; **sm** (72px) when editing a short item in place (a question on Visit Prep). Both can be dragged taller.
+- **Select pill** only for a setting that applies as soon as it's chosen, shown on its own (Settings › Language). Form selects are default.
+
+## Rules: content and accessibility
+
+- Every control has a visible **FieldLabel** tied with `htmlFor`/`id`. No placeholder-only fields; placeholders aren't used.
+- Help goes in a **FieldHint** under the label, linked with `aria-describedby`.
+- Minimum height 44px (built in). Text is 16px so phones don't zoom on focus.

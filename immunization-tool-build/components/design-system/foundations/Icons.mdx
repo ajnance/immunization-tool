@@ -1,0 +1,16 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { IconGallery } from './Tokens';
+
+<Meta title="Foundations/Icons" />
+
+# Icons
+
+Line icons in `components/shell/icons.tsx`: 24 × 24 viewBox, 2px stroke, round caps, `currentColor`.
+
+## Rules
+
+- Icons are **decorative**: always paired with visible text, so they're `aria-hidden`. An icon-only button needs an `aria-label` (e.g. "Close notice").
+- Sizes: 14px in chips, 16px in buttons, 20px in rows and close buttons, 24px in the tab bar.
+- One icon per meaning: Check = given/done, Clock = due, Alert = overdue, Question = needs info, Calendar = upcoming, Pause = delayed, Dash = no action.
+
+<IconGallery />

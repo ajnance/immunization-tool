@@ -1,0 +1,31 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './Notice.stories';
+
+<Meta of={Stories} />
+
+# Notice
+
+A short, timely message at the top of a screen. Code: `components/design-system/molecules/Notice`.
+Built from: text, an optional **TextLink**, and an optional **IconButton** (close).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Option       | Values                                 | Default  |
+| ------------ | -------------------------------------- | -------- |
+| `children`   | the message (may end with a TextLink)  | required |
+| `onClose`    | a function; shows the close (X)        | none     |
+| `closeLabel` | "Close notice" (required with onClose) | none     |
+
+## Rules
+
+- For **news that applies to everyone** right now: a schedule update, flu season. Not for errors (FormError) or results of an action (Toast).
+- **At most two** at a time, at the top of Home, above the action buttons.
+- **One or two sentences**, with at most one link at the end ("See what changed").
+- **Closable** when it's informational; closing hides it for the rest of the session. Leave out the close only when it must stay until the condition ends.
+- Uses `role="note"`, so it isn't announced as an alert.
+
+<Canvas of={Stories.WithLink} />
+<Canvas of={Stories.NotClosable} />

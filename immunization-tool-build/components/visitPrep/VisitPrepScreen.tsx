@@ -11,12 +11,12 @@ import { useGate } from '@/components/states/States';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
-import { DoseChip } from '@/components/schedule/DoseChip';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
+import { DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
 import { QuestionDialog } from '@/components/home/QuickActions';
-import { AlertIcon, PlusIcon } from '@/components/shell/icons';
-import { Toast } from '@/components/ui/Toast';
+import { PlusIcon } from '@/components/shell/icons';
+import { Toast } from '@/components/design-system/molecules/Toast';
 import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { useChildRecord, useQuestions, useUpdateChild, useUpdateQuestion } from '@/lib/api/hooks';
 import type { ChildRecord, Question, SetUpChild } from '@/lib/api/schemas';
@@ -25,19 +25,24 @@ import { checkDateInput, compareISO, emptyDateInput, isoToDateInput, todayISO } 
 import { dosesDueAt } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './visitPrep.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { TextArea } from '@/components/design-system/atoms/FormControl';
+import { FieldMessage } from '@/components/design-system/atoms/FieldText';
+import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
+import { PageHeader, ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 export function VisitPrepScreen() {
   const t = useTranslations('visitPrep');
   const { selected } = useSelectedChild();
   if (!selected) {
     return (
-      <section className={s.screen}>
+      <ScreenTemplate>
         <h1>{t('title')}</h1>
         <p className={s.muted}>{t('noChild')}</p>
-        <Link href="/children/add?from=%2Fvisit-prep" className="btn btn-primary">
+        <ButtonLink href="/children/add?from=%2Fvisit-prep" variant="primary">
           {t('addChild')}
-        </Link>
-      </section>
+        </ButtonLink>
+      </ScreenTemplate>
     );
   }
   // Remount per child so drafts don't carry across a switch.
@@ -84,13 +89,15 @@ function VisitPrep({ child }: { child: SetUpChild }) {
   const resolved = questions.filter((q) => q.resolved);
 
   return (
-    <section className={s.screen}>
-      <header className={s.head}>
-        <h1>{t('title')}</h1>
-        <button type="button" className="btn no-print" onClick={() => window.print()}>
-          {t('print')}
-        </button>
-      </header>
+    <ScreenTemplate>
+      <PageHeader
+        title={t('title')}
+        actions={
+          <Button className="no-print" onClick={() => window.print()}>
+            {t('print')}
+          </Button>
+        }
+      />
       <p className={`${s.muted} print-only`}>{t('printHeading', { name: child.name })}</p>
 
       <Appointment child={child} appointment={appointment} />
@@ -102,19 +109,19 @@ function VisitPrep({ child }: { child: SetUpChild }) {
             {likelyDue.map((d) => (
               <li key={`${d.vaccineId}-${d.doseNumber}`} className={s.item}>
                 <span>
-                  <Link href={`/vaccines/${d.vaccineId}`} className={`${s.strong} target-link`}>
+                  <TextLink href={`/vaccines/${d.vaccineId}`} standalone className={s.strong}>
                     {text.vaccineName(d.vaccineId)}
-                  </Link>{' '}
+                  </TextLink>{' '}
                   · {text.doseLabel(d.doseNumber)}
                 </span>
-                <DoseChip state={d.state} label={text.stateLabel(d, child.name)} />
+                <DoseChip state={text.chipState(d)} label={text.stateLabel(d, child.name)} />
               </li>
             ))}
             {seasonalDue.map((x) => (
               <li key={x.vaccineId} className={s.item}>
-                <Link href={`/vaccines/${x.vaccineId}`} className={`${s.strong} target-link`}>
+                <TextLink href={`/vaccines/${x.vaccineId}`} standalone className={s.strong}>
                   {text.vaccineName(x.vaccineId)}
-                </Link>
+                </TextLink>
                 <DoseChip state={x.state} label={text.seasonalLabel(x.state)} />
               </li>
             ))}
@@ -128,9 +135,9 @@ function VisitPrep({ child }: { child: SetUpChild }) {
         {/* Title with "Add a question +" at the right; it opens Home's question popup with this child picked. */}
         <div className={s.sectionHead}>
           <h2 id="vp-questions">{t('questionsTitle')}</h2>
-          <button
-            type="button"
-            className={`btn ${s.headBtn} no-print`}
+          <Button
+            className="no-print"
+            icon={PlusIcon}
             aria-haspopup="dialog"
             onClick={() => {
               setSaved(null);
@@ -138,14 +145,13 @@ function VisitPrep({ child }: { child: SetUpChild }) {
             }}
           >
             {t('addLabel')}
-            <PlusIcon />
-          </button>
+          </Button>
         </div>
         <QuestionGroups child={child} record={record} questions={open} />
         {/* Resolved questions (with their answers) are on their own page. */}
-        <Link href={`/visit-prep/past?child=${child.id}`} className={`${s.pastLink} target-link no-print`}>
+        <TextLink href={`/visit-prep/past?child=${child.id}`} standalone className={`${s.pastLink} no-print`}>
           {t('pastLink', { count: resolved.length })}
-        </Link>
+        </TextLink>
       </section>
 
       {asking && (
@@ -207,9 +213,9 @@ function VisitPrep({ child }: { child: SetUpChild }) {
             {child.pediatrician.practice && <p className={s.muted}>{child.pediatrician.practice}</p>}
             {child.pediatrician.phone && (
               // The number itself is the call link (no separate Call button).
-              <a href={`tel:${child.pediatrician.phone.replace(/[^\d+]/g, '')}`} className={`${s.phone} target-link`}>
+              <TextLink href={`tel:${child.pediatrician.phone.replace(/[^\d+]/g, '')}`} standalone className={s.phone}>
                 {child.pediatrician.phone}
-              </a>
+              </TextLink>
             )}
           </div>
         ) : (
@@ -221,7 +227,7 @@ function VisitPrep({ child }: { child: SetUpChild }) {
           </p>
         )}
       </section>
-    </section>
+    </ScreenTemplate>
   );
 }
 
@@ -257,9 +263,9 @@ function Appointment({ child, appointment }: { child: SetUpChild; appointment?: 
       {!editing ? (
         <div className={s.apptRow}>
           <p className={s.apptDate}>{appointment ? text.date(appointment) : t('noAppointment')}</p>
-          <button
+          <Button
             type="button"
-            className="btn no-print"
+            className="no-print"
             onClick={() => {
               setValue(appointment ? isoToDateInput(appointment) : emptyDateInput);
               setError(null);
@@ -267,7 +273,7 @@ function Appointment({ child, appointment }: { child: SetUpChild; appointment?: 
             }}
           >
             {appointment ? t('change') : t('setDate')}
-          </button>
+          </Button>
         </div>
       ) : (
         <form
@@ -288,19 +294,14 @@ function Appointment({ child, appointment }: { child: SetUpChild; appointment?: 
             invalid={!!error}
             describedBy={error ? `${uid}-err` : undefined}
           />
-          {error && (
-            <p id={`${uid}-err`} className={s.error}>
-              <AlertIcon />
-              {t(`errors.${error}`)}
-            </p>
-          )}
+          {error && <FieldMessage id={`${uid}-err`}>{t(`errors.${error}`)}</FieldMessage>}
           <div className={s.buttons}>
-            <button type="button" className="btn" onClick={() => setEditing(false)}>
+            <Button type="button" onClick={() => setEditing(false)}>
               {t('cancel')}
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={update.isPending}>
+            </Button>
+            <Button type="submit" variant="primary" disabled={update.isPending}>
               {t('save')}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -336,9 +337,9 @@ export function QuestionGroups({ child, record, questions }: { child: SetUpChild
         <section key={key} className={s.group} aria-label={g.label}>
           <h3 className={s.groupTitle}>
             {g.href ? (
-              <Link href={g.href} className="target-link">
+              <TextLink href={g.href} standalone>
                 {g.label}
-              </Link>
+              </TextLink>
             ) : (
               g.label
             )}
@@ -401,14 +402,14 @@ function QuestionRow({ child, question }: { child: SetUpChild; question: Questio
           <label htmlFor={`${uid}-edit`} className={editing === 'answer' ? s.label : 'visually-hidden'}>
             {editing === 'question' ? t('editLabel') : t('answerLabel')}
           </label>
-          <textarea id={`${uid}-edit`} className={s.textarea} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <TextArea size="sm" id={`${uid}-edit`} value={draft} onChange={(e) => setDraft(e.target.value)} />
           <div className={s.buttons}>
-            <button type="button" className="btn" onClick={() => setEditing(null)}>
+            <Button type="button" onClick={() => setEditing(null)}>
               {t('cancel')}
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={(editing === 'question' && !draft.trim()) || update.isPending}>
+            </Button>
+            <Button type="submit" variant="primary" disabled={(editing === 'question' && !draft.trim()) || update.isPending}>
               {t('save')}
-            </button>
+            </Button>
           </div>
         </form>
       ) : (
@@ -420,23 +421,23 @@ function QuestionRow({ child, question }: { child: SetUpChild; question: Questio
                 <span className={s.qAnswerLabel}>{t('answerTitle')}</span> {answer}
               </p>
             )}
-            <button
+            <LinkButton
               type="button"
               className={`${s.linkButton} ${s.answerButton} no-print`}
               onClick={() => start('answer')}
               aria-label={answer ? t('editAnswerFor', { text: question.text }) : t('addAnswerFor', { text: question.text })}
             >
               {answer ? t('editAnswer') : t('addAnswer')}
-            </button>
+            </LinkButton>
           </div>
-          <button
+          <LinkButton
             type="button"
             className={`${s.linkButton} no-print`}
             onClick={() => start('question')}
             aria-label={t('editQuestion', { text: question.text })}
           >
             {t('edit')}
-          </button>
+          </LinkButton>
         </>
       )}
     </li>

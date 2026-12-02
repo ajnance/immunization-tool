@@ -1,0 +1,36 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './DateFields.stories';
+
+<Meta of={Stories} />
+
+# Date fields
+
+A date as separate parts: the **month chosen by name**, and the day and year typed. Code: `components/design-system/molecules/DateFields`.
+Built from: a fieldset and legend, **FieldLabel** (size sm), **Select** (month) and **Input** (day, year).
+
+<Canvas of={Stories.MonthYear} />
+
+## Options
+
+| Option          | Values                                 | Default  |
+| --------------- | -------------------------------------- | -------- |
+| `legend`        | text                                   | required |
+| `monthYearOnly` | true · false                           | false    |
+| `dayOptional`   | true · false                           | false    |
+| `invalid`       | true · false                           | false    |
+| `describedBy`   | the id of the message                  | none     |
+| `firstRef`      | a ref to focus the first part on error | none     |
+
+## Rules
+
+- **Never a single text box or a date picker.** The month is a name so 3/4 can't be read as March 4 or April 3, in either language.
+- **Order follows the language**: Month · Day · Year in English, Día · Mes · Año in Spanish. Month and year read the same in both.
+- **Month and year only** (`monthYearOnly`) for anything a caregiver copies from a vaccine record or remembers: doses given, birth month, delayed-to dates. Stored as the 1st of the month.
+- **Full date** for an appointment.
+- **Day optional** (`dayOptional`) for a custom vaccine, where some records have a day and some don't. The label says "Day (optional)".
+- Day and year use `inputMode="numeric"` and accept digits only (2 and 4).
+- On an error, every part gets `aria-invalid` and points at the one message under the group; focus goes to the first part.
+
+<Canvas of={Stories.FullDate} />
+<Canvas of={Stories.DayOptional} />
+<Canvas of={Stories.Invalid} />

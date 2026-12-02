@@ -9,11 +9,11 @@ import { useRouter } from 'next/navigation';
 import { canGoBackInApp } from '@/components/shell/inAppHistory';
 import { useLocale, useTranslations } from 'next-intl';
 import { use, useId, useState } from 'react';
-import { DoseChip } from '@/components/schedule/DoseChip';
+import { DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
 import { QuestionDialog } from '@/components/home/QuickActions';
 import { PlusIcon } from '@/components/shell/icons';
-import { Toast } from '@/components/ui/Toast';
+import { Toast } from '@/components/design-system/molecules/Toast';
 import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { useChildRecord } from '@/lib/api/hooks';
 import type { SetUpChild } from '@/lib/api/schemas';
@@ -21,6 +21,8 @@ import { getVaccine, schedule } from '@/lib/data';
 import type { Age } from '@/lib/dates';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './vaccines.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: string }> }) {
   const { vaccineId } = use(params);
@@ -35,12 +37,12 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
 
   if (!vaccine) {
     return (
-      <section className={s.screen}>
+      <ScreenTemplate>
         <h1>{t('notFound')}</h1>
-        <Link href="/vaccines" className="btn btn-primary">
+        <ButtonLink href="/vaccines" variant="primary">
           {t('allVaccines')}
-        </Link>
-      </section>
+        </ButtonLink>
+      </ScreenTemplate>
     );
   }
 
@@ -52,7 +54,7 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
   ];
 
   return (
-    <article className={s.screen}>
+    <ScreenTemplate as="article">
       <header>
         {/* Back to the page (and tab) they came from; opened directly, to All vaccines. */}
         <Link
@@ -132,7 +134,7 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
           )}
         </ul>
       </section>
-    </article>
+    </ScreenTemplate>
   );
 }
 
@@ -167,7 +169,7 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
             <li key={d.doseNumber}>
               <Link href={`${base}/dose/${vaccineId}/${d.doseNumber}`} className={s.doseRow}>
                 <span>{text.doseLabel(d.doseNumber)}</span>
-                <DoseChip state={d.state} label={text.stateLabel(d, child.name)} />
+                <DoseChip state={text.chipState(d)} label={text.stateLabel(d, child.name)} />
               </Link>
             </li>
           ))}
@@ -181,7 +183,7 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
                 <li key={r.id}>
                   <Link href={`${base}/dose/${vaccineId}/${r.doseNumber}`} className={s.doseRow}>
                     <span>{text.doseLabel(r.doseNumber)}</span>
-                    {r.dateGiven && <DoseChip state="received" label={text.date(r.dateGiven)} />}
+                    {r.dateGiven && <DoseChip state="received" label={text.monthYear(r.dateGiven)} />}
                   </Link>
                 </li>
               ))}
@@ -191,13 +193,11 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
       )}
 
       <div className={s.moduleActions}>
-        <Link href={`${base}/add?vaccine=${vaccineId}&from=${encodeURIComponent(`/vaccines/${vaccineId}`)}`} className={`btn ${s.actionBtn}`}>
+        <ButtonLink href={`${base}/add?vaccine=${vaccineId}&from=${encodeURIComponent(`/vaccines/${vaccineId}`)}`} icon={PlusIcon}>
           {t('recordVaccine')}
-          <PlusIcon />
-        </Link>
-        <button
-          type="button"
-          className={`btn ${s.actionBtn}`}
+        </ButtonLink>
+        <Button
+          compact
           aria-haspopup="dialog"
           onClick={() => {
             setSaved(null);
@@ -205,7 +205,7 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
           }}
         >
           {t('addQuestion')}
-        </button>
+        </Button>
       </div>
 
       {/* The same popup as Home's "Question +", with this page's child and vaccine preselected. */}

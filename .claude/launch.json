@@ -4,8 +4,24 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "immunization-tool-build", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "immunization-tool-build",
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "storybook",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "immunization-tool-build",
+        "run",
+        "storybook"
+      ],
+      "port": 6006
     }
   ]
 }

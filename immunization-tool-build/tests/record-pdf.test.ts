@@ -11,7 +11,7 @@ const model = (rows: number): RecordModel => ({
   headers: ['Vaccine', 'Dose', 'Status', 'Date given'],
   rows: Array.from({ length: rows }, (_, i) => ['Diphtheria, tetanus and whooping cough (DTaP)', `Dose ${i + 1}`, 'Given', 'Nov 24, 2014']),
   otherTitle: 'Other vaccines',
-  otherRows: [['BCG', 'September 2014 · Mexico · Not yet confirmed']],
+  otherRows: [['BCG', 'September 2014 · Mexico']],
 });
 
 describe('record PDF', () => {

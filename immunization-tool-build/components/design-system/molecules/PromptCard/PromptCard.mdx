@@ -1,0 +1,40 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './PromptCard.stories';
+
+<Meta of={Stories} />
+
+# Prompt cards
+
+Cards on a child's Overview that suggest a next step. Code: `components/design-system/molecules/PromptCard`.
+
+| Component     | Look                                                                      | Purpose                                               |
+| ------------- | ------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **StartCard** | Solid charcoal border, gray fill, an icon in a charcoal circle, a chevron | A getting-started step. The whole card is the link.   |
+| **GuideCard** | Dashed border, a "Go to Guide" link, a close (X) in the corner            | A guide that fits this child. Can be closed for good. |
+
+Built from: **TextLink**, **IconButton**, icons.
+
+<Canvas of={Stories.Together} />
+
+## Options
+
+| Component | Option                                                        | Values   |
+| --------- | ------------------------------------------------------------- | -------- |
+| StartCard | `href`, `icon`, `title`, `body`                               | required |
+| GuideCard | `title`, `body`, `href`, `linkLabel`, `onClose`, `closeLabel` | required |
+
+<Canvas of={Stories.Guide} />
+<Controls of={Stories.Guide} />
+
+## Rules
+
+- **StartCard** only for **Add past vaccines**, shown until the child has any record (a dose, a custom vaccine or an exemption). It comes first. It can't be closed: it goes away by itself.
+- **GuideCard** for a guide that matches the child:
+  - "When a dose is delayed": on a delayed or alternate schedule.
+  - "Vaccines given outside the US": lived outside the US, or has records from another country.
+  - "School and childcare": ages 4–6.
+- Closing a GuideCard saves it on the child, and it's never shown again for that child. The close label names the guide: "Close the School and childcare guide".
+- Title in a few words; body one or two sentences that use the child's name.
+- They sit just under the count tiles, before Due now.
+
+<Canvas of={Stories.Start} />

@@ -1,0 +1,94 @@
+/* Atom · Chip. Tones map to the status patterns in Foundations (app/theme.css). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.chip svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Sizes ---------- */
+.sm {
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+}
+.md {
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.md svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Tones ---------- */
+/* Done: Given. */
+.complete {
+  border-color: var(--gray-400);
+  background: var(--gray-100);
+}
+/* Act soon: Due now, Due soon, Due this season. */
+.due {
+  border: var(--status-duesoon-border);
+}
+/* Late: Overdue. The only filled status. */
+.overdue {
+  border: var(--status-overdue-border);
+  background: var(--status-overdue-bg);
+  color: var(--status-overdue-fg);
+}
+/* Information needed: Needs info, Talk with your pediatrician. */
+.needsInfo {
+  border: var(--status-needsinfo-border);
+}
+/* Planned, nothing to do yet: Upcoming, From <month>, Delayed, On track. */
+.neutral {
+  border-color: var(--gray-400);
+}
+/* No action expected: Not entered, Not needed, Declined, Exemption, past the age limit. */
+.inactive {
+  border-style: dashed;
+  border-color: var(--gray-400);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+/* Plain label, no status: "Already added". */
+.outline {
+  font-weight: 700;
+}
+/* Names what the screen is about: the child on a form, the delayed-schedule flag. */
+.emphasis {
+  border: 2px solid var(--gray-900);
+  background: var(--gray-100);
+}
+/* Position marker on the timeline ("Now"). No icon, no status. */
+.marker {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+}
+
+/* ---------- Wrapping ---------- */
+.wrap {
+  min-width: 0;
+  white-space: normal;
+  border-radius: var(--radius-md);
+}
+/* Keep the label just before a wrapping chip ("Dose 1") on one line; the chip wraps instead. */
+:has(+ .wrap) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

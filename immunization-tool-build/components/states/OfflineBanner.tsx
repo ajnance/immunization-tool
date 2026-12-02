@@ -3,7 +3,7 @@
 // so nothing can be saved until they reconnect (SPEC.md §5a).
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
-import s from './states.module.css';
+import { Banner } from '@/components/design-system/molecules/Banner';
 
 function subscribe(cb: () => void) {
   window.addEventListener('online', cb);
@@ -23,8 +23,8 @@ export function OfflineBanner() {
   );
   if (online) return null;
   return (
-    <p className={s.offline} role="status" data-testid="offline-banner">
+    <Banner tone="offline" data-testid="offline-banner">
       {t('offline')}
-    </p>
+    </Banner>
   );
 }

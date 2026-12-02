@@ -1,0 +1,27 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ChildStatusCard.stories';
+
+<Meta of={Stories} />
+
+# Child status card
+
+One child on Home: where they stand and what's next. Code: `components/design-system/organisms/ChildStatusCard`.
+Built from: **ChildStatusChip**, **DoseChip** (needs info), a link, the chevron icon.
+
+<Canvas of={Stories.DueSoon} />
+<Controls of={Stories.DueSoon} />
+
+## Rules
+
+- **The whole card opens the child's page.** The child's name is the link (its accessible name is what's visible) and is stretched over the card; the chevron shows it goes somewhere.
+- **Top right: timing only** (Overdue · Due soon · On track), the most urgent one.
+- **Next doses**: up to **3**, the short vaccine name and its age window; the rest as "+N more". When nothing is due or coming, "Nothing due right now".
+- **Needs info** is its own chip under the list ("1 needs info"), never the top chip.
+- While the child's record loads, only the name shows.
+- Cards are in the account's child order, 12px apart.
+
+<Canvas of={Stories.Overdue} />
+<Canvas of={Stories.OnTrack} />
+<Canvas of={Stories.WithNeedsInfo} />
+<Canvas of={Stories.NothingDue} />
+<Canvas of={Stories.Loading} />

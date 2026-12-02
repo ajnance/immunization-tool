@@ -1,0 +1,16 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './AuthTemplate.stories';
+
+<Meta of={Stories} />
+
+# Auth
+
+A single card on a gray page, for signing in. Code: `components/design-system/templates/AuthTemplate`.
+
+<Canvas of={Stories.LogIn} />
+
+## Rules
+
+- **Only for Log in**, matching HealthyChildren.org's sign-in: the gray page, the white card, the **filled** input and the **pill** Continue button.
+- No child switcher, Settings, tab bar or Action bar.
+- One field per line; errors at the field; a FormError in the card for sign-in failures.

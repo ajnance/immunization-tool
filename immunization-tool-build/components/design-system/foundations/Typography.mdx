@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable, textSample } from './Tokens';
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+One family, `--font-sans` (Area, falling back to Arial), with line height `--leading` (1.5).
+
+## Rules
+
+- **Sentence case** everywhere; no all-caps, no small caps.
+- Body text is `--text-md` (16px). Don't go below `--text-xs` (12px), and use it only for chips and captions.
+- Weights: 400 body, 600 chips and labels, 700 headings and emphasis.
+- One `h1` per screen; headings go in order (h1 → h2 → h3).
+
+## Scale
+
+<TokenTable
+  sample={textSample}
+  rows={[
+    { token: 'text-xs', value: '12px', use: 'Chips, captions, "+3 more"' },
+    { token: 'text-sm', value: '14px', use: 'Hints, secondary rows, child chip' },
+    { token: 'text-md', value: '16px', use: 'Body, inputs, buttons' },
+    { token: 'text-lg', value: '20px', use: 'Section headings (h2)' },
+    { token: 'text-xl', value: '24px', use: 'Screen titles (h1)' },
+  ]}
+/>

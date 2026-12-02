@@ -1,0 +1,27 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Screen from '../ScreenTemplate/ScreenTemplate.stories';
+import * as Form from '../FormTemplate/FormTemplate.stories';
+
+<Meta title="Templates/App frame" />
+
+# App frame
+
+The skeleton every screen sits in. Code: `components/design-system/templates/AppFrame`. The app's `components/shell/AppShell.tsx` fills it from the route table (`lib/routes.ts`).
+
+| Slot      | What goes there                                           |
+| --------- | --------------------------------------------------------- |
+| Skip link | "Skip to content", first in the Tab order                 |
+| `header`  | **App header** (banners, brand, child switcher, Settings) |
+| main      | The screen: **Screen**, **Form** or **Auth** template     |
+| `footer`  | **Brand footer**                                          |
+| `tabBar`  | **Tab bar**, on screens only                              |
+
+## Rules
+
+- Content is **16px** from the screen edges and at most **640px** wide.
+- **Screens** get the Tab bar; **forms** render their own **Action bar** and get no Tab bar.
+- The footer always stays clear of what's fixed at the bottom: the Tab bar's height on screens, and on forms the Action bar's **measured** height (it publishes `--action-bar-height`), so a summary line or stacked buttons never cover the logos.
+- `main` has `id="main"` (the skip link's target) and `data-screen` with the route's screen number.
+
+<Canvas of={Screen.Simple} />
+<Canvas of={Form.OnboardingStep} />

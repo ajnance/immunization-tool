@@ -6,11 +6,10 @@
 // unresolved ambiguous date or a date before birth. Duplicates start removed.
 import { NotFoundState, useGate } from '@/components/states/States';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
 import s from '@/components/record/record.module.css';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
 import { AlertIcon } from '@/components/shell/icons';
@@ -34,6 +33,15 @@ import {
   type ReviewItem,
 } from '@/lib/scan/review';
 import scan from './scan.module.css';
+import { Button } from '@/components/design-system/atoms/Button';
+import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
+import { FieldLabel, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Select } from '@/components/design-system/atoms/FormControl';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 export function ReviewScanScreen({ params }: { params: Promise<{ childId: string }> }) {
   const { childId } = use(params);
@@ -65,7 +73,6 @@ export function ReviewScanScreen({ params }: { params: Promise<{ childId: string
 function Review({ child, record, session }: { child: SetUpChild; record: ChildRecord; session: ScanSession }) {
   const t = useTranslations('review');
   const tErr = useTranslations('errors');
-  const tCustom = useTranslations('custom');
   const router = useRouter();
   const qc = useQueryClient();
   const base = `/child/${child.id}`;
@@ -97,16 +104,8 @@ function Review({ child, record, session }: { child: SetUpChild; record: ChildRe
 
   const save = useMutation({
     mutationFn: async () => {
-      const result = await api.scans.commit(child.id, session.id, toCommit(items));
-      // Each custom vaccine gets its question for the pediatrician (as in 4d).
-      for (const cv of result.customVaccines) {
-        await api.questions.create(child.id, {
-          text: tCustom('autoQuestion', { name: cv.nameAsWritten }),
-          customVaccineId: cv.id,
-          origin: 'customVaccine',
-        });
-      }
-      return result;
+      // Custom vaccines are saved as they are: no "confirm how it fits" question.
+      return api.scans.commit(child.id, session.id, toCommit(items));
     },
     onSettled: refresh,
     onSuccess: (r) => {
@@ -126,7 +125,7 @@ function Review({ child, record, session }: { child: SetUpChild; record: ChildRe
   const busy = save.isPending || discard.isPending;
 
   return (
-    <section className={s.screen}>
+    <FormTemplate>
       <header>
         <h1>{t('title')}</h1>
         <p className={s.sub}>{t('intro')}</p>
@@ -140,24 +139,20 @@ function Review({ child, record, session }: { child: SetUpChild; record: ChildRe
         ))}
       </ul>
 
-      {save.isError && (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      )}
+      {save.isError && <FormError>{tErr('saveFailed')}</FormError>}
 
-      <div className={s.actions}>
+      <ActionBar>
         <div className={scan.bottomBar}>
           <p aria-live="polite">
             {summary.blocked > 0 ? t('needsAttention', { count: summary.blocked }) : t('willAdd', { doses: summary.doses, custom: summary.custom })}
           </p>
-          <div className={s.actionsInner}>
-            <button type="button" className="btn" onClick={() => discard.mutate()} disabled={busy}>
+          <ButtonGroup>
+            <Button type="button" onClick={() => discard.mutate()} disabled={busy}>
               {t('discard')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="btn btn-primary"
+              variant="primary"
               // Disabled while anything kept is unresolved (SPEC.md §6.4c).
               disabled={!summary.canSave || busy}
               onClick={() => {
@@ -166,14 +161,14 @@ function Review({ child, record, session }: { child: SetUpChild; record: ChildRe
               }}
             >
               {save.isPending ? t('saving') : t('save')}
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
         </div>
-      </div>
-      <Link href={`${base}/add/scan`} className={s.textLink}>
+      </ActionBar>
+      <TextLink href={`${base}/add/scan`} standalone strong>
         {t('rescan')}
-      </Link>
-    </section>
+      </TextLink>
+    </FormTemplate>
   );
 }
 
@@ -190,7 +185,8 @@ function ReviewCard(props: { item: ReviewItem; ctx: ReviewContext; child: SetUpC
   // A removed item still explains why it's removed when it's a duplicate.
   const visibleFlags = removed ? flags.filter((f) => f === 'duplicate') : flags;
   // The edit panel keeps its own in-progress date; it applies once complete.
-  const [dateInput, setDateInput] = useState(() => isoToDateInput(item.date));
+  // Month and year only (that's what's saved).
+  const [dateInput, setDateInput] = useState(() => ({ ...isoToDateInput(item.date), day: '' }));
   const vaccine = item.vaccineId ? text.vaccineName(item.vaccineId) : undefined;
   const level = confidenceLevel(item.confidence);
   const monthDay = (iso: string) =>
@@ -247,7 +243,7 @@ function ReviewCard(props: { item: ReviewItem; ctx: ReviewContext; child: SetUpC
                 : t('noMatch')}
           </p>
           <p className={scan.meta}>
-            {item.date ? text.date(item.date) : t('dateUnclear')} · {t('printed', { raw: item.rawDate })}
+            {item.date ? text.monthYear(item.date) : t('dateUnclear')} · {t('printed', { raw: item.rawDate })}
           </p>
         </div>
         <span className={scan.confidence}>
@@ -273,44 +269,45 @@ function ReviewCard(props: { item: ReviewItem; ctx: ReviewContext; child: SetUpC
 
       {/* Ambiguous date: which reading? */}
       {item.dateOptions && !removed && (
-        <fieldset className={scan.choice}>
-          <legend className={s.label}>{t('whichDate')}</legend>
-          <div className={scan.segments}>
-            {item.dateOptions.map((d) => (
-              <label key={d} className={scan.segment}>
-                <input type="radio" name={`${uid}-date`} checked={item.date === d} onChange={() => onChange({ date: d, edited: true })} />
-                <span>{text.date(d)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ChoiceGroup legend={t('whichDate')} layout="wrap">
+          {item.dateOptions.map((d) => (
+            <Choice
+              key={d}
+              type="radio"
+              shape="pill"
+              name={`${uid}-date`}
+              label={text.monthYear(d)}
+              checked={item.date === d}
+              onChange={() => onChange({ date: d, edited: true })}
+            />
+          ))}
+        </ChoiceGroup>
       )}
 
-      <fieldset className={scan.choice}>
-        <legend className="visually-hidden">{t('decisionLegend', { raw: item.rawName })}</legend>
-        <div className={scan.segments}>
-          {(['confirm', 'remove', 'custom'] as Decision[]).map((d) => (
-            <label key={d} className={scan.segment}>
-              <input type="radio" name={`${uid}-decision`} checked={item.decision === d} onChange={() => onChange({ decision: d, edited: true })} />
-              <span>{t(`decision.${d}`)}</span>
-            </label>
-          ))}
-          <button type="button" className={s.dangerLink} aria-expanded={editing} onClick={() => setEditing((e) => !e)}>
-            {t('edit')}
-          </button>
-        </div>
-      </fieldset>
+      <ChoiceGroup legend={t('decisionLegend', { raw: item.rawName })} hideLegend layout="wrap">
+        {(['confirm', 'remove', 'custom'] as Decision[]).map((d) => (
+          <Choice
+            key={d}
+            type="radio"
+            shape="pill"
+            name={`${uid}-decision`}
+            label={t(`decision.${d}`)}
+            checked={item.decision === d}
+            onChange={() => onChange({ decision: d, edited: true })}
+          />
+        ))}
+        <LinkButton type="button" aria-expanded={editing} onClick={() => setEditing((e) => !e)}>
+          {t('edit')}
+        </LinkButton>
+      </ChoiceGroup>
 
       {editing && (
         <div className={scan.editPanel}>
           <div className={scan.row2}>
-            <div className={s.field} style={{ flex: 2, minWidth: 180 }}>
-              <label htmlFor={`${uid}-vaccine`} className={s.label}>
-                {t('vaccine')}
-              </label>
-              <select
+            <FormField style={{ flex: 2, minWidth: 180 }}>
+              <FieldLabel htmlFor={`${uid}-vaccine`}>{t('vaccine')}</FieldLabel>
+              <Select
                 id={`${uid}-vaccine`}
-                className={scan.select}
                 value={item.vaccineId ?? ''}
                 onChange={(e) =>
                   onChange({
@@ -325,15 +322,12 @@ function ReviewCard(props: { item: ReviewItem; ctx: ReviewContext; child: SetUpC
                     {text.vaccineName(v.id)}
                   </option>
                 ))}
-              </select>
-            </div>
-            <div className={s.field} style={{ flex: 1, minWidth: 100 }}>
-              <label htmlFor={`${uid}-dose`} className={s.label}>
-                {t('dose')}
-              </label>
-              <select
+              </Select>
+            </FormField>
+            <FormField style={{ flex: 1, minWidth: 100 }}>
+              <FieldLabel htmlFor={`${uid}-dose`}>{t('dose')}</FieldLabel>
+              <Select
                 id={`${uid}-dose`}
-                className={scan.select}
                 value={item.doseNumber ?? ''}
                 disabled={!item.vaccineId}
                 onChange={(e) => onChange({ doseNumber: Number(e.target.value), edited: true })}
@@ -343,15 +337,16 @@ function ReviewCard(props: { item: ReviewItem; ctx: ReviewContext; child: SetUpC
                     {text.doseLabel(n)}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </FormField>
           </div>
           <DateFields
             legend={t('date')}
+            monthYearOnly
             value={dateInput}
             onChange={(v) => {
               setDateInput(v);
-              const c = checkDateInput(v);
+              const c = checkDateInput(v, { requireDay: false });
               if (c.kind === 'valid') onChange({ date: c.iso, edited: true });
             }}
           />

@@ -1,0 +1,18 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './BrandFooter.stories';
+
+<Meta of={Stories} />
+
+# Brand footer
+
+The HealthyChildren.org and AAP logos at the bottom of every screen. Code: `components/design-system/organisms/BrandFooter`.
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Rules
+
+- On **every** screen, after the content.
+- The logos are the **only color** allowed in the wireframe. Don't recolor or crop them.
+- Stacked on phones, side by side from 768px.
+- `clearance="tabBar"` leaves room on tab screens so the logos aren't hidden; the app shell sets it. On screens with an **Action bar**, the **App frame** adds the room automatically.

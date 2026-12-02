@@ -50,7 +50,8 @@ test('scenario 7: the dose page locks the child (name chip); Visit Prep switches
 
   await pick(page, 'Sofía');
   await expect(currentChild(page, 'Sofía')).toBeVisible();
-  await expect(questions).toContainText('Confirm how BCG given in Mexico fits the schedule.');
+  await expect(questions).toContainText('Can she get Tdap, MenACWY and HPV dose 2 at the same visit?');
+  await expect(questions).not.toContainText('Confirm how BCG');
   await expect(questions).not.toContainText('How do we catch up');
   // Grouped by vaccine, then general.
   await expect(questions.getByRole('region', { name: 'Measles, mumps and rubella (MMR)' })).toBeVisible();
@@ -62,7 +63,7 @@ test('scenario 7: the dose page locks the child (name chip); Visit Prep switches
 test('scenario 10: a 5-year-old gets the school and childcare card and guide; nothing says "required"', async ({ page }) => {
   await logIn(page);
   await openChild(page, 'Leo');
-  await page.getByRole('link', { name: /School and childcare/ }).click();
+  await page.getByTestId('guide-card').filter({ visible: true, hasText: 'School and childcare' }).getByRole('link', { name: 'Go to Guide' }).click();
 
   await expect(page).toHaveURL(/\/vaccines\/guides\/school-and-childcare$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Vaccines for school and childcare' })).toBeVisible();
@@ -76,7 +77,7 @@ test('scenario 10: a 5-year-old gets the school and childcare card and guide; no
 
 test('Vaccines & Guides: Vaccines tab (default) has search and A–Z; Guides tab lists guides; the tab survives a guide and back', async ({ page }) => {
   await logIn(page);
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click(); // the tab bar label is unchanged
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click(); // the tab bar label matches the page title
   await expect(page.getByRole('heading', { level: 1, name: 'Vaccines & Guides' })).toBeVisible();
   const tabs = page.getByRole('tablist', { name: 'Vaccines and guides' });
   await expect(tabs.getByRole('tab')).toHaveText(['Vaccines', 'Guides']);
@@ -121,8 +122,11 @@ test('Vaccine detail: Back returns to the page and tab it was opened from, or to
 test('Vaccine detail: doses and spacing, links, Add Record prefiltered, Add a question', async ({ page }) => {
   await logIn(page);
   await openChild(page, 'Maya');
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
-  await page.getByRole('region', { name: 'All vaccines, A–Z' }).getByRole('link', { name: /^Diphtheria, tetanus and whooping cough \(DTaP\)/ }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
+  await page
+    .getByRole('region', { name: 'All vaccines, A–Z' })
+    .getByRole('link', { name: /^Diphtheria, tetanus and whooping cough \(DTaP\)/ })
+    .click();
 
   await expect(page.getByText('At least 4 weeks after dose 1').first()).toBeVisible();
   await expect(page.getByRole('link', { name: /AAP vaccine fact sheet/ })).toHaveAttribute('href', 'https://www.aap.org/IZFactSheets');
@@ -167,14 +171,14 @@ test('Cancel on Add to record, then Back on the vaccine page, returns to the sch
   await expect(page).toHaveURL(/\/child\/[^/?]+\?tab=schedule&view=list$/);
 });
 
-test('Add Record opens Add to record for that page\'s vaccine, even after another vaccine page', async ({ page }) => {
+test("Add Record opens Add to record for that page's vaccine, even after another vaccine page", async ({ page }) => {
   await logIn(page);
   await openChild(page, 'Maya');
   for (const [name, title] of [
     [/^Haemophilus influenzae type b \(Hib\)/, 'Haemophilus influenzae type b (Hib)'],
     [/^Polio \(IPV\)/, 'Polio (IPV)'],
   ] as const) {
-    await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+    await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
     await page.getByRole('region', { name: 'All vaccines, A–Z' }).getByRole('link', { name }).filter({ visible: true }).click();
     await page.getByRole('link', { name: 'Add Record' }).filter({ visible: true }).click();
     await expect(page.getByRole('main').getByText(title, { exact: true }).filter({ visible: true })).toBeVisible();
@@ -182,14 +186,12 @@ test('Add Record opens Add to record for that page\'s vaccine, even after anothe
   }
 });
 
-test('"No child" on the Vaccines tab hides the child module', async ({ page }) => {
+test('the Vaccines tab has no "No child" choice: a child is always picked', async ({ page }) => {
   await logIn(page);
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
   await page.getByRole('link', { name: /^Hepatitis B/ }).click();
   await expect(page.getByRole('region', { name: "Maya's doses" })).toBeVisible();
-  await pickChild(page, 'No child');
-  await expect(page.getByRole('region', { name: /'s doses$/ })).toHaveCount(0);
-  await expect(currentChild(page, 'No child')).toBeVisible();
+  await expect(switcher(page).getByRole('button', { name: 'No child' })).toHaveCount(0);
   await pick(page, 'Leo');
   await expect(page.getByRole('region', { name: "Leo's doses" })).toBeVisible();
 });
@@ -290,7 +292,10 @@ test('Home: no past questions link; each question has Add answer, and the answer
   await page.getByRole('link', { name: "Prepare for Maya's visit" }).click();
   await expect(page.getByRole('region', { name: 'Questions and notes' }).filter({ visible: true })).toContainText('Answer: Yes, at the same visit.');
   // The sample past question (with its answer) is on the Past questions page.
-  await page.getByRole('link', { name: /^Past questions \(\d+\)$/ }).filter({ visible: true }).click();
+  await page
+    .getByRole('link', { name: /^Past questions \(\d+\)$/ })
+    .filter({ visible: true })
+    .click();
   const general = page.getByRole('region', { name: 'General' }).filter({ visible: true });
   await expect(general).toContainText('Should we bring her vaccine card to every visit?');
   await expect(general).toContainText('Answer: Yes. Bring it so the office can add each new dose.');
@@ -309,8 +314,8 @@ test('guide links into the app use the selected child; guides follow the languag
   await expect(page.getByRole('link', { name: 'Scan a record' })).toHaveAttribute('href', `/child/${leoId}/add/scan`);
 
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  await page.getByRole('radio', { name: 'Español' }).click();
-  await expect(page.getByRole('radio', { name: 'Español' })).toBeChecked();
+  await page.getByRole('combobox', { name: 'Language:' }).selectOption('es');
+  await expect(page.getByRole('combobox', { name: 'Idioma:' })).toHaveValue('es');
   await page.goto('/vaccines/guides/catch-up');
   await expect(page.getByRole('heading', { level: 1, name: 'Ponerse al día con las dosis que faltan' })).toBeVisible();
 });

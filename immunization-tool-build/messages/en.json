@@ -17,16 +17,12 @@
     "home": "Home",
     "schedule": "Schedule",
     "visitPrep": "Visit Prep",
-    "vaccines": "Vaccines",
+    "vaccines": "Vaccines & Guides",
     "settings": "Settings"
   },
   "childSelector": {
     "label": "Child",
-    "none": "No children yet",
-    "noChild": "No child"
-  },
-  "editingBanner": {
-    "text": "Editing for {name}, {age}"
+    "none": "No children yet"
   },
   "age": {
     "days": "{count, plural, one {# day} other {# days}}",
@@ -66,8 +62,10 @@
     "1a": "Agreement",
     "1b": "Add children",
     "1c": "Child setup",
+    "1d": "Reminders",
     "1": "Home",
     "2": "Child",
+    "2b": "Delayed vaccines",
     "3": "Edit child",
     "4a": "Add to record",
     "4b": "Scan a record",
@@ -78,7 +76,8 @@
     "6": "Vaccines",
     "6a": "Vaccine",
     "7": "Guide",
-    "8": "Settings & Reminders",
+    "8": "Settings",
+    "8a": "Notification settings",
     "5a": "Past questions"
   },
   "placeholder": {
@@ -153,14 +152,38 @@
     "yes": "Yes",
     "no": "No",
     "notSure": "Not sure",
-    "remindersHeading": "Reminders",
-    "remindersLabel": "Send me reminders when {name}'s vaccines are coming up",
-    "remindersHint": "Choose text or email in Settings. You can turn this off at any time.",
     "next": "Next child",
     "back": "Back",
+    "continue": "Continue",
     "finish": "Finish",
     "saving": "Saving…",
     "conflict": "This child was changed on another device. We've loaded the latest details."
+  },
+  "reminderSetup": {
+    "title": "Reminders",
+    "intro": "Get an email so you don't miss a vaccine.",
+    "aboutTitle": "What reminders include",
+    "includesUpcoming": "Upcoming vaccines",
+    "includesBehind": "Vaccines your child is behind on",
+    "timing": "Reminders are sent one week before an appointment date you've set, or one week before a vaccine is due.",
+    "accountEmail": "Reminders are sent to the email address on your HealthyChildren.org account.",
+    "childrenLegend": "Who would you like reminders for?",
+    "childrenHint": "Choose one or more children.",
+    "allChildren": "All children",
+    "consentLabel": "I agree to receive reminder emails",
+    "consentHint": "We'll only email you about vaccine reminders for the children you chose.",
+    "changeLater": "You can change this later in Settings.",
+    "back": "Back",
+    "finish": "Finish",
+    "saving": "Saving…",
+    "errors": {
+      "consentRequired": "Check this box so we can send you reminder emails, or clear the children above."
+    },
+    "settingsTitle": "Notification settings",
+    "backToSettings": "← Settings",
+    "save": "Save",
+    "saved": "Notification settings saved.",
+    "required": "*Required"
   },
   "dateFields": {
     "month": "Month",
@@ -200,7 +223,9 @@
     "afterDose": "{range} after dose {dose}"
   },
   "schedule": {
-    "dose": "Dose {n}"
+    "dose": "Dose {n}",
+    "olderCatchUpWindow": "Catch-up from 7 years (Tdap or Td)",
+    "olderCatchUpNote": "{name} is 7 or older, so this dose is given as Tdap or Td instead of DTaP. Ask your pediatrician which one."
   },
   "doseState": {
     "received": "Given",
@@ -217,13 +242,15 @@
     "exempt": "Exemption",
     "notGiven": "Not given",
     "declined": "Declined",
+    "notNeeded": "Not needed",
     "noLongerRecommended": "No longer recommended at this age",
     "pastAgeLimitStart": "{name} is past the age limit for starting this vaccine",
-    "pastAgeLimitRemaining": "{name} is past the age limit for the doses left in this series"
+    "pastAgeLimitRemaining": "{name} is past the age limit for the doses left in this series",
+    "asTdapTd": "{state} · Tdap or Td"
   },
   "seasonal": {
     "dueThisSeason": "Due this season",
-    "receivedThisSeason": "Given this season",
+    "received": "Given this season",
     "outOfSeason": "Next season",
     "notYetEligible": "Not yet",
     "askPediatrician": "Talk with your pediatrician"
@@ -254,7 +281,8 @@
       "recordTitle": "Add to a record",
       "recordPrompt": "Which child is this record for?",
       "appointmentTitle": "Next appointment",
-      "appointmentChild": "Which child is the appointment for?",
+      "appointmentChildren": "Which children is the appointment for?",
+      "allChildren": "All children",
       "appointmentDate": "Appointment date",
       "appointmentSaved": "Next appointment for {name}: {date}.",
       "questionTitle": "Add a question",
@@ -267,7 +295,8 @@
       "errors": {
         "childRequired": "Choose a child.",
         "questionRequired": "Enter your question.",
-        "conflict": "This child was changed on another device. Close and try again."
+        "conflict": "This child was changed on another device. Close and try again.",
+        "childrenRequired": "Choose at least one child."
       }
     }
   },
@@ -282,7 +311,8 @@
     "comingNextTitle": "Coming next",
     "nothingDue": "Nothing is due right now.",
     "recordDose": "Record this dose",
-    "customizeTiming": "Customize timing",
+    "needsInfoTitle": "Needs info",
+    "updateDose": "Update this dose",
     "catchUpTitle": "Catching up",
     "catchUpIntro": "{name} missed a few doses. Here's a path to catch up, starting with the ones missed.",
     "canGiveNow": "Can be given now",
@@ -296,18 +326,40 @@
     "nowLabel": "Your child is here",
     "relativeGroup": "Timing depends on an earlier dose",
     "otherTitle": "Other vaccines",
-    "otherIntro": "Vaccines from records outside the US. They're listed apart from the AAP schedule until your pediatrician confirms them.",
-    "unconfirmed": "Not yet confirmed",
-    "confirmed": "Confirmed by pediatrician",
+    "otherIntro": "Vaccines from records outside the US, or ones that aren't on the AAP schedule. They're listed here, apart from the schedule.",
     "givenIn": "{date} · {country}",
+    "delayedTitle": "When a dose is delayed",
+    "delayedBody": "{name} is on a delayed or alternate schedule. See how delayed doses work and how to update their dates.",
+    "outsideUsTitle": "Vaccines given outside the US",
+    "outsideUsBody": "Learn how to add {name}'s vaccines given in other countries, and how they fit the US schedule.",
     "schoolTitle": "School and childcare",
     "schoolBody": "Vaccines help protect {name} and other kids at school and childcare. Learn which vaccines matter and why.",
+    "goToGuide": "Go to Guide",
+    "closeGuide": "Close “{title}”",
     "scanAdded": "{doses, plural, one {# dose added} other {# doses added}}{custom, plural, =0 {} one {, # custom vaccine} other {, # custom vaccines}}",
     "print": "Print",
     "recordVaccine": "Add Record",
     "overviewTab": "Overview",
     "scheduleTab": "Schedule",
-    "viewsLabel": "{name}'s vaccines"
+    "viewsLabel": "{name}'s vaccines",
+    "delayedFlag": "Delayed or alternative schedule",
+    "delayedLink": "{count, plural, =0 {See delayed vaccines} one {See # delayed dose} other {See # delayed doses}}"
+  },
+  "delayed": {
+    "back": "Back",
+    "title": "Delayed vaccines for {name}",
+    "intro": "Doses marked Delayed, and doses an earlier delay moved back: when the AAP schedule recommends them, and the new date. Open a vaccine to learn more about it.",
+    "none": "No doses are marked Delayed for {name} yet.",
+    "guideLead": "How delays work and how to change a date:",
+    "guideLink": "When a dose is delayed",
+    "line": "{dose} · Delayed {length} from {from} to {to}",
+    "lineTo": "{dose} · Delayed to {to}",
+    "lineEarly": "{dose} · Delayed to {to} (recommended from {from})",
+    "length": {
+      "months": "{count, plural, one {# month} other {# months}}",
+      "weeks": "{count, plural, one {# week} other {# weeks}}",
+      "days": "{count, plural, one {# day} other {# days}}"
+    }
   },
   "addRecord": {
     "title": "Create a Record for {name}",
@@ -328,15 +380,19 @@
     "statusLegend": "What happened with this dose?",
     "status": {
       "received": "Received",
+      "receivedCustom": "Received as a custom vaccine (for example, vaccines given outside the US)",
       "notSure": "Not sure",
       "postponed": "Delayed (illness or other reason)",
-      "notGiven": "Not given",
       "declined": "Declined",
+      "notNeeded": "Not needed (your pediatrician said this dose isn't needed)",
       "exemption": "Non-medical exemption"
     },
     "dateGiven": "Date given",
-    "customLabel": "Given as a custom vaccine (optional)",
-    "customNone": "None",
+    "customLabel": "Which custom vaccine?",
+    "customChoose": "Choose",
+    "customNoneYet": "No custom vaccines added yet",
+    "customEmpty": "Custom vaccines you add for {name} (for example, from a record from another country) can be picked here.",
+    "customAdd": "Add a custom vaccine",
     "customNote": "Check with your pediatrician that this vaccine counts as this dose on the AAP schedule.",
     "reactionNotes": "Reaction notes (optional)",
     "whereToLook": "Where to look:",
@@ -349,8 +405,7 @@
     },
     "notSureQuestionNote": "We'll add a question for your pediatrician, and this dose will show “Needs info”.",
     "notSureQuestion": "Was {vaccine} dose {n} given? Check {name}'s records.",
-    "scanShortcut": "Scan a record",
-    "postponedHelp": "Pick the date you now plan to get this dose. Doses that follow will be moved back to keep the right spacing.",
+    "postponedHelp": "Pick the month and year you now plan to get this dose. Doses that follow will be moved back to keep the right spacing.",
     "postponedUntil": "New target date",
     "applyToRest": "Also apply to the rest of this series",
     "doctorNote": "Note for the doctor (optional)",
@@ -362,7 +417,11 @@
       "dateInvalid": "Enter a real date.",
       "beforeBirth": "This date is before your child was born.",
       "inFuture": "This date is in the future.",
-      "inPast": "Choose today or a later date."
+      "inPast": "Choose today or a later date.",
+      "customRequired": "Choose the custom vaccine.",
+      "customNoneYet": "{name} has no custom vaccines yet. Add one with the link above.",
+      "monthRequired": "Enter the month and year.",
+      "monthInPast": "Choose this month or a later one."
     },
     "warnings": {
       "beforeMinimumAge": "This is earlier than the youngest age this dose is usually given. Check the date.",
@@ -381,7 +440,7 @@
   "custom": {
     "title": "Add a custom vaccine",
     "titleEdit": "Custom vaccine",
-    "intro": "For a vaccine given outside the US, or one you can't find. It's listed apart from the AAP schedule until your pediatrician confirms it.",
+    "intro": "For a vaccine given outside the US, or one you can't find. It's saved to your child's record and listed under Other vaccines, apart from the AAP schedule.",
     "nameAsWritten": "Name as written",
     "nameHint": "Copy it exactly as it appears on the record.",
     "country": "Country (optional)",
@@ -390,10 +449,6 @@
     "doseNotesHint": "For example, a fractional dose or the brand.",
     "doctorNote": "Note for the doctor (optional)",
     "doctorNoteHint": "Saved as a question for your next visit.",
-    "askFit": "Ask my pediatrician how this vaccine fits the schedule (added to Visit Prep)",
-    "pediatricianConfirmed": "My pediatrician confirmed this vaccine",
-    "autoQuestion": "Confirm how {name} fits the schedule.",
-    "autoQuestionCountry": "Confirm how {name} given in {country} fits the schedule.",
     "errors": {
       "nameRequired": "Enter the name as written on the record.",
       "dateRequired": "Enter at least the month and year.",
@@ -490,7 +545,7 @@
     "titles": {
       "catch-up": "Catching up on missed doses",
       "combination-vaccines": "Combination vaccines and shots at the same visit",
-      "postponed-doses": "When a dose is postponed",
+      "postponed-doses": "When a dose is delayed",
       "schedule-changes": "What changed in the latest schedule",
       "school-and-childcare": "Vaccines for school and childcare",
       "finding-old-records": "Finding old records",
@@ -605,49 +660,16 @@
     "saving": "Saving…"
   },
   "settings": {
-    "title": "Settings & Reminders",
-    "account": "Account",
-    "language": "Language",
-    "myAccount": "Manage your AAP My Account",
-    "logout": "Log out",
-    "children": "Children",
-    "noChildren": "No children added yet.",
-    "edit": "Edit",
-    "editChild": "Edit {name}",
-    "remove": "Remove",
-    "removeChild": "Remove {name}",
-    "removeConfirm": "Remove {name} and all of their records? This can't be undone.",
-    "removeYes": "Remove",
-    "keep": "Keep",
+    "title": "Settings",
     "addChild": "Add a child",
-    "reminders": "Reminders",
-    "remindersIntro": "We only send reminders you turn on here.",
-    "sms": "Text messages",
-    "phone": "Mobile number",
-    "email": "Email",
-    "emailAddress": "Email address",
-    "leadTime": "How far ahead",
-    "leadDays": "{count, plural, =7 {1 week before} =14 {2 weeks before} other {# days before}}",
-    "perChild": "Reminders for",
-    "remindersFor": "{name}",
-    "preview": "Preview",
-    "noChannel": "Turn on text messages or email to get reminders.",
-    "saveReminders": "Save reminders",
-    "saved": "Reminders saved.",
-    "saveFailed": "We couldn't save. Your entries are still here. Please try again.",
-    "errors": {
-      "phoneRequired": "Enter a mobile number.",
-      "phoneInvalid": "Enter a 10-digit US mobile number.",
-      "emailRequired": "Enter an email address.",
-      "emailInvalid": "Enter an email address like name@example.com."
-    },
-    "devTitle": "Reminder log (development only)",
-    "devIntro": "Reminders are not sent in this prototype. This runs the reminder job now and logs what would be sent.",
-    "devSend": "Send reminders now",
-    "devSent": "{count, plural, =0 {Nothing to send right now.} one {# reminder logged.} other {# reminders logged.}}",
-    "devSms": "Text",
-    "devEmail": "Email",
-    "devOpen": "Open the link"
+    "notifications": "Notification settings",
+    "addToDevice": "Add app to device",
+    "faq": "Using this app / FAQ",
+    "language": "Language:",
+    "manageProfiles": "Manage profiles",
+    "noChildren": "No children added yet.",
+    "editChild": "Edit {name}",
+    "logout": "Log out"
   },
   "reminders": {
     "messageIntro": "Reminder from the AAP Immunization Tool: {name} has vaccines coming up.",
@@ -670,8 +692,6 @@
     "dateGiven": "Date given",
     "given": "Given",
     "other": "Other vaccines",
-    "confirmed": "Confirmed by pediatrician",
-    "unconfirmed": "Not yet confirmed",
     "back": "Back",
     "print": "Print",
     "download": "Download PDF",

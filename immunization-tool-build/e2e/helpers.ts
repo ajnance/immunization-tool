@@ -61,7 +61,7 @@ export async function fillDate(page: Page, legend: string, date: { month: string
 /** The child switcher in the header (pills). Absent with one child, on Home, Settings and forms. */
 export const switcher = (page: Page) => page.getByRole('list', { name: /^(Child|Niño)$/ }).filter({ visible: true });
 
-/** Pick a child (or "No child") in the switcher. */
+/** Pick a child in the switcher. */
 export async function pickChild(page: Page, name: string) {
   await switcher(page).getByRole('button', { name, exact: true }).click();
 }
@@ -86,7 +86,10 @@ export const vpQuestions = (page: Page) => page.getByRole('region', { name: 'Que
  * most checks use List (full vaccine names), so that's this helper's default.
  */
 export async function showSchedule(page: Page, view: 'list' | 'timeline' = 'list') {
-  await page.getByRole('tab', { name: /^(Schedule|Calendario)$/ }).filter({ visible: true }).click();
+  await page
+    .getByRole('tab', { name: /^(Schedule|Calendario)$/ })
+    .filter({ visible: true })
+    .click();
   await expect(page.getByRole('tab', { name: /^(Schedule|Calendario)$/ }).filter({ visible: true })).toHaveAttribute('aria-selected', 'true');
   const name = view === 'list' ? /^(List|Lista)$/ : /^(Timeline|Línea de tiempo)$/;
   await page.getByRole('button', { name }).filter({ visible: true }).click();
@@ -95,6 +98,9 @@ export async function showSchedule(page: Page, view: 'list' | 'timeline' = 'list
 
 /** On a child's page, open the Overview tab (summary, Due now, Coming next…). */
 export async function showOverview(page: Page) {
-  await page.getByRole('tab', { name: /^(Overview|Resumen)$/ }).filter({ visible: true }).click();
+  await page
+    .getByRole('tab', { name: /^(Overview|Resumen)$/ })
+    .filter({ visible: true })
+    .click();
   await expect(page.getByRole('tab', { name: /^(Overview|Resumen)$/ }).filter({ visible: true })).toHaveAttribute('aria-selected', 'true');
 }

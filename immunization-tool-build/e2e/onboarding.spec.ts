@@ -55,6 +55,12 @@ test('scenario 1: first run with two children', async ({ page }) => {
   const leoDob = page.getByRole('group', { name: 'Month and year of birth' });
   await expect(leoDob.getByLabel('Month')).toHaveValue('10');
   await expect(leoDob.getByLabel('Year')).toHaveValue('2021');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // Reminders (1d): its own step before Home, with no sample-data banner; none picked is fine.
+  await expect(page).toHaveURL(/\/onboarding\/reminders$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeVisible();
+  await expect(page.getByText('Sample schedule data. Not medical guidance.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Finish' }).click();
 
   // Home shows two cards; each child page shows "Add past vaccines" (no "Complete profile" card any more).
@@ -163,11 +169,11 @@ test('adding a child later marks tracked children "Already added" and returns to
   await expect(page.getByLabel("Child's first name").filter({ visible: true })).toHaveValue('Nora');
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page).toHaveURL(/\/settings$/);
-  // Settings lists every child (it has no selector).
-  await expect(page.getByRole('region', { name: 'Children' })).toContainText('Nora');
+  // Settings lists every child under Manage profiles (it has no selector).
+  await expect(page.getByRole('region', { name: 'Manage profiles' })).toContainText('Nora');
 });
 
-test('child details: schedule and outside-US answers and reminders are saved', async ({ page }) => {
+test('child details and the Reminders step are saved', async ({ page }) => {
   await logIn(page, 'new-family');
   await agree(page);
   await page.getByRole('button', { name: '+ Add a child' }).click();
@@ -180,29 +186,41 @@ test('child details: schedule and outside-US answers and reminders are saved', a
   await page.getByLabel("Child's first name").filter({ visible: true }).fill('Nori');
   await expect(page.getByRole('heading', { level: 1, name: 'Nori' })).toBeVisible();
 
-  // Optional questions; reminders start off (opt-in).
+  // Optional questions. Reminders are no longer on this page.
   const schedule = page.getByRole('group', { name: 'Is Nori on a delayed or alternate vaccine schedule?' });
   const abroad = page.getByRole('group', { name: 'Has Nori lived outside the US?' });
-  const reminders = page.getByRole('checkbox', { name: "Send me reminders when Nori's vaccines are coming up" });
-  await expect(reminders).not.toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Reminders' })).toHaveCount(0);
   await schedule.getByRole('radio', { name: 'Not sure' }).check();
   await abroad.getByRole('radio', { name: 'Yes' }).check();
-  await reminders.check();
 
   // A month in the future is refused, with focus on the date.
   await fillDate(page, 'Month and year of birth', { month: 'January', year: String(new Date().getFullYear() + 1) });
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText("That month hasn't happened yet.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Month and year of birth' }).getByLabel('Month')).toBeFocused();
 
   await fillDate(page, 'Month and year of birth', { month: 'February', year: '2024' });
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // Reminders (1d): pick a child, then consent is required. No email field: they go to the account's email.
+  await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeVisible();
+  await expect(page.getByText('You can change this later in Settings.')).toBeVisible();
+  await expect(page.getByText('Reminders are sent to the email address on your HealthyChildren.org account.')).toBeVisible();
+  await expect(page.getByText('For now, reminders are sent by email only.')).toHaveCount(0);
+  const nori = page.getByRole('checkbox', { name: 'Nori' });
+  await expect(nori).not.toBeChecked();
+  await nori.check();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('checkbox', { name: /I agree to receive reminder emails/ })).toBeFocused();
+  await page.getByRole('checkbox', { name: /I agree to receive reminder emails/ }).check();
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page).toHaveURL(/\/$/);
 
   const saved = await page.evaluate(async () => {
     const [kid] = await (await fetch('/api/children')).json();
     const prefs = await (await fetch('/api/reminders')).json();
-    return { kid, remindersOn: prefs.perChild[kid.id] };
+    return { kid, remindersOn: prefs.perChild[kid.id], email: prefs.email, leadTimeDays: prefs.leadTimeDays };
   });
   expect(saved.kid).toMatchObject({
     name: 'Nori',
@@ -213,6 +231,10 @@ test('child details: schedule and outside-US answers and reminders are saved', a
     setupComplete: true,
   });
   expect(saved.remindersOn).toBe(true);
+  expect(saved.email.enabled).toBe(true);
+  expect(saved.email.address).toBeUndefined();
+  expect(saved.email.consentedAt).toBeTruthy();
+  expect(saved.leadTimeDays).toBe(7);
 });
 
 test('in Spanish, child details use Spanish month names and questions', async ({ page }) => {

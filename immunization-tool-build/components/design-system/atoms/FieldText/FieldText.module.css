@@ -1,0 +1,45 @@
+/* Atoms · Field text. */
+.label {
+  display: block;
+}
+.label_md {
+  font-weight: 700;
+}
+.label_sm {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.message {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.message svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.error {
+  font-weight: 600;
+}
+.warning {
+  font-weight: 400;
+}
+
+.formError {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--gray-900);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}

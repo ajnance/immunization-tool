@@ -1,0 +1,48 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './TextLink.stories';
+
+<Meta of={Stories} />
+
+# Text link
+
+Underlined text. Code: `components/design-system/atoms/TextLink`.
+
+- **`TextLink`**: navigation (a Next.js `<Link>`).
+- **`LinkButton`**: a small action on this screen that looks like a link (a `<button>`).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Option       | Values       | TextLink default | LinkButton default |
+| ------------ | ------------ | ---------------- | ------------------ |
+| `standalone` | true · false | false            | true               |
+| `strong`     | true · false | false            | true               |
+
+## Rules: standalone
+
+<Canvas of={Stories.Inline} />
+<Canvas of={Stories.Standalone} />
+
+- **Inside a sentence**: `standalone={false}`. The line height is the target; don't add space around it.
+- **On its own line or in a row** ("Record this dose", "← Back", "See 2 delayed doses", a vaccine name in a list): `standalone`, which gives a **44px-tall** target.
+- **strong** (semibold) when the link is the main thing in its spot: an action under a card, a back link. Vaccine names and links inside rows keep the row's own weight.
+
+## Rules: TextLink or LinkButton or Button
+
+<Canvas of={Stories.LinkButtons} />
+
+| Use            | When                                                                                            | Examples                                              |
+| -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **TextLink**   | It goes to another page                                                                         | Record this dose, ← Back, Go to Guide, Past questions |
+| **LinkButton** | A small or secondary action here, often repeated in a list, that would be too heavy as a button | Edit, Add answer, Edit answer, Remove, Delete entry   |
+| **Button**     | The main actions of a screen, form or dialog                                                    | Save, Cancel, Add a question +                        |
+
+- Destructive actions (Remove Maya, Delete entry) start as a **LinkButton** and open a confirm box with real Buttons.
+- Links are always underlined and the same color as the text (no blue). Never underline text that isn't a link.
+
+## Rules: content
+
+- Say where it goes or what it does: "Prepare for Maya's visit", not "Click here".
+- Sentence case; text from `messages/*.json`. A back link starts with "←".

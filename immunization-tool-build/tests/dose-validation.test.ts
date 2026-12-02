@@ -17,27 +17,32 @@ const form = (over: Partial<DoseFormValues>): DoseFormValues => ({
 });
 
 describe('Dose Edit validation (SPEC.md §6.4)', () => {
-  it('requires a real date for a received dose', () => {
-    expect(validateDoseForm(form({}), { dob, today }).errors).toEqual({ dateGiven: 'dateRequired' });
-    expect(validateDoseForm(form({ dateGiven: { year: '2026', month: '2', day: '30' } }), { dob, today }).errors).toEqual({
-      dateGiven: 'dateInvalid',
-    });
+  it('requires a month and year for a received dose; the day is ignored and it is stored as the 1st', () => {
+    expect(validateDoseForm(form({}), { dob, today }).errors).toEqual({ dateGiven: 'monthRequired' });
+    expect(validateDoseForm(form({ dateGiven: { year: '26', month: '2', day: '' } }), { dob, today }).errors).toEqual({ dateGiven: 'dateInvalid' });
+    expect(validateDoseForm(form({ dateGiven: { year: '2026', month: '2', day: '30' } }), { dob, today }).dates).toEqual({ dateGiven: '2026-02-01' });
   });
 
-  it('blocks a date before birth or in the future', () => {
+  it('blocks a month before the birth month or after this month', () => {
     const ctx = { dob, today, dose: doseData('hepb', 1) };
-    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-01-09') }), ctx).errors.dateGiven).toBe('beforeBirth');
-    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-11-24') }), ctx).errors.dateGiven).toBe('inFuture');
+    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2025-12-01') }), ctx).errors.dateGiven).toBe('beforeBirth');
+    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-12-01') }), ctx).errors.dateGiven).toBe('inFuture');
+    // The birth month and this month are fine.
+    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-01-01') }), ctx).valid).toBe(true);
+    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-11-01') }), ctx).valid).toBe(true);
   });
 
-  it('warns, without blocking, on a date before the minimum age or too soon after the previous dose', () => {
-    const early = validateDoseForm(form({ dateGiven: isoToDateInput('2026-02-10') }), { dob, today, dose: doseData('rotavirus', 1) });
-    expect(early).toMatchObject({ valid: true, warnings: ['beforeMinimumAge'], dates: { dateGiven: '2026-02-10' } });
-    const close = validateDoseForm(form({ dateGiven: isoToDateInput('2026-04-01') }), {
-      dob,
+  it('warns, without blocking, only when the whole month is before the minimum age or too soon after the previous dose', () => {
+    // Rotavirus 1: minimum age 6 weeks = Feb 21. January is too early; February might not be.
+    const early = validateDoseForm(form({ dateGiven: isoToDateInput('2026-01-01') }), { dob, today, dose: doseData('rotavirus', 1) });
+    expect(early).toMatchObject({ valid: true, warnings: ['beforeMinimumAge'], dates: { dateGiven: '2026-01-01' } });
+    expect(validateDoseForm(form({ dateGiven: isoToDateInput('2026-02-01') }), { dob, today, dose: doseData('rotavirus', 1) }).warnings).toEqual([]);
+    // HepA 2: at least 6 months after dose 1 (March 2026), so not before September.
+    const close = validateDoseForm(form({ dateGiven: isoToDateInput('2026-06-01') }), {
+      dob: '2025-01-10',
       today,
-      dose: doseData('dtap', 2),
-      previousDate: '2026-03-20',
+      dose: doseData('hepa', 2),
+      previousDate: '2026-03-01',
     });
     expect(close).toMatchObject({ valid: true, warnings: ['intervalTooShort'] });
   });
@@ -47,15 +52,19 @@ describe('Dose Edit validation (SPEC.md §6.4)', () => {
     expect(validateDoseForm(form({ dateGiven: isoToDateInput('2025-10-01') }), { dob, today }).errors.dateGiven).toBe('beforeBirth');
   });
 
-  it('needs a new date, today or later, when delayed (postponed)', () => {
-    expect(validateDoseForm(form({ status: 'postponed' }), { dob, today }).errors).toEqual({ postponedUntil: 'dateRequired' });
-    expect(validateDoseForm(form({ status: 'postponed', postponedUntil: isoToDateInput('2026-11-22') }), { dob, today }).errors).toEqual({
-      postponedUntil: 'inPast',
+  it('needs a new month and year, this month or later, when delayed (postponed); the day is ignored', () => {
+    expect(validateDoseForm(form({ status: 'postponed' }), { dob, today }).errors).toEqual({ postponedUntil: 'monthRequired' });
+    expect(validateDoseForm(form({ status: 'postponed', postponedUntil: isoToDateInput('2026-10-31') }), { dob, today }).errors).toEqual({
+      postponedUntil: 'monthInPast',
     });
-    expect(validateDoseForm(form({ status: 'postponed', postponedUntil: isoToDateInput(today) }), { dob, today })).toMatchObject({
+    // Earlier this month is fine: it's the month that counts. Stored as the 1st.
+    expect(validateDoseForm(form({ status: 'postponed', postponedUntil: isoToDateInput('2026-11-02') }), { dob, today })).toMatchObject({
       valid: true,
-      dates: { postponedUntil: today },
+      dates: { postponedUntil: '2026-11-01' },
     });
+    expect(validateDoseForm(form({ status: 'postponed', postponedUntil: { year: '2027', month: '3', day: '' } }), { dob, today }).dates.postponedUntil).toBe(
+      '2027-03-01',
+    );
   });
 
   it('needs no date for not sure, not given or exemption', () => {
@@ -76,16 +85,12 @@ describe('Custom Vaccine validation (SPEC.md §6.4d)', () => {
       valid: true,
       parts: { year: 2014, month: 9 },
     });
-    expect(validateCustomVaccine({ nameAsWritten: 'BCG', dateGiven: { year: '2014', month: '9', day: '26' } }, ctx).parts).toEqual({
-      year: 2014,
-      month: 9,
-      day: 26,
-    });
+    // Month and year only: a day is dropped.
+    expect(validateCustomVaccine({ nameAsWritten: 'BCG', dateGiven: { year: '2014', month: '9', day: '26' } }, ctx).parts).toEqual({ year: 2014, month: 9 });
   });
 
   it('rejects dates before birth or in the future', () => {
     expect(validateCustomVaccine({ nameAsWritten: 'BCG', dateGiven: { year: '2014', month: '8', day: '' } }, ctx).errors.dateGiven).toBe('beforeBirth');
-    expect(validateCustomVaccine({ nameAsWritten: 'BCG', dateGiven: { year: '2014', month: '9', day: '20' } }, ctx).errors.dateGiven).toBe('beforeBirth');
     expect(validateCustomVaccine({ nameAsWritten: 'BCG', dateGiven: { year: '2027', month: '1', day: '' } }, ctx).errors.dateGiven).toBe('inFuture');
   });
 });

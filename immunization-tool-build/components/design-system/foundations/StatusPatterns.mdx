@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable, borderSample } from './Tokens';
+
+<Meta title="Foundations/Status patterns" />
+
+# Status patterns
+
+Status is shown by **icon + text + border pattern**, never by color (SPEC.md §9). Each pattern means one thing everywhere.
+
+| Pattern                                 | Meaning                    | Icon                     | Used by                                       |
+| --------------------------------------- | -------------------------- | ------------------------ | --------------------------------------------- |
+| Thin solid border, gray fill            | Done                       | Check                    | Given                                         |
+| **Dashed** border (2px)                 | Act soon                   | Clock                    | Due now, Due soon, Due this season            |
+| **Solid charcoal fill**, white text     | Late                       | Alert                    | Overdue                                       |
+| **Dotted** border (2px)                 | We need information        | Question                 | Needs info, Talk with your pediatrician       |
+| Thin solid border                       | Planned, nothing to do yet | Calendar / Pause / Check | Upcoming, From May 2027, Delayed, On track    |
+| Thin **dashed** gray border, muted text | No action expected         | Dash / X / Shield        | Not entered, Not needed, Declined, Exemption… |
+
+## Rules
+
+- One pattern, one meaning. Don't reuse the dashed border for something that isn't "act soon".
+- Overdue is the only filled status; keep it rare so it stands out.
+- The text always says the status; the pattern and icon reinforce it.
+
+## Tokens
+
+<TokenTable
+  sample={borderSample}
+  rows={[
+    { token: 'status-ontrack-border', use: 'On track' },
+    { token: 'status-duesoon-border', use: 'Due soon / Due now' },
+    { token: 'status-needsinfo-border', use: 'Needs info' },
+    { token: 'status-overdue-border', use: 'Overdue (with --status-overdue-bg and --status-overdue-fg)' },
+  ]}
+/>

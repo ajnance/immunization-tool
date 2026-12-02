@@ -11,6 +11,11 @@ import { api } from '@/lib/api';
 import { entryPath } from '@/lib/config';
 import { safeNext } from '@/lib/guards';
 import { fixtures } from '@/mocks/db';
+import { Button } from '@/components/design-system/atoms/Button';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 type AccountKey = 'demo-family' | 'new-family' | 'spanish-family' | 'one-child';
 
@@ -55,34 +60,33 @@ export function SampleDataScreen() {
   }
 
   return (
-    <section className={s.screen}>
+    <FormTemplate>
       <h1>{t('title')}</h1>
       <p className={s.lede}>{t('intro')}</p>
 
-      <fieldset className={s.fields}>
-        <legend className="visually-hidden">{t('legend')}</legend>
-        <ul className={s.list}>
-          {fixtures.accounts.map(({ key }) => (
-            <li key={key}>
-              <label className={s.choice}>
-                <input type="radio" name={groupName} value={key} checked={choice === key} onChange={() => setChoice(key)} />
-                <span className={s.choiceText}>
-                  <span className={s.choiceTitle}>{t(`accounts.${key as AccountKey}.name`)}</span>
-                  <span className={s.choiceSub}>{t(`accounts.${key as AccountKey}.description`)}</span>
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
+      <ChoiceGroup legend={t('legend')} hideLegend as="ul">
+        {fixtures.accounts.map(({ key }) => (
+          <li key={key}>
+            <Choice
+              type="radio"
+              name={groupName}
+              value={key}
+              label={t(`accounts.${key as AccountKey}.name`)}
+              description={t(`accounts.${key as AccountKey}.description`)}
+              checked={choice === key}
+              onChange={() => setChoice(key)}
+            />
+          </li>
+        ))}
+      </ChoiceGroup>
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
-          <button type="button" className="btn btn-primary" disabled={!choice || entering} onClick={enter}>
+      <ActionBar>
+        <ButtonGroup>
+          <Button type="button" variant="primary" disabled={!choice || entering} onClick={enter}>
             {t('enter')}
-          </button>
-        </div>
-      </div>
-    </section>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

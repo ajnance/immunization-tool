@@ -2,7 +2,7 @@
 // Screen 1c · Child Setup, cycled (SPEC.md §6.1c, extended): the child's first
 // name as the title, then first name, month + year of birth (no day), whether
 // they're on a delayed or alternate schedule, whether they've lived outside the
-// US, and reminders for this child. Each child saves on Next; leaving and
+// US. Reminders are their own step after the last child (1d). Each child saves on Next; leaving and
 // logging in again resumes at the first unfinished child (the route guard).
 // Back keeps unsaved values in the in-memory query cache only (never browser
 // storage, SPEC.md §5a).
@@ -11,16 +11,24 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
-import { AlertIcon } from '@/components/shell/icons';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
+
 import { ApiError } from '@/lib/api/client';
-import { useChildren, useCompleteOnboarding, useReminders, useSetChildReminders, useUpdateChild } from '@/lib/api/hooks';
+import { useChildren, useUpdateChild } from '@/lib/api/hooks';
 import type { Child } from '@/lib/api/schemas';
 import { isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
 import { safeNext } from '@/lib/guards';
 import { validateChildBasics } from '@/lib/validation/child';
 import { setupHref } from './AddChildrenScreen';
 import s from './onboarding.module.css';
+import { Button } from '@/components/design-system/atoms/Button';
+import { Input } from '@/components/design-system/atoms/FormControl';
+import { FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 const draftKey = (id: string) => ['setupDraft', id] as const;
 
@@ -29,7 +37,6 @@ interface SetupValues {
   birth: DateInput; // month + year
   alternateSchedule: '' | 'yes' | 'no' | 'notSure';
   livedOutsideUs: '' | 'yes' | 'no';
-  reminders: boolean;
 }
 
 export function ChildSetupScreen({ mode, params }: { mode: 'onboarding' | 'later'; params: Promise<{ childId: string }> }) {
@@ -40,13 +47,11 @@ export function ChildSetupScreen({ mode, params }: { mode: 'onboarding' | 'later
   const { childId } = use(params);
   const search = useSearchParams();
   const childrenQ = useChildren();
-  const remindersQ = useReminders();
   const children = childrenQ.data;
-  const reminders = remindersQ.data;
   const [conflict, setConflict] = useState(false);
-  const gate = useGate([childrenQ, remindersQ], !children || !reminders);
+  const gate = useGate([childrenQ], !children);
 
-  if (gate || !children || !reminders) return gate;
+  if (gate || !children) return gate;
   const start = mode === 'later' ? Number(search.get('start') ?? 0) : 0;
   const from = safeNext(search.get('from')) ?? '/';
   const cycle = [...children].filter((c) => c.setupOrder >= start).sort((a, b) => a.setupOrder - b.setupOrder);
@@ -62,11 +67,11 @@ export function ChildSetupScreen({ mode, params }: { mode: 'onboarding' | 'later
       progress={t('progress', { current: index + 1, total: cycle.length })}
       conflict={conflict}
       child={child}
-      remindersOn={!!reminders.perChild[child.id]}
       mode={mode}
       prevHref={index > 0 ? setupHref(mode, cycle[index - 1].id, nav) : null}
       nextHref={index < cycle.length - 1 ? setupHref(mode, cycle[index + 1].id, nav) : null}
-      finishHref={mode === 'onboarding' ? '/' : from}
+      // Onboarding goes on to Reminders (1d), which finishes onboarding.
+      finishHref={mode === 'onboarding' ? '/onboarding/reminders' : from}
       onConflict={() => setConflict(true)}
     />
   );
@@ -76,21 +81,18 @@ function SetupForm(props: {
   progress: string;
   conflict: boolean;
   child: Child;
-  remindersOn: boolean;
   mode: 'onboarding' | 'later';
   prevHref: string | null;
   nextHref: string | null;
   finishHref: string;
   onConflict(): void;
 }) {
-  const { progress, conflict, child, remindersOn, mode, prevHref, nextHref, finishHref, onConflict } = props;
+  const { progress, conflict, child, mode, prevHref, nextHref, finishHref, onConflict } = props;
   const t = useTranslations('childSetup');
   const tErr = useTranslations('errors');
   const router = useRouter();
   const qc = useQueryClient();
   const update = useUpdateChild();
-  const setReminders = useSetChildReminders();
-  const onboarding = useCompleteOnboarding();
 
   const [values, setValues] = useState<SetupValues>(
     () =>
@@ -99,7 +101,6 @@ function SetupForm(props: {
         birth: { ...isoToDateInput(child.dateOfBirth), day: '' },
         alternateSchedule: child.alternateSchedule ?? '',
         livedOutsideUs: child.livedOutsideUs ?? '',
-        reminders: remindersOn,
       },
   );
   const [submitted, setSubmitted] = useState(false);
@@ -113,14 +114,12 @@ function SetupForm(props: {
     nameErr: `${uid}-name-error`,
     birthErr: `${uid}-birth-error`,
     birthWarn: `${uid}-birth-warning`,
-    reminders: `${uid}-reminders`,
-    remindersHint: `${uid}-reminders-hint`,
   };
 
   const { errors, warnings, valid, dobISO } = validateChildBasics({ name: values.name, birth: values.birth }, todayISO());
   const showErrors = submitted ? errors : {};
   const isLast = nextHref === null;
-  const saving = update.isPending || onboarding.isPending || setReminders.isPending;
+  const saving = update.isPending;
   // First name as the page title; falls back to the saved name while the field is empty.
   const displayName = values.name.trim() || child.name;
 
@@ -145,11 +144,6 @@ function SetupForm(props: {
     // Keep a full date already on file (e.g. from My Account) if the month and year didn't change.
     const sameMonth = child.dateOfBirth?.slice(0, 7) === dobISO.slice(0, 7);
     try {
-      // Reminders first: saving the child remounts this form with its new version.
-      await setReminders.mutateAsync({
-        childId: child.id,
-        on: values.reminders,
-      });
       await update.mutateAsync({
         id: child.id,
         patch: {
@@ -167,8 +161,8 @@ function SetupForm(props: {
         router.push(nextHref);
         return;
       }
-      if (mode === 'onboarding') await onboarding.complete();
-      router.replace(finishHref);
+      if (mode === 'onboarding') router.push(finishHref);
+      else router.replace(finishHref);
     } catch (e) {
       if (e instanceof ApiError && e.isConflict) {
         qc.removeQueries({ queryKey: draftKey(child.id) });
@@ -180,8 +174,8 @@ function SetupForm(props: {
   }
 
   return (
-    <form
-      className={s.screen}
+    <FormTemplate
+      as="form"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -200,29 +194,22 @@ function SetupForm(props: {
       </header>
 
       <fieldset className={s.fields} disabled={saving}>
-        <div className={s.field}>
-          <label className={s.label} htmlFor={ids.name}>
-            {t('name')}
-          </label>
-          <input
+        <FormField>
+          <FieldLabel htmlFor={ids.name}>{t('name')}</FieldLabel>
+          <Input
             ref={nameRef}
             id={ids.name}
-            className={s.input}
+
             autoComplete="off"
             value={values.name}
             onChange={(e) => set('name', e.target.value)}
             aria-invalid={!!showErrors.name}
             aria-describedby={showErrors.name ? ids.nameErr : undefined}
           />
-          {showErrors.name && (
-            <p id={ids.nameErr} className={s.error}>
-              <AlertIcon />
-              {t(showErrors.name)}
-            </p>
-          )}
-        </div>
+          {showErrors.name && <FieldMessage id={ids.nameErr}>{t(showErrors.name)}</FieldMessage>}
+        </FormField>
 
-        <div className={s.field}>
+        <FormField>
           <DateFields
             legend={t('birth')}
             monthYearOnly
@@ -232,19 +219,13 @@ function SetupForm(props: {
             invalid={!!showErrors.birth}
             describedBy={showErrors.birth ? ids.birthErr : warnings.birth ? ids.birthWarn : undefined}
           />
-          {showErrors.birth && (
-            <p id={ids.birthErr} className={s.error}>
-              <AlertIcon />
-              {t(showErrors.birth)}
-            </p>
-          )}
+          {showErrors.birth && <FieldMessage id={ids.birthErr}>{t(showErrors.birth)}</FieldMessage>}
           {!showErrors.birth && warnings.birth && (
-            <p id={ids.birthWarn} className={s.warning}>
-              <AlertIcon />
+            <FieldMessage id={ids.birthWarn} tone="warning">
               {t(warnings.birth)}
-            </p>
+            </FieldMessage>
           )}
-        </div>
+        </FormField>
 
         <RadioQuestion
           legend={t('scheduleQuestion', { name: displayName })}
@@ -267,46 +248,23 @@ function SetupForm(props: {
           ]}
           onChange={(v) => set('livedOutsideUs', v as SetupValues['livedOutsideUs'])}
         />
-
-        <div className={s.field}>
-          <h2 className={s.groupTitle}>{t('remindersHeading')}</h2>
-          <label className={s.choice} htmlFor={ids.reminders}>
-            <input
-              id={ids.reminders}
-              type="checkbox"
-              checked={values.reminders}
-              onChange={(e) => set('reminders', e.target.checked)}
-              aria-describedby={ids.remindersHint}
-            />
-            <span className={s.choiceText}>
-              <span className={s.choiceTitle}>{t('remindersLabel', { name: displayName })}</span>
-              <span id={ids.remindersHint} className={s.choiceSub}>
-                {t('remindersHint')}
-              </span>
-            </span>
-          </label>
-        </div>
       </fieldset>
 
-      {saveError && (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      )}
+      {saveError && <FormError>{tErr('saveFailed')}</FormError>}
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
+      <ActionBar>
+        <ButtonGroup>
           {prevHref && (
-            <button type="button" className="btn" onClick={back} disabled={saving}>
+            <Button type="button" onClick={back} disabled={saving}>
               {t('back')}
-            </button>
+            </Button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? t('saving') : isLast ? t('finish') : t('next')}
-          </button>
-        </div>
-      </div>
-    </form>
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving ? t('saving') : !isLast ? t('next') : mode === 'onboarding' ? t('continue') : t('finish')}
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }
 
@@ -315,21 +273,10 @@ function RadioQuestion(props: { legend: string; hint?: string; value: string; op
   const { legend, hint, value, options, onChange } = props;
   const name = useId(); // unique: hidden copies of this page stay mounted
   return (
-    <fieldset className={s.question} aria-describedby={hint ? `${name}-hint` : undefined}>
-      <legend className={s.label}>{legend}</legend>
-      {hint && (
-        <p id={`${name}-hint`} className={s.hint}>
-          {hint}
-        </p>
-      )}
-      <div className={s.options}>
-        {options.map(([v, label]) => (
-          <label key={v} className={s.option}>
-            <input type="radio" name={name} value={v} checked={value === v} onChange={() => onChange(v)} />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <ChoiceGroup legend={legend} layout="wrap" hint={hint} hintId={`${name}-hint`} aria-describedby={hint ? `${name}-hint` : undefined}>
+      {options.map(([v, label]) => (
+        <Choice key={v} type="radio" shape="pill" name={name} value={v} label={label} checked={value === v} onChange={() => onChange(v)} />
+      ))}
+    </ChoiceGroup>
   );
 }

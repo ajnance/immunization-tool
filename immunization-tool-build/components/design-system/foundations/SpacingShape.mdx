@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable, spaceSample, radiusSample } from './Tokens';
+
+<Meta title="Foundations/Spacing and shape" />
+
+# Spacing and shape
+
+## Rules
+
+- Space comes in steps of a **4px grid**; use the tokens, not raw pixel values.
+- Screen padding is `--space-4` (16px) at phone width.
+- Pill shapes are for chips and pills only; cards use `--radius-md`, inputs and buttons `--radius-md`.
+
+## Spacing
+
+<TokenTable
+  sample={spaceSample}
+  rows={[
+    { token: 'space-1', value: '4px', use: 'Icon to text in a chip' },
+    { token: 'space-2', value: '8px', use: 'Between related items' },
+    { token: 'space-3', value: '12px', use: 'Inside compact cards and rows' },
+    { token: 'space-4', value: '16px', use: 'Screen padding; inside cards' },
+    { token: 'space-5', value: '24px', use: 'Between sections' },
+    { token: 'space-6', value: '32px', use: 'Between major sections' },
+  ]}
+/>
+
+## Radius
+
+<TokenTable
+  sample={radiusSample}
+  rows={[
+    { token: 'radius-sm', value: '4px', use: 'Small tags' },
+    { token: 'radius-md', value: '8px', use: 'Cards, inputs, buttons, notices' },
+    { token: 'radius-pill', value: '999px', use: 'Chips, child pills' },
+  ]}
+/>

@@ -23,7 +23,7 @@ test('scenario 8: scan → review shows the flags → resolve → make custom �
   // 4b: tips, what works, privacy; upload the fixture.
   await expect(page.getByText('Lay the record flat.')).toBeVisible();
   await expect(page.getByText('Records from other countries')).toBeVisible();
-  await expect(page.getByTestId('editing-banner')).toHaveText(/Editing for Sofía/);
+  await expect(page.getByTestId('editing-banner')).toHaveCount(0); // no editing banner on any form
   await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await page.locator('input[type="file"][multiple]').setInputFiles(card);
   await expect(page.getByRole('img', { name: 'Photo of page 1' })).toBeVisible();
@@ -65,7 +65,8 @@ test('scenario 8: scan → review shows the flags → resolve → make custom �
     const sofia = kids.find((k) => k.name === 'Sofía')!;
     return ((await (await fetch(`/api/children/${sofia.id}/questions`)).json()) as Array<{ text: string; origin: string }>).map((q) => q.text);
   });
-  expect(questions).toContain('Confirm how BCG fits the schedule.');
+  // Make custom adds no "confirm how it fits" question.
+  expect(questions.some((q) => q.startsWith('Confirm how BCG'))).toBe(false);
 
   await page.getByTestId('toast').filter({ visible: true }).getByRole('button', { name: 'Close' }).click();
   await expect(page.getByTestId('toast').filter({ visible: true })).toHaveCount(0);
@@ -95,7 +96,7 @@ test('Review: pages open in a zoomable viewer; editing a date rechecks it', asyn
   const [y] = dob.split('-');
   const group = hepb.getByRole('group', { name: 'Date given' });
   await group.getByLabel('Month').selectOption({ label: 'December' });
-  await group.getByLabel('Day').fill('20');
+  await expect(group.getByLabel(/^Day/)).toHaveCount(0); // month and year only
   await group.getByLabel('Year').fill(String(Number(y) + 1));
   await expect(hepb).not.toContainText('before Sofía was born');
   await expect(hepb).not.toContainText('Which is it?');

@@ -3,12 +3,12 @@
 // them). Loading is announced politely; errors say what happened and offer a
 // retry. Grayscale; status by text and icon, never color.
 import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/lib/api/client';
 import { AlertIcon } from '@/components/shell/icons';
 import s from './states.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
 
 export function Loading() {
   const t = useTranslations('states');
@@ -31,9 +31,9 @@ export function LoadError({ onRetry, offline }: { onRetry?: () => void; offline?
         <p className={s.title}>{t('errorTitle')}</p>
         <p>{offline ? t('errorOffline') : t('errorBody')}</p>
         {onRetry && (
-          <button type="button" className="btn" onClick={onRetry}>
+          <Button type="button" onClick={onRetry}>
             {t('retry')}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -45,9 +45,9 @@ export function NotFoundState({ title, body, href, linkLabel }: { title: string;
     <section className={s.notFound}>
       <h1>{title}</h1>
       {body && <p>{body}</p>}
-      <Link href={href} className="btn btn-primary">
+      <ButtonLink href={href} variant="primary">
         {linkLabel}
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

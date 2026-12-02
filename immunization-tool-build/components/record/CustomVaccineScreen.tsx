@@ -1,25 +1,35 @@
 'use client';
 // Screen 4d · Custom Vaccine (SPEC.md §6.4d): a vaccine not in the US catalog
-// (e.g. BCG given abroad). Date given by month name + optional day + year, so
-// day-first and month-first dates can't be confused. A new entry has a
-// checkbox (checked by default) to add a question for the pediatrician about
-// how it fits the schedule. Shown under "Other vaccines" on the child page, apart
-// from the AAP schedule (it never changes AAP statuses).
+// (e.g. BCG given abroad). Date given by month name + year only (no day), so
+// day-first and month-first dates can't be confused. No pediatrician
+// confirmation step: no "confirmed" checkbox and no automatic "confirm how it
+// fits" question (an optional note for the doctor still adds a question).
+// Shown under "Other vaccines" on the child page, apart from the AAP schedule
+// (it never changes AAP statuses).
 import { NotFoundState, useGate } from '@/components/states/States';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { use, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
-import { AlertIcon } from '@/components/shell/icons';
+import { use, useEffect, useId, useRef, useState } from 'react';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
+
 import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { api, ApiError } from '@/lib/api';
 import { queryKeys, useChildRecord } from '@/lib/api/hooks';
 import type { CustomVaccineEntry, SetUpChild } from '@/lib/api/schemas';
 import { emptyDateInput, todayISO, type DateInput } from '@/lib/dates';
+import { safeNext } from '@/lib/guards';
 import { validateCustomVaccine } from '@/lib/validation/dose';
 import s from './record.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { Input, TextArea } from '@/components/design-system/atoms/FormControl';
+import { FieldHint, FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
+import { PageHeader } from '@/components/design-system/templates/ScreenTemplate';
 
 type Params = Promise<{ childId: string; entryId?: string }>;
 
@@ -30,13 +40,18 @@ export function CustomVaccineScreen({ params }: { params: Params }) {
   const recordQ = useChildRecord(child?.id);
   const record = recordQ.data;
   const t = useTranslations('states');
+  const search = useSearchParams();
+  // Next keeps this page mounted (hidden) after leaving it, so a new visit would show the last visit's typing.
+  // Effects are cleaned up when the page is hidden: start a fresh form then, ready for the next visit.
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((v) => v + 1), []);
   const gate = useGate([recordQ], !child || !record);
   if (gate || !child || !record) return gate;
   const entry = entryId ? record.customVaccines.find((c) => c.id === entryId) : undefined;
   if (entryId && !entry) {
     return <NotFoundState title={t('entryNotFound')} href={`/child/${childId}`} linkLabel={t('backToChild')} />;
   }
-  return <CustomForm key={entry?.updatedAt ?? 'new'} child={child} entry={entry} />;
+  return <CustomForm key={`${entry?.updatedAt ?? 'new'}:${visit}:${search.toString()}`} child={child} entry={entry} />;
 }
 
 function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccineEntry }) {
@@ -47,6 +62,9 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
   const qc = useQueryClient();
   const uid = useId();
   const base = `/child/${child.id}`;
+  // Opened from Dose Edit's "Add a custom vaccine": go back there (with the new entry picked) on save or cancel.
+  const returnTo = safeNext(search.get('return'));
+  const withPicked = (href: string, id: string) => `${href}${href.includes('?') ? '&' : '?'}custom=${encodeURIComponent(id)}`;
 
   const [nameAsWritten, setName] = useState(entry?.nameAsWritten ?? search.get('name') ?? '');
   const [country, setCountry] = useState(entry?.country ?? '');
@@ -55,15 +73,12 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
       ? {
           year: String(entry.dateGiven.year),
           month: String(entry.dateGiven.month),
-          day: entry.dateGiven.day ? String(entry.dateGiven.day) : '',
+          day: '', // month and year only
         }
       : emptyDateInput,
   );
   const [doseNotes, setDoseNotes] = useState(entry?.doseNotes ?? '');
   const [doctorNote, setDoctorNote] = useState('');
-  // New entries only: ask the pediatrician how it fits the schedule (checked by default).
-  const [askFit, setAskFit] = useState(true);
-  const [confirmed, setConfirmed] = useState(entry?.pediatricianConfirmed ?? false);
   const [submitted, setSubmitted] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -81,7 +96,6 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
         country: country.trim() || undefined,
         dateGiven: result.parts!,
         doseNotes: doseNotes.trim() || undefined,
-        pediatricianConfirmed: confirmed,
         source: entry?.source ?? ('manual' as const),
       };
       const saved = entry
@@ -90,19 +104,6 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
             updatedAt: entry.updatedAt,
           })
         : await api.customVaccines.create(child.id, fields);
-      if (!entry && askFit) {
-        // The "how does it fit" question (SPEC.md §6.4d adds it always; here the caregiver can opt out).
-        await api.questions.create(child.id, {
-          text: fields.country
-            ? t('autoQuestionCountry', {
-                name: fields.nameAsWritten,
-                country: fields.country,
-              })
-            : t('autoQuestion', { name: fields.nameAsWritten }),
-          customVaccineId: saved.id,
-          origin: 'customVaccine',
-        });
-      }
       if (doctorNote.trim()) {
         await api.questions.create(child.id, {
           text: doctorNote.trim(),
@@ -110,9 +111,11 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
           origin: 'customVaccine',
         });
       }
+      return saved;
     },
     onSettled: refresh,
-    onSuccess: () => router.push(base),
+    // Back to the dose it was opened from (?return=), with the new entry picked; otherwise the child page.
+    onSuccess: (saved) => router.push(returnTo ? withPicked(returnTo, saved.id) : base),
   });
 
   const remove = useMutation({
@@ -134,18 +137,15 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
   }
 
   return (
-    <form
-      className={s.screen}
+    <FormTemplate
+      as="form"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         onSave();
       }}
     >
-      <header>
-        <h1>{entry ? t('titleEdit') : t('title')}</h1>
-        <p className={s.sub}>{t('intro')}</p>
-      </header>
+      <PageHeader title={entry ? t('titleEdit') : t('title')} intro={t('intro')} />
 
       <fieldset
         className={s.statusGroup}
@@ -156,135 +156,89 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
           gap: 'var(--space-4)',
         }}
       >
-        <div className={s.field}>
-          <label htmlFor={`${uid}-name`} className={s.label}>
-            {t('nameAsWritten')}
-          </label>
-          <input
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-name`}>{t('nameAsWritten')}</FieldLabel>
+          <Input
             ref={nameRef}
             id={`${uid}-name`}
-            className={s.input}
+
             autoComplete="off"
             value={nameAsWritten}
             onChange={(e) => setName(e.target.value)}
             aria-invalid={!!errors.nameAsWritten}
             aria-describedby={`${uid}-name-hint${errors.nameAsWritten ? ` ${uid}-name-error` : ''}`}
           />
-          <p id={`${uid}-name-hint`} className={s.hint}>
-            {t('nameHint')}
-          </p>
-          {errors.nameAsWritten && (
-            <p id={`${uid}-name-error`} className={s.error}>
-              <AlertIcon />
-              {t(`errors.${errors.nameAsWritten}`)}
-            </p>
-          )}
-        </div>
+          <FieldHint id={`${uid}-name-hint`}>{t('nameHint')}</FieldHint>
+          {errors.nameAsWritten && <FieldMessage id={`${uid}-name-error`}>{t(`errors.${errors.nameAsWritten}`)}</FieldMessage>}
+        </FormField>
 
-        <div className={s.field}>
-          <label htmlFor={`${uid}-country`} className={s.label}>
-            {t('country')}
-          </label>
-          <input id={`${uid}-country`} className={s.input} autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
-        </div>
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-country`}>{t('country')}</FieldLabel>
+          <Input id={`${uid}-country`} autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
+        </FormField>
 
-        <div className={s.field}>
+        <FormField>
           <DateFields
             legend={t('dateGiven')}
-            dayOptional
+            monthYearOnly
             firstRef={dateRef}
             value={dateGiven}
             onChange={setDate}
             invalid={!!errors.dateGiven}
             describedBy={errors.dateGiven ? `${uid}-date-error` : undefined}
           />
-          {errors.dateGiven && (
-            <p id={`${uid}-date-error`} className={s.error}>
-              <AlertIcon />
-              {t(`errors.${errors.dateGiven}`)}
-            </p>
-          )}
-        </div>
+          {errors.dateGiven && <FieldMessage id={`${uid}-date-error`}>{t(`errors.${errors.dateGiven}`)}</FieldMessage>}
+        </FormField>
 
-        <div className={s.field}>
-          <label htmlFor={`${uid}-notes`} className={s.label}>
-            {t('doseNotes')}
-          </label>
-          <textarea
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-notes`}>{t('doseNotes')}</FieldLabel>
+          <TextArea
             id={`${uid}-notes`}
-            className={s.textarea}
+
             value={doseNotes}
             onChange={(e) => setDoseNotes(e.target.value)}
             aria-describedby={`${uid}-notes-hint`}
           />
-          <p id={`${uid}-notes-hint`} className={s.hint}>
-            {t('doseNotesHint')}
-          </p>
-        </div>
+          <FieldHint id={`${uid}-notes-hint`}>{t('doseNotesHint')}</FieldHint>
+        </FormField>
 
-        <div className={s.field}>
-          <label htmlFor={`${uid}-doctor`} className={s.label}>
-            {t('doctorNote')}
-          </label>
-          <textarea id={`${uid}-doctor`} className={s.textarea} value={doctorNote} onChange={(e) => setDoctorNote(e.target.value)} />
-          <p className={s.hint}>{t('doctorNoteHint')}</p>
-        </div>
-
-        {!entry && (
-          <label className={s.check}>
-            <input type="checkbox" checked={askFit} onChange={(e) => setAskFit(e.target.checked)} />
-            <span>{t('askFit')}</span>
-          </label>
-        )}
-
-        {entry && (
-          <label className={s.check}>
-            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-            <span>{t('pediatricianConfirmed')}</span>
-          </label>
-        )}
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-doctor`}>{t('doctorNote')}</FieldLabel>
+          <TextArea id={`${uid}-doctor`} value={doctorNote} onChange={(e) => setDoctorNote(e.target.value)} />
+          <FieldHint>{t('doctorNoteHint')}</FieldHint>
+        </FormField>
       </fieldset>
 
-      {conflict && (
-        <p role="alert" className={s.formError}>
-          {t('conflict')}
-        </p>
-      )}
-      {(save.isError && !conflict) || remove.isError ? (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      ) : null}
+      {conflict && <FormError>{t('conflict')}</FormError>}
+      {(save.isError && !conflict) || remove.isError ? <FormError>{tErr('saveFailed')}</FormError> : null}
 
       {entry &&
         (confirmDelete ? (
           <div className={s.confirmBox} role="group" aria-label={t('deleteConfirm')}>
             <p>{t('deleteConfirm')}</p>
-            <div className={s.actionsInner}>
-              <button type="button" className="btn" onClick={() => setConfirmDelete(false)} disabled={busy}>
+            <ButtonGroup>
+              <Button type="button" onClick={() => setConfirmDelete(false)} disabled={busy}>
                 {t('keep')}
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => remove.mutate()} disabled={busy}>
+              </Button>
+              <Button type="button" variant="primary" onClick={() => remove.mutate()} disabled={busy}>
                 {t('deleteYes')}
-              </button>
-            </div>
+              </Button>
+            </ButtonGroup>
           </div>
         ) : (
-          <button type="button" className={s.dangerLink} onClick={() => setConfirmDelete(true)} disabled={busy}>
+          <LinkButton type="button" onClick={() => setConfirmDelete(true)} disabled={busy}>
             {t('delete')}
-          </button>
+          </LinkButton>
         ))}
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
-          <Link href={entry ? base : `${base}/add`} className="btn">
-            {t('cancel')}
-          </Link>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+      <ActionBar>
+        <ButtonGroup>
+          <ButtonLink href={returnTo ?? (entry ? base : `${base}/add`)}>{t('cancel')}</ButtonLink>
+          <Button type="submit" variant="primary" disabled={busy}>
             {save.isPending ? t('saving') : t('save')}
-          </button>
-        </div>
-      </div>
-    </form>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

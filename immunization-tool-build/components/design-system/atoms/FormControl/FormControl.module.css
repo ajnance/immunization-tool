@@ -1,0 +1,65 @@
+/* Atoms · Form controls. 44px minimum height; the error state is a 2px charcoal border (no color). */
+.control {
+  min-height: var(--touch-target);
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+.control:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.control[aria-invalid='true'] {
+  border: 2px solid var(--gray-900);
+}
+.control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Input ---------- */
+.input {
+  /* the base look */
+}
+.default {
+  /* the base look */
+}
+.filled {
+  border-color: var(--color-border);
+  background: var(--gray-100);
+}
+
+/* ---------- TextArea ---------- */
+.textarea {
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+.textarea_sm {
+  min-height: 72px;
+}
+.textarea_md {
+  min-height: 88px;
+}
+
+/* ---------- Select ---------- */
+.select {
+  cursor: pointer;
+}
+.select_default {
+  /* the base look */
+}
+/* A setting chosen in place: centered and bold, with room for an icon on each side (placed by the screen). */
+.select_pill {
+  width: 100%;
+  padding: 0 calc(var(--space-6) + var(--space-2));
+  border-radius: var(--radius-pill);
+  background: var(--gray-50);
+  font-weight: 700;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+}

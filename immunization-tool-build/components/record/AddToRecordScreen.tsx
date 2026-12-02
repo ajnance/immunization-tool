@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { safeNext } from '@/lib/guards';
 import { useTranslations } from 'next-intl';
 import { use, useEffect, useId, useState } from 'react';
-import { DoseChip } from '@/components/schedule/DoseChip';
+import { DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
 import { ChevronRightIcon } from '@/components/shell/icons';
 import { isPreviousInAppPage } from '@/components/shell/inAppHistory';
@@ -25,6 +25,14 @@ import type { ChildSchedule, DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import { searchVaccines } from '@/lib/search/vaccines';
 import s from './record.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { Input } from '@/components/design-system/atoms/FormControl';
+import { FieldHint, FieldLabel } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 const QUICK = 4;
 
@@ -100,13 +108,13 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
   const actionBar = (
     <>
       {/* Fixed above the tab bar, over the page content. */}
-      <div className={s.addBar} data-testid="add-bar">
-        <div className={s.actionsInner}>
+      <ActionBar data-testid="add-bar">
+        <ButtonGroup>
           {/* Back to where Add to record was opened from (Home, a vaccine page…), else the child's schedule. */}
           {/* Going back in history when it's the page just before, so that page's own Back still works. */}
-          <Link
+          <ButtonLink
             href={from ?? base}
-            className="btn"
+
             onClick={(e) => {
               if (!isPreviousInAppPage(from ?? base)) return;
               e.preventDefault();
@@ -114,33 +122,38 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
             }}
           >
             {t('cancel')}
-          </Link>
-        </div>
-      </div>
+          </ButtonLink>
+        </ButtonGroup>
+      </ActionBar>
     </>
   );
 
   const dosePicker = (vaccineId: string) => (
-    <fieldset className={s.dosePicker}>
-      <legend className={s.label}>{t('whichDose')}</legend>
-      <div className={s.doseOptions}>
+    <div className={s.dosePicker}>
+      <ChoiceGroup legend={t('whichDose')}>
         {pickedDoses.map((d) => (
-          <label key={d.n} className={s.doseOption}>
-            <input type="radio" name={`${uid}-dose-${vaccineId}`} value={d.n} checked={selectedDose === d.n} onChange={() => setDoseN(d.n)} />
-            <span>{text.doseLabel(d.n)}</span>
-            {d.state && <DoseChip state={d.state.state} label={text.stateLabel(d.state, childName)} />}
-          </label>
+          <Choice
+            key={d.n}
+            type="radio"
+            shape="plain"
+            name={`${uid}-dose-${vaccineId}`}
+            value={d.n}
+            label={text.doseLabel(d.n)}
+            checked={selectedDose === d.n}
+            onChange={() => setDoseN(d.n)}
+            end={d.state && <DoseChip state={text.chipState(d.state)} label={text.stateLabel(d.state, childName)} />}
+          />
         ))}
-      </div>
-      <button type="button" className="btn btn-primary btn-block" onClick={() => router.push(doseHref(vaccineId, selectedDose!))}>
+      </ChoiceGroup>
+      <Button type="button" variant="primary" block onClick={() => router.push(doseHref(vaccineId, selectedDose!))}>
         {t('continue')}
-      </button>
-    </fieldset>
+      </Button>
+    </div>
   );
 
   if (forVaccine) {
     return (
-      <section className={`${s.screen} ${s.pageScreen}`}>
+      <ScreenTemplate>
         <h1>{t('title', { name: childName })}</h1>
         <div className={s.pickedCard}>
           <div className={`${s.row} ${s.staticRow}`}>
@@ -152,27 +165,23 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
           {dosePicker(forVaccine.id)}
         </div>
         {actionBar}
-      </section>
+      </ScreenTemplate>
     );
   }
 
   return (
-    <section className={`${s.screen} ${s.pageScreen}`}>
+    <ScreenTemplate>
       <header className={s.titleRow}>
         <h1>{t('title', { name: childName })}</h1>
-        <Link href={`${base}/add/scan`} className="btn">
-          {t('scan')}
-        </Link>
+        <ButtonLink href={`${base}/add/scan`}>{t('scan')}</ButtonLink>
       </header>
 
-      <div className={s.field}>
-        <label htmlFor={`${uid}-q`} className={s.label}>
-          {t('searchLabel')}
-        </label>
-        <input
+      <FormField>
+        <FieldLabel htmlFor={`${uid}-q`}>{t('searchLabel')}</FieldLabel>
+        <Input
           id={`${uid}-q`}
           type="search"
-          className={s.input}
+
           autoComplete="off"
           value={query}
           onChange={(e) => {
@@ -181,15 +190,15 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
             setDoseN(null);
           }}
         />
-        <p className={s.hint}>{t('searchHint')}</p>
-      </div>
+        <FieldHint>{t('searchHint')}</FieldHint>
+      </FormField>
 
       {/* Not in the catalog (e.g. given outside the US): a light link row, not a button. */}
       <section aria-labelledby={`${uid}-custom`} className={s.customPrompt}>
         <h2 id={`${uid}-custom`} className={s.h2}>
           {t('customTitle')}
         </h2>
-        <p className={s.hint}>{t('customIntro')}</p>
+        <FieldHint>{t('customIntro')}</FieldHint>
         <Link href={customHref} className={s.linkRow}>
           <span>{t('addCustom')}</span>
           <ChevronRightIcon className={s.linkRowChevron} aria-hidden />
@@ -211,7 +220,7 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
                         <span className={s.rowTitle}>{text.vaccineName(d.vaccineId)}</span>
                         <span className={s.rowSub}>{text.doseLabel(d.doseNumber)}</span>
                       </span>
-                      <DoseChip state={d.state} label={text.stateLabel(d, childName)} />
+                      <DoseChip state={text.chipState(d)} label={text.stateLabel(d, childName)} />
                     </Link>
                   </li>
                 ))}
@@ -260,6 +269,6 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
       )}
 
       {actionBar}
-    </section>
+    </ScreenTemplate>
   );
 }

@@ -1,0 +1,49 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ListRow.stories';
+
+<Meta of={Stories} />
+
+# List row
+
+One tappable row in a list. The **whole row** is the link (`ListRowLink`) or button (`ListRowButton`). Put rows in **`ListRows`** (a `ul`), each in an `li`.
+Code: `components/design-system/molecules/ListRow`.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Option             | Values                      | Default          |
+| ------------------ | --------------------------- | ---------------- |
+| `title`            | text                        | required         |
+| `subtitle`         | text                        | none             |
+| `icon`             | an icon before the title    | none             |
+| `endIcon`          | an icon at the end          | ChevronRightIcon |
+| `variant`          | divided · boxed             | divided          |
+| `href` / `onClick` | ListRowLink / ListRowButton | required         |
+
+## Rules: variant
+
+<Canvas of={Stories.Divided} />
+
+- **divided** (lines between rows, 56px tall): a long list of things to open: all vaccines, guides. No start icon.
+
+<Canvas of={Stories.Boxed} />
+
+- **boxed** (each row in a gray box, 48px tall, a start icon): a short list of settings and actions (Settings).
+
+## Rules: end icon
+
+The end icon says what happens:
+
+| Icon      | Means                                      |
+| --------- | ------------------------------------------ |
+| Chevron › | Opens another page in the app              |
+| Plus +    | Adds something                             |
+| Arrow ↗   | Leaves the app (opens HealthyChildren.org) |
+
+## Rules: content
+
+- **Title** is what the row opens, in bold: the vaccine's full name, the guide's title, the setting.
+- **Subtitle** is short and muted: an abbreviation (MMR), never a sentence.
+- Rows that only show information (no link) are not List rows.

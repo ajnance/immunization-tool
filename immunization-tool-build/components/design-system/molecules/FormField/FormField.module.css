@@ -1,0 +1,7 @@
+/* Molecule · Form field: label, hint, control and message, 4px apart. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}

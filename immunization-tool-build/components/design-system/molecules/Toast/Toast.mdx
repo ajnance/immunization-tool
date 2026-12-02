@@ -1,0 +1,31 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './Toast.stories';
+
+<Meta of={Stories} />
+
+# Toast
+
+A temporary message confirming that something was saved. Code: `components/design-system/molecules/Toast`.
+Built from: text, an optional **TextLink**, and an **IconButton** (close, tone inverse).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Option     | Values                             | Default  |
+| ---------- | ---------------------------------- | -------- |
+| `children` | the message                        | required |
+| `onDone`   | called when it closes (timer or X) | required |
+| `duration` | milliseconds                       | 6000     |
+
+## Rules
+
+- **Only to confirm an action** the person just took, when the screen doesn't already show the result: "Question saved", "Next appointment for Maya: Dec 10, 2026", "3 doses added".
+- **Charcoal**, the only dark surface besides the primary button and the Overdue chip. Never black.
+- Sits **above the tab bar**, centered, one at a time.
+- Closes after **6 seconds**, but **waits while hovered or focused** so its link can be used (WCAG 2.2.1), and can be closed early with the X.
+- Uses `role="status"`, so it's announced politely. Never put errors in a toast.
+- At most one link, to what was saved.
+
+<Canvas of={Stories.WithLink} />

@@ -14,16 +14,17 @@ import { useChildRecord, useQuestions } from '@/lib/api/hooks';
 import type { SetUpChild } from '@/lib/api/schemas';
 import { QuestionGroups } from './VisitPrepScreen';
 import s from './visitPrep.module.css';
+import { ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 export function PastQuestionsScreen() {
   const t = useTranslations('pastQuestions');
   const { selected } = useSelectedChild();
   if (!selected) {
     return (
-      <section className={s.screen}>
+      <ScreenTemplate>
         <BackLink />
         <p className={s.muted}>{t('noChild')}</p>
-      </section>
+      </ScreenTemplate>
     );
   }
   return <PastQuestions key={selected.id} child={selected} />;
@@ -40,14 +41,14 @@ function PastQuestions({ child }: { child: SetUpChild }) {
   const past = questions.filter((q) => q.resolved);
 
   return (
-    <section className={s.screen} aria-labelledby="past-title">
+    <ScreenTemplate aria-labelledby="past-title">
       <header className={s.pastHead}>
         <BackLink childId={child.id} />
         <h1 id="past-title">{t('title', { name: child.name })}</h1>
         <p className={s.muted}>{t('intro')}</p>
       </header>
       {past.length > 0 ? <QuestionGroups child={child} record={record} questions={past} /> : <p className={s.muted}>{t('empty')}</p>}
-    </section>
+    </ScreenTemplate>
   );
 }
 

@@ -1,0 +1,31 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './DoseCard.stories';
+
+<Meta of={Stories} />
+
+# Dose card
+
+One dose on a child's Overview, with what to do about it. Code: `components/design-system/organisms/DoseCard`.
+Built from: **TextLink** (vaccine name, action), **DoseChip**. List them in **DoseCards**.
+
+<Canvas of={Stories.DueNow} />
+<Controls of={Stories.DueNow} />
+
+## Rules
+
+- Used in Overview's **Catching up / Due now**, **Needs info** and **Coming next** sections.
+- **Vaccine name** (full, links to its page) and the **chip** on the first line; then "Dose N · age window"; then **one line** on what it protects against.
+- **Action** depends on the state:
+
+| State                  | Action                         |
+| ---------------------- | ------------------------------ |
+| Due now, Overdue       | "Record this dose" → Dose Edit |
+| Needs info             | "Update this dose" → Dose Edit |
+| Coming next (upcoming) | none                           |
+
+- Order within a section follows the schedule (earliest window first).
+
+<Canvas of={Stories.Overdue} />
+<Canvas of={Stories.NeedsInfo} />
+<Canvas of={Stories.ComingNext} />
+<Canvas of={Stories.InAList} />

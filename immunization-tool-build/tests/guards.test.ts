@@ -25,8 +25,7 @@ const child = (id: string, order: number, setupComplete: boolean): Child => ({
   createdAt: stamp,
   updatedAt: stamp,
 });
-const g = (pathname: string, acc: Account | null | undefined, children?: Child[], search = '') =>
-  guard({ pathname, search, account: acc, children });
+const g = (pathname: string, acc: Account | null | undefined, children?: Child[], search = '') => guard({ pathname, search, account: acc, children });
 
 describe('route guards (SPEC.md §3)', () => {
   it('sends a logged-out deep link to login with next (scenario 11)', () => {
@@ -66,6 +65,17 @@ describe('route guards (SPEC.md §3)', () => {
     // Back to an already-saved child is allowed.
     expect(g('/onboarding/setup/a', acc, kids)).toEqual({ kind: 'render' });
     expect(g('/onboarding/setup/zzz', acc, kids)).toEqual({ kind: 'redirect', to: '/onboarding/setup/b' });
+    // Reminders (1d) only once every child is set up.
+    expect(g('/onboarding/reminders', acc, kids)).toEqual({ kind: 'redirect', to: '/onboarding/setup/b' });
+  });
+
+  it('ends onboarding with Reminders (1d) once every child is set up', () => {
+    const acc = account({ onboardingComplete: false });
+    const kids = [child('b', 1, true), child('a', 0, true)];
+    expect(g('/', acc, kids)).toEqual({ kind: 'redirect', to: '/onboarding/reminders' });
+    expect(g('/onboarding/reminders', acc, kids)).toEqual({ kind: 'render' });
+    expect(g('/onboarding/setup/b', acc, kids)).toEqual({ kind: 'render' });
+    expect(g('/onboarding/reminders', account())).toEqual({ kind: 'redirect', to: '/' });
   });
 
   it('waits for children before deciding onboarding', () => {

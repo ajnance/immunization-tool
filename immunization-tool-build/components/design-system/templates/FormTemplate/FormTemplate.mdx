@@ -1,0 +1,28 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './FormTemplate.stories';
+
+<Meta of={Stories} />
+
+# Form
+
+The layout of every **form and step**: Dose Edit, Add a custom vaccine, Edit profile, Scan a record, Review scan, and onboarding (Agreement, Add children, Child setup, Reminders).
+Code: `components/design-system/templates/FormTemplate`, inside the **App frame**.
+
+<Canvas of={Stories.DoseEdit} />
+
+## Structure
+
+1. **App header** without the child switcher (the child can't change mid-edit).
+2. **PageHeader**: the **child chip** as the eyebrow when the form is about one child (or "Child 1 of 2" in onboarding), the **h1**, then any status line.
+3. **Fields and groups**, **16px apart**: Form fields, Choice groups, Date fields, panels.
+4. **Action bar** fixed at the bottom. The App frame keeps the footer clear of it automatically, whatever its height.
+
+## Rules
+
+- **No tab bar and no child switcher** on forms.
+- Use `as="form"` with `noValidate` and validate on Save: show errors at each field, focus the first one, and put save failures in a **FormError** just above the Action bar.
+- The **main question** is a Choice group of cards (Dose Edit's "What happened with this dose?"); follow-up fields appear under it in a panel.
+- **Cancel** returns to the page the person came from, without saving. **Back** in onboarding keeps what was entered.
+- One primary action, last in the Action bar.
+
+<Canvas of={Stories.OnboardingStep} />

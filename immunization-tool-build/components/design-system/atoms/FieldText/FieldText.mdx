@@ -1,0 +1,64 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './FieldText.stories';
+
+<Meta of={Stories} />
+
+# Field text
+
+The words around a form control. Code: `components/design-system/atoms/FieldText`.
+
+| Component        | What it is                                            |
+| ---------------- | ----------------------------------------------------- |
+| **FieldLabel**   | The control's visible name (`<label htmlFor>`)        |
+| **FieldHint**    | Help under the label: what to enter, where to find it |
+| **FieldMessage** | A problem with one field, with the alert icon         |
+| **FormError**    | A problem with the whole form or the save, in a box   |
+
+<Canvas of={Stories.Anatomy} />
+
+## Options
+
+| Component    | Option | Values          | Default |
+| ------------ | ------ | --------------- | ------- |
+| FieldLabel   | `size` | md · sm         | md      |
+| FieldMessage | `tone` | error · warning | error   |
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Rules: order
+
+Label → hint → control → message. A group of controls (Date fields, a choice group) uses a `fieldset` and `legend` as its label instead.
+
+## Rules: FieldLabel
+
+<Canvas of={Stories.LabelSizes} />
+
+- **md** (bold): every field's name.
+- **sm** (small, muted): a part inside a group that already has a name (Month · Day · Year under "Date given").
+- Mark optional fields in the label: "Dose notes (optional)". Required fields aren't marked, except where every field on a screen is required (Log in: "\*Required").
+
+## Rules: FieldHint
+
+- Short, one or two lines. Linked from the control with `aria-describedby`.
+- Not for errors: errors are FieldMessage.
+
+## Rules: FieldMessage
+
+<Canvas of={Stories.MessageTones} />
+
+| Tone                  | Means                    | Saving  | Examples                                                                                                    |
+| --------------------- | ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------- |
+| **error** (semibold)  | Something must change    | Blocked | "Enter the month and year.", "This date is in the future."                                                  |
+| **warning** (regular) | Probably fine, but check | Allowed | "This dose looks early for her age.", "Check with your pediatrician that this vaccine counts as this dose." |
+
+- Show errors **after** the person tries to save; then update them as they fix the field.
+- The control gets `aria-invalid` (errors only) and `aria-describedby` pointing at the message's `id`. On save, focus the first field with an error.
+- Say what to do, not what's wrong with the person: "Enter the month and year.", not "Invalid date".
+
+## Rules: FormError
+
+<Canvas of={Stories.FormErrorBox} />
+
+- For problems that aren't one field's fault: a failed save, a conflict ("Someone else changed this…"), a network error.
+- Goes just above the form's actions. It has `role="alert"`, so it's announced when it appears.

@@ -6,19 +6,24 @@
 // Visit Prep (5); a toast above the tab bar confirms it.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { AlertIcon, PlusIcon } from '@/components/shell/icons';
-import { Modal } from '@/components/ui/Modal';
-import { Toast } from '@/components/ui/Toast';
+import { PlusIcon } from '@/components/shell/icons';
+import { Dialog as Modal } from '@/components/design-system/organisms/Dialog';
+import { Toast } from '@/components/design-system/molecules/Toast';
 import { ApiError } from '@/lib/api/client';
 import { useCreateQuestion, useUpdateChild } from '@/lib/api/hooks';
 import type { SetUpChild } from '@/lib/api/schemas';
 import { catalog } from '@/lib/data';
 import { checkDateInput, compareISO, emptyDateInput, isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
 import s from './home.module.css';
+import { Button } from '@/components/design-system/atoms/Button';
+import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
+import { FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
 
 type Which = 'record' | 'appointment' | 'question';
 
@@ -26,7 +31,8 @@ export function QuickActions({ kids }: { kids: SetUpChild[] }) {
   const t = useTranslations('home.quick');
   const router = useRouter();
   const [open, setOpen] = useState<Which | null>(null);
-  const [saved, setSaved] = useState<{ text: string; child: SetUpChild; n: number } | null>(null);
+  // child: the schedule link in the toast (only when the save was for one child).
+  const [saved, setSaved] = useState<{ text: string; child?: SetUpChild; n: number } | null>(null);
 
   function start(which: Which) {
     setSaved(null);
@@ -39,16 +45,15 @@ export function QuickActions({ kids }: { kids: SetUpChild[] }) {
     <>
       <div className={s.quick} role="group" aria-label={t('label')}>
         {(['record', 'appointment', 'question'] as const).map((w) => (
-          <button key={w} type="button" className={`btn ${s.quickBtn}`} aria-haspopup="dialog" onClick={() => start(w)}>
+          <Button key={w} className={s.quickBtn} icon={PlusIcon} aria-haspopup="dialog" onClick={() => start(w)}>
             {t(w)}
-            <PlusIcon />
-          </button>
+          </Button>
         ))}
       </div>
       {saved && (
         // Keyed per save, so a second save restarts the timer.
         <Toast key={saved.n} onDone={() => setSaved(null)}>
-          {saved.text} <Link href={`/child/${saved.child.id}`}>{t('viewSchedule', { name: saved.child.name })}</Link>
+          {saved.text} {saved.child && <Link href={`/child/${saved.child.id}`}>{t('viewSchedule', { name: saved.child.name })}</Link>}
         </Toast>
       )}
 
@@ -91,16 +96,16 @@ function RecordDialog({ kids, onClose }: { kids: SetUpChild[]; onClose(): void }
         <ul>
           {kids.map((c) => (
             <li key={c.id}>
-              <button
+              <Button
                 type="button"
-                className="btn btn-block"
+                block
                 onClick={() => {
                   onClose();
                   router.push(`/child/${c.id}/add?from=%2F`);
                 }}
               >
                 {c.name}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -109,28 +114,75 @@ function RecordDialog({ kids, onClose }: { kids: SetUpChild[]; onClose(): void }
   );
 }
 
+/** Which children (Appointment): checkboxes, with "All children" first when there are 2+. */
+function ChildrenChoice(props: {
+  legend: string;
+  kids: SetUpChild[];
+  value: string[];
+  onChange(ids: string[]): void;
+  error?: string;
+  firstRef?: React.Ref<HTMLInputElement>;
+}) {
+  const { legend, kids, value, onChange, error, firstRef } = props;
+  const t = useTranslations('home.quick');
+  const name = useId();
+  const all = kids.length > 1 && kids.every((c) => value.includes(c.id));
+  return (
+    <ChoiceGroup legend={legend} layout="wrap" error={error} errorId={`${name}-err`} aria-describedby={error ? `${name}-err` : undefined}>
+      {kids.length > 1 && (
+        <Choice
+          ref={firstRef}
+          type="checkbox"
+          shape="pill"
+          label={t('allChildren')}
+          checked={all}
+          onChange={(e) => onChange(e.target.checked ? kids.map((c) => c.id) : [])}
+        />
+      )}
+      {kids.map((c, i) => (
+        <Choice
+          key={c.id}
+          ref={kids.length === 1 && i === 0 ? firstRef : undefined}
+          type="checkbox"
+          shape="pill"
+          label={c.name}
+          checked={value.includes(c.id)}
+          onChange={(e) =>
+            onChange(e.target.checked ? kids.filter((k) => k.id === c.id || value.includes(k.id)).map((k) => k.id) : value.filter((id) => id !== c.id))
+          }
+        />
+      ))}
+    </ChoiceGroup>
+  );
+}
+
 /** Which child: radio cards; preselected when there's only one. */
-function ChildChoice(props: { legend: string; kids: SetUpChild[]; value: string; onChange(id: string): void; error?: string; firstRef?: React.Ref<HTMLInputElement> }) {
+function ChildChoice(props: {
+  legend: string;
+  kids: SetUpChild[];
+  value: string;
+  onChange(id: string): void;
+  error?: string;
+  firstRef?: React.Ref<HTMLInputElement>;
+}) {
   const { legend, kids, value, onChange, error, firstRef } = props;
   const name = useId();
   return (
-    <fieldset className={s.choiceSet} aria-describedby={error ? `${name}-err` : undefined}>
-      <legend className={s.fieldLabel}>{legend}</legend>
-      <div className={s.choices}>
-        {kids.map((c, i) => (
-          <label key={c.id} className={s.choice}>
-            <input ref={i === 0 ? firstRef : undefined} type="radio" name={name} value={c.id} checked={value === c.id} onChange={() => onChange(c.id)} />
-            <span>{c.name}</span>
-          </label>
-        ))}
-      </div>
-      {error && (
-        <p id={`${name}-err`} className={s.fieldError}>
-          <AlertIcon />
-          {error}
-        </p>
-      )}
-    </fieldset>
+    <ChoiceGroup legend={legend} layout="wrap" error={error} errorId={`${name}-err`} aria-describedby={error ? `${name}-err` : undefined}>
+      {kids.map((c, i) => (
+        <Choice
+          key={c.id}
+          ref={i === 0 ? firstRef : undefined}
+          type="radio"
+          shape="pill"
+          name={name}
+          value={c.id}
+          label={c.name}
+          checked={value === c.id}
+          onChange={() => onChange(c.id)}
+        />
+      ))}
+    </ChoiceGroup>
   );
 }
 
@@ -138,47 +190,50 @@ function Buttons({ busy, onCancel }: { busy: boolean; onCancel(): void }) {
   const t = useTranslations('home.quick');
   return (
     <>
-      <button type="button" className="btn" onClick={onCancel}>
+      <Button type="button" onClick={onCancel}>
         {t('cancel')}
-      </button>
-      <button type="submit" className="btn btn-primary" disabled={busy}>
+      </Button>
+      <Button type="submit" variant="primary" disabled={busy}>
         {busy ? t('saving') : t('save')}
-      </button>
+      </Button>
     </>
   );
 }
 
 const upcoming = (iso?: string) => (iso && compareISO(iso, todayISO()) >= 0 ? iso : undefined);
 
-/** Appointment: child + month / day / year of the next appointment, saved in place. */
-function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onClose(): void; onSaved(child: SetUpChild, text: string): void }) {
+/** Appointment: one or more children (or all) + month / day / year of the next appointment, saved to each child in place. */
+function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onClose(): void; onSaved(child: SetUpChild | undefined, text: string): void }) {
   const t = useTranslations('home.quick');
   const tVisit = useTranslations('visitPrep');
   const tErr = useTranslations('errors');
   const text = useScheduleText();
+  const format = useFormatter();
   const update = useUpdateChild();
   const uid = useId();
-  const [childId, setChildId] = useState(kids.length === 1 ? kids[0].id : '');
-  const child = kids.find((c) => c.id === childId);
+  const [childIds, setChildIds] = useState<string[]>(kids.length === 1 ? [kids[0].id] : []);
+  const chosen = kids.filter((c) => childIds.includes(c.id));
   const [date, setDate] = useState<DateInput>(() => {
-    const iso = upcoming(child?.nextAppointment);
+    const iso = upcoming(kids.length === 1 ? kids[0].nextAppointment : undefined);
     return iso ? isoToDateInput(iso) : emptyDateInput;
   });
   const [errors, setErrors] = useState<{ child?: string; date?: string }>({});
   const childRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLSelectElement | HTMLInputElement>(null);
 
-  function pick(id: string) {
-    setChildId(id);
+  function pick(ids: string[]) {
+    setChildIds(ids);
     setErrors((e) => ({ ...e, child: undefined }));
-    // Start from that child's next appointment, if one is set.
-    const iso = upcoming(kids.find((c) => c.id === id)?.nextAppointment);
-    setDate(iso ? isoToDateInput(iso) : emptyDateInput);
+    // With just one child picked and no date typed yet, start from their next appointment.
+    if (ids.length === 1 && checkDateInput(date).kind === 'empty') {
+      const iso = upcoming(kids.find((c) => c.id === ids[0])?.nextAppointment);
+      if (iso) setDate(isoToDateInput(iso));
+    }
   }
 
   function submit() {
     const next: typeof errors = {};
-    if (!child) next.child = t('errors.childRequired');
+    if (!chosen.length) next.child = t('errors.childrenRequired');
     const c = checkDateInput(date);
     let iso: string | undefined;
     if (c.kind === 'empty' || c.kind === 'incomplete') next.date = tVisit('errors.dateRequired');
@@ -186,15 +241,24 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
     else if (compareISO(c.iso, todayISO()) < 0) next.date = tVisit('errors.inPast');
     else iso = c.iso;
     setErrors(next);
-    if (!child || !iso) {
+    if (!chosen.length || !iso) {
       (next.child ? childRef : dateRef).current?.focus();
       return;
     }
     const when = iso;
-    update.mutate(
-      { id: child.id, patch: { nextAppointment: when, updatedAt: child.updatedAt } },
-      { onSuccess: () => onSaved(child, t('appointmentSaved', { name: child.name, date: text.date(when) })) },
-    );
+    // One save per child (each has its own version); stops at the first failure.
+    (async () => {
+      try {
+        for (const c of chosen) await update.mutateAsync({ id: c.id, patch: { nextAppointment: when, updatedAt: c.updatedAt } });
+      } catch {
+        return; // update.isError shows the message
+      }
+      const names = format.list(
+        chosen.map((c) => c.name),
+        { type: 'conjunction' },
+      );
+      onSaved(chosen.length === 1 ? chosen[0] : undefined, t('appointmentSaved', { name: names, date: text.date(when) }));
+    })();
   }
 
   const conflict = update.error instanceof ApiError && update.error.isConflict;
@@ -209,7 +273,7 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
       }}
       footer={<Buttons busy={update.isPending} onCancel={onClose} />}
     >
-      <ChildChoice legend={t('appointmentChild')} kids={kids} value={childId} onChange={pick} error={errors.child} firstRef={childRef} />
+      <ChildrenChoice legend={t('appointmentChildren')} kids={kids} value={childIds} onChange={pick} error={errors.child} firstRef={childRef} />
       <div>
         <DateFields
           legend={t('appointmentDate')}
@@ -222,18 +286,9 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
           invalid={!!errors.date}
           describedBy={errors.date ? `${uid}-date-err` : undefined}
         />
-        {errors.date && (
-          <p id={`${uid}-date-err`} className={s.fieldError}>
-            <AlertIcon />
-            {errors.date}
-          </p>
-        )}
+        {errors.date && <FieldMessage id={`${uid}-date-err`}>{errors.date}</FieldMessage>}
       </div>
-      {update.isError && (
-        <p role="alert" className={s.formError}>
-          {conflict ? t('errors.conflict') : tErr('saveFailed')}
-        </p>
-      )}
+      {update.isError && <FormError>{conflict ? t('errors.conflict') : tErr('saveFailed')}</FormError>}
     </Modal>
   );
 }
@@ -301,27 +356,27 @@ export function QuestionDialog(props: {
         error={errors.child}
         firstRef={childRef}
       />
-      <div className={s.field}>
+      <FormField>
         <label htmlFor={`${uid}-vaccine`} className={s.fieldLabel}>
           {t('vaccine')}
         </label>
-        <select id={`${uid}-vaccine`} className={s.select} value={vaccineId} onChange={(e) => setVaccineId(e.target.value)}>
+        <Select id={`${uid}-vaccine`} value={vaccineId} onChange={(e) => setVaccineId(e.target.value)}>
           <option value="">{t('vaccineNone')}</option>
           {catalog.vaccines.map((v) => (
             <option key={v.id} value={v.id}>
               {text.vaccineName(v.id)}
             </option>
           ))}
-        </select>
-      </div>
-      <div className={s.field}>
+        </Select>
+      </FormField>
+      <FormField>
         <label htmlFor={`${uid}-question`} className={s.fieldLabel}>
           {t('questionLabel')}
         </label>
-        <textarea
+        <TextArea
           ref={questionRef}
           id={`${uid}-question`}
-          className={s.textarea}
+
           value={question}
           onChange={(e) => {
             setQuestion(e.target.value);
@@ -330,18 +385,9 @@ export function QuestionDialog(props: {
           aria-invalid={!!errors.question || undefined}
           aria-describedby={errors.question ? `${uid}-question-err` : undefined}
         />
-        {errors.question && (
-          <p id={`${uid}-question-err`} className={s.fieldError}>
-            <AlertIcon />
-            {errors.question}
-          </p>
-        )}
-      </div>
-      {create.isError && (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      )}
+        {errors.question && <FieldMessage id={`${uid}-question-err`}>{errors.question}</FieldMessage>}
+      </FormField>
+      {create.isError && <FormError>{tErr('saveFailed')}</FormError>}
     </Modal>
   );
 }

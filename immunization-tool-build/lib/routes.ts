@@ -2,8 +2,7 @@
 // The shell reads this to decide: tab bar or not, child selector or editing
 // banner, which tab is active, and whether a session is required.
 
-export type ScreenId =
-  | '0' | '1a' | '1b' | '1c' | '1' | '2' | '3' | '4a' | '4b' | '4c' | '4d' | '4' | '5' | '5a' | '6' | '6a' | '7' | '8';
+export type ScreenId = '0' | '1a' | '1b' | '1c' | '1d' | '1' | '2' | '2b' | '3' | '4a' | '4b' | '4c' | '4d' | '4' | '5' | '5a' | '6' | '6a' | '7' | '8' | '8a';
 export type TabId = 'home' | 'schedule' | 'visitPrep' | 'vaccines' | 'settings';
 
 export interface RouteMeta {
@@ -25,16 +24,22 @@ const table: Array<[RegExp, RouteMeta]> = [
   [/^\/onboarding\/agreement$/, { screen: '1a', kind: 'page', tab: null, selector: false, auth: true }],
   [/^\/(onboarding\/children|children\/add)$/, { screen: '1b', kind: 'page', tab: null, selector: false, auth: true }],
   [new RegExp(`^/(onboarding/setup|children/add/setup)/${ID}$`), { screen: '1c', kind: 'form', tab: null, selector: false, auth: true }],
+  // 1d Reminders (onboarding only, not in SPEC.md): after the last child's setup, before Home.
+  [/^\/onboarding\/reminders$/, { screen: '1d', kind: 'form', tab: null, selector: false, auth: true }],
   [/^\/$/, { screen: '1', kind: 'page', tab: 'home', selector: false, auth: true }],
-  [new RegExp(`^/child/${ID}/edit$`), { screen: '3', kind: 'form', tab: 'schedule', selector: true, auth: true }],
-  [new RegExp(`^/child/${ID}/add/scan/review$`), { screen: '4c', kind: 'form', tab: 'schedule', selector: true, auth: true }],
-  [new RegExp(`^/child/${ID}/add/scan$`), { screen: '4b', kind: 'form', tab: 'schedule', selector: true, auth: true }],
-  [new RegExp(`^/child/${ID}/add/custom(/${ID})?$`), { screen: '4d', kind: 'form', tab: 'schedule', selector: true, auth: true }],
+  // Edit Child has no editing banner: the title already names the child ("Edit Maya's profile").
+  [new RegExp(`^/child/${ID}/edit$`), { screen: '3', kind: 'form', tab: 'schedule', selector: false, auth: true }],
+  // Forms never show the editing banner (or the switcher): the child stays locked.
+  [new RegExp(`^/child/${ID}/add/scan/review$`), { screen: '4c', kind: 'form', tab: 'schedule', selector: false, auth: true }],
+  [new RegExp(`^/child/${ID}/add/scan$`), { screen: '4b', kind: 'form', tab: 'schedule', selector: false, auth: true }],
+  [new RegExp(`^/child/${ID}/add/custom(/${ID})?$`), { screen: '4d', kind: 'form', tab: 'schedule', selector: false, auth: true }],
   // 4a is a page, not a form: it only picks what to record, so the switcher stays. Its action bar replaces the tab bar.
   [new RegExp(`^/child/${ID}/add$`), { screen: '4a', kind: 'page', tab: 'schedule', selector: true, auth: true, actionBar: true }],
   // Dose Edit names the child in a chip above the vaccine name instead of the editing banner.
   [new RegExp(`^/child/${ID}/dose/${ID}/${ID}$`), { screen: '4', kind: 'form', tab: 'schedule', selector: false, auth: true }],
   [new RegExp(`^/child/${ID}$`), { screen: '2', kind: 'page', tab: 'schedule', selector: true, auth: true }],
+  // Delayed vaccines (2b, not in SPEC.md): from the delayed-schedule flag on the child's Overview.
+  [new RegExp(`^/child/${ID}/delayed$`), { screen: '2b', kind: 'page', tab: 'schedule', selector: true, auth: true }],
   [/^\/visit-prep$/, { screen: '5', kind: 'page', tab: 'visitPrep', selector: true, auth: true }],
   // Past questions (not in SPEC.md): under Visit Prep, no tab of its own.
   [/^\/visit-prep\/past$/, { screen: '5a', kind: 'page', tab: 'visitPrep', selector: true, auth: true }],
@@ -43,6 +48,8 @@ const table: Array<[RegExp, RouteMeta]> = [
   [/^\/vaccines$/, { screen: '6', kind: 'page', tab: 'vaccines', selector: true, auth: true }],
   // Settings lists every child, so no selector (an open question in SPEC.md §13).
   [/^\/settings$/, { screen: '8', kind: 'page', tab: 'settings', selector: false, auth: true }],
+  // Notification settings (8a, not in SPEC.md): reminders per child, the same form as onboarding's 1d.
+  [/^\/settings\/notifications$/, { screen: '8a', kind: 'page', tab: 'settings', selector: false, auth: true }],
   // Printable record / PDF export of the child page (SPEC.md §6.2 Export).
   [new RegExp(`^/child/${ID}/record$`), { screen: '2', kind: 'page', tab: 'schedule', selector: false, auth: true }],
 ];
@@ -78,6 +85,7 @@ export function hrefForChild(pathname: string, search: URLSearchParams, childId:
     const qs = next.toString();
     return `/child/${encodeURIComponent(childId)}/add${qs ? `?${qs}` : ''}`;
   }
+  if (/^\/child\/[^/]+\/delayed$/.test(pathname)) return `/child/${encodeURIComponent(childId)}/delayed`;
   if (pathname === '/visit-prep' || pathname === '/visit-prep/past') {
     const next = new URLSearchParams(search);
     next.set('child', childId);
@@ -86,11 +94,11 @@ export function hrefForChild(pathname: string, search: URLSearchParams, childId:
   return null; // Vaccines, Settings: the selection lives in context only.
 }
 
-export const tabs: Array<{ id: TabId; href: string }> = [
+/** Bottom tab bar. Settings isn't here: it's a link in the header, right of the child switcher. */
+export const tabs: Array<{ id: Exclude<TabId, 'settings'>; href: string }> = [
   { id: 'home', href: '/' },
   // The selected child's page (screen 2); TabBar fills in the child.
   { id: 'schedule', href: '/child' },
   { id: 'visitPrep', href: '/visit-prep' },
   { id: 'vaccines', href: '/vaccines' },
-  { id: 'settings', href: '/settings' },
 ];

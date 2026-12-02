@@ -4,7 +4,6 @@
 // official immunization record", pointing to the pediatrician or state
 // registry for an official copy. Both use the same localized model.
 import { useGate } from '@/components/states/States';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { use, useState } from 'react';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
@@ -17,6 +16,8 @@ import type { RecordModel } from '@/lib/export/recordPdf';
 import type { ChildSchedule } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './record-export.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
 
 export function RecordExportScreen({ params }: { params: Promise<{ childId: string }> }) {
   const { childId } = use(params);
@@ -38,7 +39,7 @@ function useRecordModel(child: SetUpChild, sched: ChildSchedule, record: ChildRe
       text.vaccineName(d.vaccineId),
       text.doseLabel(d.doseNumber),
       d.state === 'received' ? t('given') : text.stateLabel(d, child.name),
-      d.state === 'received' && d.record?.dateGiven ? text.date(d.record.dateGiven) : '',
+      d.state === 'received' && d.record?.dateGiven ? text.monthYear(d.record.dateGiven) : '',
     ]),
   );
   // Seasonal and other vaccines outside the dose series (flu, COVID-19…), as recorded.
@@ -46,12 +47,12 @@ function useRecordModel(child: SetUpChild, sched: ChildSchedule, record: ChildRe
   for (const r of record.doses
     .filter((r) => !seriesIds.has(r.vaccineId) && r.status === 'received')
     .sort((a, b) => (a.dateGiven ?? '').localeCompare(b.dateGiven ?? ''))) {
-    rows.push([text.vaccineName(r.vaccineId), text.doseLabel(r.doseNumber), t('given'), r.dateGiven ? text.date(r.dateGiven) : '']);
+    rows.push([text.vaccineName(r.vaccineId), text.doseLabel(r.doseNumber), t('given'), r.dateGiven ? text.monthYear(r.dateGiven) : '']);
   }
   const otherRows = record.customVaccines.map((cv): [string, string] => {
     const iso = `${cv.dateGiven.year}-${String(cv.dateGiven.month).padStart(2, '0')}-${String(cv.dateGiven.day ?? 1).padStart(2, '0')}`;
-    const when = cv.dateGiven.day ? text.date(iso) : text.monthYear(iso);
-    return [cv.nameAsWritten, [when, cv.country, cv.pediatricianConfirmed ? t('confirmed') : t('unconfirmed')].filter(Boolean).join(' · ')];
+    const when = text.monthYear(iso); // month and year only
+    return [cv.nameAsWritten, [when, cv.country].filter(Boolean).join(' · ')];
   });
   return {
     title: t('title'),
@@ -100,17 +101,15 @@ function RecordExport({ child, sched, record }: { child: SetUpChild; sched: Chil
 
   return (
     <article className={s.page}>
-      <div className={`${s.actions} no-print`}>
-        <Link href={`/child/${child.id}`} className="btn">
-          {t('back')}
-        </Link>
-        <button type="button" className="btn" onClick={() => window.print()}>
+      <ButtonGroup layout="wrap" className="no-print">
+        <ButtonLink href={`/child/${child.id}`}>{t('back')}</ButtonLink>
+        <Button type="button" onClick={() => window.print()}>
           {t('print')}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={download} disabled={making}>
+        </Button>
+        <Button type="button" variant="primary" onClick={download} disabled={making}>
           {t('download')}
-        </button>
-      </div>
+        </Button>
+      </ButtonGroup>
       {failed && (
         <p role="alert" className="no-print">
           {tErr('generic')}

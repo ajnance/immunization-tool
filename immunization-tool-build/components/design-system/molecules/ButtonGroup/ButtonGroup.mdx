@@ -1,0 +1,29 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ButtonGroup.stories';
+
+<Meta of={Stories} />
+
+# Button group
+
+Buttons that belong together. Code: `components/design-system/molecules/ButtonGroup`.
+
+<Canvas of={Stories.Equal} />
+
+## Options
+
+| `layout`            | Use                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **equal** (default) | Side by side, the same width: a form's Cancel · Save, a confirm box's Cancel · Remove                                 |
+| **stack**           | One per row, full width: long labels, or a yes/no about the whole screen (Agreement)                                  |
+| **wrap**            | Natural widths, wrapping: a toolbar of three or more (Back · Print · Download on the record export, the error screen) |
+
+<Canvas of={Stories.Wrap} />
+<Controls of={Stories.Wrap} />
+
+## Rules
+
+- **Secondary first, primary last** in equal and wrap; **primary first** in stack.
+- At most one primary per group.
+- In a form, the group goes in the **Action bar**; in a confirm box or dialog, at its bottom.
+
+<Canvas of={Stories.Stack} />

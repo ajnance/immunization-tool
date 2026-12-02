@@ -1,0 +1,28 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './Dialog.stories';
+
+<Meta of={Stories} />
+
+# Dialog
+
+A popup for a short task that doesn't need its own screen. Code: `components/design-system/organisms/Dialog`.
+Built on the native `<dialog>` (`showModal`). Built from: a title, **IconButton** (close), the content, and a footer of **Button**s.
+
+<Canvas of={Stories.QuestionDialog} />
+
+## Options
+
+| Option     | Values                                                        |
+| ---------- | ------------------------------------------------------------- |
+| `title`    | the task, as a heading ("Add a question", "Next appointment") |
+| `children` | the content (form fields)                                     |
+| `footer`   | buttons: Cancel · Save                                        |
+| `onSubmit` | makes the dialog a form (Save and Enter submit it)            |
+| `onClose`  | closes it (X, Escape, backdrop, Cancel)                       |
+
+## Rules
+
+- For **quick tasks from Home and Visit Prep**: add a record (choose the child and vaccine), set an appointment, add a question. Anything longer is its own screen.
+- **Mount it to open it.** Focus moves into it and is trapped; **Escape, the X and a tap on the backdrop** close it; focus returns to the button that opened it. The opening button has `aria-haspopup="dialog"`.
+- **Footer**: Cancel then Save, full width on phones, right-aligned from 768px. Errors show inside, at the field or as a FormError above the footer.
+- On success, close it and confirm with a **Toast**.

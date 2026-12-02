@@ -17,16 +17,12 @@
     "home": "Inicio",
     "schedule": "Calendario",
     "visitPrep": "Preparar consulta",
-    "vaccines": "Vacunas",
+    "vaccines": "Vacunas y guías",
     "settings": "Ajustes"
   },
   "childSelector": {
     "label": "Niño",
-    "none": "Aún no hay niños",
-    "noChild": "Ningún niño"
-  },
-  "editingBanner": {
-    "text": "Editando para {name}, {age}"
+    "none": "Aún no hay niños"
   },
   "age": {
     "days": "{count, plural, one {# día} other {# días}}",
@@ -66,8 +62,10 @@
     "1a": "Acuerdo",
     "1b": "Agregar niños",
     "1c": "Configurar niño",
+    "1d": "Recordatorios",
     "1": "Inicio",
     "2": "Niño",
+    "2b": "Vacunas retrasadas",
     "3": "Editar niño",
     "4a": "Agregar al registro",
     "4b": "Escanear un registro",
@@ -78,7 +76,8 @@
     "6": "Vacunas",
     "6a": "Vacuna",
     "7": "Guía",
-    "8": "Ajustes y recordatorios",
+    "8": "Ajustes",
+    "8a": "Ajustes de notificaciones",
     "5a": "Preguntas anteriores"
   },
   "placeholder": {
@@ -153,14 +152,38 @@
     "yes": "Sí",
     "no": "No",
     "notSure": "No estoy seguro",
-    "remindersHeading": "Recordatorios",
-    "remindersLabel": "Enviarme recordatorios cuando se acerquen las vacunas de {name}",
-    "remindersHint": "Elija mensaje de texto o correo electrónico en Ajustes. Puede desactivarlo en cualquier momento.",
     "next": "Siguiente niño",
     "back": "Atrás",
+    "continue": "Continuar",
     "finish": "Terminar",
     "saving": "Guardando…",
     "conflict": "Este niño se modificó en otro dispositivo. Cargamos los datos más recientes."
+  },
+  "reminderSetup": {
+    "title": "Recordatorios",
+    "intro": "Reciba un correo electrónico para no perderse ninguna vacuna.",
+    "aboutTitle": "Qué incluyen los recordatorios",
+    "includesUpcoming": "Próximas vacunas",
+    "includesBehind": "Vacunas atrasadas de su hijo",
+    "timing": "Los recordatorios se envían una semana antes de la fecha de la cita que usted haya fijado, o una semana antes de que corresponda una vacuna.",
+    "accountEmail": "Los recordatorios se envían al correo electrónico de su cuenta de HealthyChildren.org.",
+    "childrenLegend": "¿Para quién desea recibir recordatorios?",
+    "childrenHint": "Elija uno o más niños.",
+    "allChildren": "Todos los niños",
+    "consentLabel": "Acepto recibir correos electrónicos de recordatorio",
+    "consentHint": "Solo le escribiremos sobre recordatorios de vacunas para los niños que eligió.",
+    "changeLater": "Puede cambiar esto más adelante en Ajustes.",
+    "back": "Atrás",
+    "finish": "Terminar",
+    "saving": "Guardando…",
+    "errors": {
+      "consentRequired": "Marque esta casilla para que podamos enviarle recordatorios por correo electrónico, o desmarque a los niños de arriba."
+    },
+    "settingsTitle": "Ajustes de notificaciones",
+    "backToSettings": "← Ajustes",
+    "save": "Guardar",
+    "saved": "Se guardaron los ajustes de notificaciones.",
+    "required": "*Obligatorio"
   },
   "dateFields": {
     "month": "Mes",
@@ -200,7 +223,9 @@
     "afterDose": "{range} después de la dosis {dose}"
   },
   "schedule": {
-    "dose": "Dosis {n}"
+    "dose": "Dosis {n}",
+    "olderCatchUpWindow": "Puesta al día desde los 7 años (Tdap o Td)",
+    "olderCatchUpNote": "{name} tiene 7 años o más, así que esta dosis se pone como Tdap o Td en lugar de DTaP. Pregunte a su pediatra cuál."
   },
   "doseState": {
     "received": "Puesta",
@@ -217,13 +242,15 @@
     "exempt": "Exención",
     "notGiven": "No puesta",
     "declined": "Rechazada",
+    "notNeeded": "No es necesaria",
     "noLongerRecommended": "Ya no se recomienda a esta edad",
     "pastAgeLimitStart": "{name} ya pasó la edad límite para empezar esta vacuna",
-    "pastAgeLimitRemaining": "{name} ya pasó la edad límite para las dosis que faltan de esta serie"
+    "pastAgeLimitRemaining": "{name} ya pasó la edad límite para las dosis que faltan de esta serie",
+    "asTdapTd": "{state} · Tdap o Td"
   },
   "seasonal": {
     "dueThisSeason": "Le toca esta temporada",
-    "receivedThisSeason": "Puesta esta temporada",
+    "received": "Puesta esta temporada",
     "outOfSeason": "Próxima temporada",
     "notYetEligible": "Todavía no",
     "askPediatrician": "Hable con su pediatra"
@@ -254,7 +281,8 @@
       "recordTitle": "Agregar a un registro",
       "recordPrompt": "¿Para qué niño es este registro?",
       "appointmentTitle": "Próxima cita",
-      "appointmentChild": "¿Para qué niño es la cita?",
+      "appointmentChildren": "¿Para qué niños es la cita?",
+      "allChildren": "Todos los niños",
       "appointmentDate": "Fecha de la cita",
       "appointmentSaved": "Próxima cita de {name}: {date}.",
       "questionTitle": "Agregar una pregunta",
@@ -267,7 +295,8 @@
       "errors": {
         "childRequired": "Elija un niño.",
         "questionRequired": "Escriba su pregunta.",
-        "conflict": "Este niño se cambió en otro dispositivo. Cierre e inténtelo de nuevo."
+        "conflict": "Este niño se cambió en otro dispositivo. Cierre e inténtelo de nuevo.",
+        "childrenRequired": "Elija al menos un niño."
       }
     }
   },
@@ -282,7 +311,8 @@
     "comingNextTitle": "Próximas",
     "nothingDue": "No le toca ninguna vacuna ahora.",
     "recordDose": "Registrar esta dosis",
-    "customizeTiming": "Cambiar la fecha",
+    "needsInfoTitle": "Falta información",
+    "updateDose": "Actualizar esta dosis",
     "catchUpTitle": "Ponerse al día",
     "catchUpIntro": "A {name} le faltaron algunas dosis. Este es un plan para ponerse al día, empezando por las que faltaron.",
     "canGiveNow": "Se puede poner ahora",
@@ -296,18 +326,40 @@
     "nowLabel": "Su hijo está aquí",
     "relativeGroup": "La fecha depende de una dosis anterior",
     "otherTitle": "Otras vacunas",
-    "otherIntro": "Vacunas de registros de fuera de los Estados Unidos. Aparecen aparte del calendario de la AAP hasta que su pediatra las confirme.",
-    "unconfirmed": "Sin confirmar",
-    "confirmed": "Confirmada por el pediatra",
+    "otherIntro": "Vacunas de registros de fuera de los Estados Unidos, o que no están en el calendario de la AAP. Aparecen aquí, aparte del calendario.",
     "givenIn": "{date} · {country}",
+    "delayedTitle": "Cuando se retrasa una dosis",
+    "delayedBody": "{name} sigue un calendario retrasado o alternativo. Vea cómo funcionan las dosis retrasadas y cómo actualizar sus fechas.",
+    "outsideUsTitle": "Vacunas puestas fuera de los Estados Unidos",
+    "outsideUsBody": "Sepa cómo agregar las vacunas que le pusieron a {name} en otros países y cómo encajan en el calendario de los Estados Unidos.",
     "schoolTitle": "Escuela y guardería",
     "schoolBody": "Las vacunas ayudan a proteger a {name} y a otros niños en la escuela y la guardería. Sepa qué vacunas importan y por qué.",
+    "goToGuide": "Ir a la guía",
+    "closeGuide": "Cerrar “{title}”",
     "scanAdded": "{doses, plural, one {# dosis agregada} other {# dosis agregadas}}{custom, plural, =0 {} one {, # vacuna personalizada} other {, # vacunas personalizadas}}",
     "print": "Imprimir",
     "recordVaccine": "Agregar registro",
     "overviewTab": "Resumen",
     "scheduleTab": "Calendario",
-    "viewsLabel": "Vacunas de {name}"
+    "viewsLabel": "Vacunas de {name}",
+    "delayedFlag": "Calendario retrasado o alternativo",
+    "delayedLink": "{count, plural, =0 {Ver vacunas retrasadas} one {Ver # dosis retrasada} other {Ver # dosis retrasadas}}"
+  },
+  "delayed": {
+    "back": "Atrás",
+    "title": "Vacunas retrasadas de {name}",
+    "intro": "Dosis marcadas como Retrasada y dosis que un retraso anterior movió: cuándo las recomienda el calendario de la AAP y la nueva fecha. Abra una vacuna para saber más.",
+    "none": "Todavía no hay dosis marcadas como Retrasada para {name}.",
+    "guideLead": "Cómo funcionan los retrasos y cómo cambiar una fecha:",
+    "guideLink": "Cuando se retrasa una dosis",
+    "line": "{dose} · Retrasada {length}, de {from} a {to}",
+    "lineTo": "{dose} · Retrasada al {to}",
+    "lineEarly": "{dose} · Retrasada al {to} (recomendada desde {from})",
+    "length": {
+      "months": "{count, plural, one {# mes} other {# meses}}",
+      "weeks": "{count, plural, one {# semana} other {# semanas}}",
+      "days": "{count, plural, one {# día} other {# días}}"
+    }
   },
   "addRecord": {
     "title": "Crear un registro para {name}",
@@ -328,15 +380,19 @@
     "statusLegend": "¿Qué pasó con esta dosis?",
     "status": {
       "received": "Puesta",
+      "receivedCustom": "Recibida como vacuna personalizada (por ejemplo, vacunas puestas fuera de los Estados Unidos)",
       "notSure": "No estoy seguro",
       "postponed": "Retrasada (enfermedad u otro motivo)",
-      "notGiven": "No puesta",
       "declined": "Rechazada",
+      "notNeeded": "No es necesaria (su pediatra le dijo que esta dosis no hace falta)",
       "exemption": "Exención no médica"
     },
     "dateGiven": "Fecha en que se puso",
-    "customLabel": "Se puso como una vacuna personalizada (opcional)",
-    "customNone": "Ninguna",
+    "customLabel": "¿Qué vacuna personalizada?",
+    "customChoose": "Elegir",
+    "customNoneYet": "Todavía no hay vacunas personalizadas",
+    "customEmpty": "Las vacunas personalizadas que agregue para {name} (por ejemplo, de un registro de otro país) se pueden elegir aquí.",
+    "customAdd": "Agregar una vacuna personalizada",
     "customNote": "Consulte con su pediatra si esta vacuna cuenta como esta dosis en el calendario de la AAP.",
     "reactionNotes": "Notas sobre reacciones (opcional)",
     "whereToLook": "Dónde buscar:",
@@ -349,8 +405,7 @@
     },
     "notSureQuestionNote": "Agregaremos una pregunta para su pediatra, y esta dosis aparecerá como “Falta información”.",
     "notSureQuestion": "¿Se puso la dosis {n} de {vaccine}? Revise los registros de {name}.",
-    "scanShortcut": "Escanear un registro",
-    "postponedHelp": "Elija la nueva fecha en que planea ponerle esta dosis. Las dosis siguientes se moverán para mantener el espacio correcto.",
+    "postponedHelp": "Elija el mes y el año en que ahora planea ponerle esta dosis. Las dosis siguientes se moverán para mantener el espacio correcto.",
     "postponedUntil": "Nueva fecha",
     "applyToRest": "Aplicar también al resto de esta serie",
     "doctorNote": "Nota para el médico (opcional)",
@@ -362,7 +417,11 @@
       "dateInvalid": "Escriba una fecha válida.",
       "beforeBirth": "Esta fecha es anterior al nacimiento de su hijo.",
       "inFuture": "Esta fecha es en el futuro.",
-      "inPast": "Elija hoy o una fecha posterior."
+      "inPast": "Elija hoy o una fecha posterior.",
+      "customRequired": "Elija la vacuna personalizada.",
+      "customNoneYet": "{name} todavía no tiene vacunas personalizadas. Agregue una con el enlace de arriba.",
+      "monthRequired": "Escriba el mes y el año.",
+      "monthInPast": "Elija este mes o uno posterior."
     },
     "warnings": {
       "beforeMinimumAge": "Es antes de la edad mínima en que se suele poner esta dosis. Revise la fecha.",
@@ -381,7 +440,7 @@
   "custom": {
     "title": "Agregar una vacuna personalizada",
     "titleEdit": "Vacuna personalizada",
-    "intro": "Para una vacuna puesta fuera de los Estados Unidos o que no encuentra. Aparece aparte del calendario de la AAP hasta que su pediatra la confirme.",
+    "intro": "Para una vacuna puesta fuera de los Estados Unidos, o una que no encuentra. Se guarda en el registro de su hijo y aparece en Otras vacunas, aparte del calendario de la AAP.",
     "nameAsWritten": "Nombre como aparece escrito",
     "nameHint": "Cópielo tal como aparece en el registro.",
     "country": "País (opcional)",
@@ -390,10 +449,6 @@
     "doseNotesHint": "Por ejemplo, una dosis fraccionada o la marca.",
     "doctorNote": "Nota para el médico (opcional)",
     "doctorNoteHint": "Se guarda como pregunta para su próxima consulta.",
-    "askFit": "Preguntarle a mi pediatra cómo encaja esta vacuna en el calendario (se agrega a Preparar consulta)",
-    "pediatricianConfirmed": "Mi pediatra confirmó esta vacuna",
-    "autoQuestion": "Confirmar cómo encaja {name} en el calendario.",
-    "autoQuestionCountry": "Confirmar cómo encaja {name}, puesta en {country}, en el calendario.",
     "errors": {
       "nameRequired": "Escriba el nombre como aparece en el registro.",
       "dateRequired": "Escriba al menos el mes y el año.",
@@ -490,7 +545,7 @@
     "titles": {
       "catch-up": "Ponerse al día con las dosis que faltan",
       "combination-vaccines": "Vacunas combinadas y vacunas en la misma visita",
-      "postponed-doses": "Cuando se pospone una dosis",
+      "postponed-doses": "Cuando se retrasa una dosis",
       "schedule-changes": "Qué cambió en el calendario más reciente",
       "school-and-childcare": "Vacunas para la escuela y la guardería",
       "finding-old-records": "Cómo encontrar registros anteriores",
@@ -605,49 +660,16 @@
     "saving": "Guardando…"
   },
   "settings": {
-    "title": "Ajustes y recordatorios",
-    "account": "Cuenta",
-    "language": "Idioma",
-    "myAccount": "Administrar su AAP My Account",
-    "logout": "Cerrar sesión",
-    "children": "Niños",
-    "noChildren": "Todavía no ha agregado niños.",
-    "edit": "Editar",
-    "editChild": "Editar a {name}",
-    "remove": "Quitar",
-    "removeChild": "Quitar a {name}",
-    "removeConfirm": "¿Quitar a {name} y todos sus registros? No se puede deshacer.",
-    "removeYes": "Quitar",
-    "keep": "Conservar",
+    "title": "Ajustes",
     "addChild": "Agregar un niño",
-    "reminders": "Recordatorios",
-    "remindersIntro": "Solo enviamos los recordatorios que active aquí.",
-    "sms": "Mensajes de texto",
-    "phone": "Número de celular",
-    "email": "Correo electrónico",
-    "emailAddress": "Dirección de correo electrónico",
-    "leadTime": "Con cuánta anticipación",
-    "leadDays": "{count, plural, =7 {1 semana antes} =14 {2 semanas antes} other {# días antes}}",
-    "perChild": "Recordatorios para",
-    "remindersFor": "{name}",
-    "preview": "Vista previa",
-    "noChannel": "Active los mensajes de texto o el correo electrónico para recibir recordatorios.",
-    "saveReminders": "Guardar recordatorios",
-    "saved": "Recordatorios guardados.",
-    "saveFailed": "No pudimos guardar. Sus datos siguen aquí. Inténtelo de nuevo.",
-    "errors": {
-      "phoneRequired": "Escriba un número de celular.",
-      "phoneInvalid": "Escriba un número de celular de EE. UU. de 10 dígitos.",
-      "emailRequired": "Escriba una dirección de correo electrónico.",
-      "emailInvalid": "Escriba un correo como nombre@ejemplo.com."
-    },
-    "devTitle": "Registro de recordatorios (solo desarrollo)",
-    "devIntro": "En este prototipo no se envían recordatorios. Esto ejecuta el envío ahora y registra lo que se enviaría.",
-    "devSend": "Enviar recordatorios ahora",
-    "devSent": "{count, plural, =0 {No hay nada que enviar ahora.} one {# recordatorio registrado.} other {# recordatorios registrados.}}",
-    "devSms": "Texto",
-    "devEmail": "Correo",
-    "devOpen": "Abrir el enlace"
+    "notifications": "Ajustes de notificaciones",
+    "addToDevice": "Agregar la aplicación al dispositivo",
+    "faq": "Cómo usar esta aplicación / Preguntas frecuentes",
+    "language": "Idioma:",
+    "manageProfiles": "Administrar perfiles",
+    "noChildren": "Todavía no ha agregado niños.",
+    "editChild": "Editar a {name}",
+    "logout": "Cerrar sesión"
   },
   "reminders": {
     "messageIntro": "Recordatorio de la Herramienta de vacunas de la AAP: a {name} le tocan vacunas pronto.",
@@ -670,8 +692,6 @@
     "dateGiven": "Fecha en que se puso",
     "given": "Puesta",
     "other": "Otras vacunas",
-    "confirmed": "Confirmada por el pediatra",
-    "unconfirmed": "Sin confirmar",
     "back": "Volver",
     "print": "Imprimir",
     "download": "Descargar PDF",

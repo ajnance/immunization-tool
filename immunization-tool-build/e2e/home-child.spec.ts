@@ -13,8 +13,11 @@ async function childId(page: Page, name: string): Promise<{ id: string; dateOfBi
   }, name);
 }
 
-const card = (page: Page, name: string) =>
-  page.getByTestId('child-card').filter({ has: page.getByRole('link', { name, exact: true }) });
+/** A guide card on the child Overview, and its "Go to Guide" link. */
+const guide = (page: Page, title: string) => page.getByTestId('guide-card').filter({ visible: true, hasText: title });
+const guideLink = (page: Page, title: string) => guide(page, title).getByRole('link', { name: 'Go to Guide' });
+
+const card = (page: Page, name: string) => page.getByTestId('child-card').filter({ has: page.getByRole('link', { name, exact: true }) });
 
 test('Home: one card per child with status, what is next and a needs-info count', async ({ page }) => {
   await logIn(page);
@@ -24,7 +27,9 @@ test('Home: one card per child with status, what is next and a needs-info count'
 
   await expect(card(page, 'Maya')).toContainText('Due soon');
   await expect(card(page, 'Ava')).toContainText('Overdue');
-  await expect(card(page, 'Sofía')).toContainText('Needs info');
+  // The top-right chip is timing only (Due soon / Overdue); needs info is the chip at the bottom left.
+  await expect(card(page, 'Sofía')).toContainText('Due soon');
+  await expect(card(page, 'Sofía')).not.toContainText('Needs info');
   await expect(card(page, 'Sofía')).toContainText('1 needs info');
   // No child selector on Home.
   await expect(switcher(page)).toHaveCount(0);
@@ -71,15 +76,109 @@ test('scenario 4 (Leo, 5 years, no history): nothing overdue, earlier doses "Not
   // Prompt cards right after the counts: Add past vaccines (no records yet), then School and childcare (ages 4–6).
   // No "Complete profile" card.
   const addPast = page.getByRole('link', { name: /Add past vaccines/ });
-  const school = page.getByRole('link', { name: /School and childcare/ });
+  const school = guide(page, 'School and childcare');
   await expect(addPast).toHaveAttribute('href', /\/add\?from=%2Fchild%2F[^&]+$/);
-  await expect(school).toHaveAttribute('href', '/vaccines/guides/school-and-childcare');
+  await expect(guideLink(page, 'School and childcare')).toHaveAttribute('href', '/vaccines/guides/school-and-childcare');
   await expect(page.getByRole('link', { name: /Complete Leo's profile/ })).toHaveCount(0);
   const [ab, sb, db] = [await addPast.boundingBox(), await school.boundingBox(), await due.boundingBox()];
   expect(sb!.y).toBeGreaterThan(ab!.y);
   expect(sb!.y).toBeLessThan(db!.y); // above Due now
   // No "required" anywhere.
   await expect(page.getByText(/required/i).filter({ visible: true })).toHaveCount(0);
+});
+
+test('Add past vaccines goes away once the parent adds a record for that child (Leo)', async ({ page }) => {
+  await logIn(page);
+  const leo = await childId(page, 'Leo');
+  await page.goto(`/child/${leo.id}`);
+  const addPast = page.getByTestId('add-past-card').filter({ visible: true });
+  await expect(addPast).toBeVisible();
+  // A first record (a custom vaccine counts too) and the card is gone.
+  const status = await page.evaluate(
+    async (id) =>
+      (
+        await fetch(`/api/children/${id}/custom-vaccines`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nameAsWritten: 'BCG', dateGiven: { year: 2022, month: 1 }, source: 'manual' }),
+        })
+      ).status,
+    leo.id,
+  );
+  expect(status).toBe(201);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Leo' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Due now' })).toBeVisible();
+  await expect(addPast).toHaveCount(0);
+});
+
+test('child Overview links the delayed-dose and outside-US guides only for a "Yes" answer', async ({ page }) => {
+  await logIn(page);
+  const leo = await childId(page, 'Leo');
+  await page.goto(`/child/${leo.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Leo' })).toBeVisible();
+  const delayed = guideLink(page, 'When a dose is delayed');
+  const abroad = guideLink(page, 'Vaccines given outside the US');
+  await expect(delayed).toHaveCount(0);
+  await expect(abroad).toHaveCount(0);
+
+  // As if answered in Child Setup or Edit Child.
+  const status = await page.evaluate(async (id) => {
+    const kids = (await (await fetch('/api/children')).json()) as Array<{ id: string; updatedAt: string }>;
+    const kid = kids.find((k) => k.id === id)!;
+    const res = await fetch(`/api/children/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alternateSchedule: 'yes', livedOutsideUs: 'yes', updatedAt: kid.updatedAt }),
+    });
+    return res.status;
+  }, leo.id);
+  expect(status).toBe(200);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Leo' })).toBeVisible();
+  await expect(delayed).toHaveAttribute('href', '/vaccines/guides/postponed-doses');
+  // On a delayed schedule: the flag above the counts, even before any dose is marked Delayed.
+  const flag = page.getByTestId('delayed-flag').filter({ visible: true });
+  await expect(flag).toContainText('Delayed or alternative schedule');
+  await expect(flag.getByRole('link', { name: 'See delayed vaccines' })).toHaveAttribute('href', `/child/${leo.id}/delayed`);
+  await expect(abroad).toHaveAttribute('href', '/vaccines/guides/vaccines-outside-us');
+  // Below the counts, above Due now.
+  const [sum, db, due] = [
+    await page.getByRole('region', { name: 'Vaccine summary' }).boundingBox(),
+    await delayed.boundingBox(),
+    await page.getByRole('region', { name: 'Due now' }).boundingBox(),
+  ];
+  expect(db!.y).toBeGreaterThan(sum!.y + sum!.height);
+  expect(db!.y).toBeLessThan(due!.y);
+});
+
+test('child Overview links the outside-US guide when the child has records from another country (Sofía)', async ({ page }) => {
+  await logIn(page);
+  const sofia = await childId(page, 'Sofía');
+  await page.goto(`/child/${sofia.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sofía' })).toBeVisible();
+  await expect(guideLink(page, 'Vaccines given outside the US')).toHaveAttribute('href', '/vaccines/guides/vaccines-outside-us');
+  await expect(guide(page, 'When a dose is delayed')).toHaveCount(0);
+});
+
+test('a guide card closed with its X stays closed (saved on the child), other cards stay', async ({ page }) => {
+  await logIn(page);
+  const sofia = await childId(page, 'Sofía');
+  await page.goto(`/child/${sofia.id}`);
+  const abroad = guide(page, 'Vaccines given outside the US');
+  await expect(abroad).toBeVisible();
+  await abroad.getByRole('button', { name: 'Close “Vaccines given outside the US”' }).click();
+  await expect(abroad).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sofía' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Due now' })).toBeVisible();
+  await expect(guide(page, 'Vaccines given outside the US')).toHaveCount(0);
+  const saved = await page.evaluate(async (id) => (await (await fetch(`/api/children/${id}`)).json()).dismissedGuides, sofia.id);
+  expect(saved).toEqual(['vaccines-outside-us']);
+  // Another child's cards aren't affected.
+  const leo = await childId(page, 'Leo');
+  await page.goto(`/child/${leo.id}`);
+  await expect(guide(page, 'School and childcare')).toBeVisible();
 });
 
 test('scenario 5 (Ava, behind): Overdue on Home; catch-up path names the missed doses; a range is Due now on its last day', async ({ page }) => {
@@ -119,13 +218,29 @@ test('scenario 5 (Ava, behind): Overdue on Home; catch-up path names the missed 
   await expect(card(page, 'Ava')).toContainText('Overdue');
 });
 
+test('child Overview lists Needs info doses below Due now, with a link to update each (Sofía, MMR)', async ({ page }) => {
+  await logIn(page);
+  const sofia = await childId(page, 'Sofía');
+  await page.goto(`/child/${sofia.id}`);
+  const needs = page.getByRole('region', { name: 'Needs info' });
+  await expect(needs).toContainText('Measles, mumps and rubella (MMR)');
+  await expect(needs.getByRole('link', { name: 'Update this dose' })).toHaveAttribute('href', `/child/${sofia.id}/dose/mmr/2`);
+  const [due, ni] = [await page.getByRole('region', { name: 'Due now' }).boundingBox(), await needs.boundingBox()];
+  expect(ni!.y).toBeGreaterThan(due!.y);
+  // Children with nothing to check don't get the section.
+  const leo = await childId(page, 'Leo');
+  await page.goto(`/child/${leo.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Leo' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Needs info' })).toHaveCount(0);
+});
+
 test('child page: other vaccines, about and this season (Sofía)', async ({ page }) => {
   await logIn(page);
   await card(page, 'Sofía').click();
   const other = page.getByRole('region', { name: 'Other vaccines' });
   await expect(other).toContainText('BCG');
   await expect(other).toContainText('Mexico');
-  await expect(other).toContainText('Not yet confirmed');
+  await expect(other).not.toContainText('confirmed'); // no pediatrician-confirmation chip
 
   // The child page has no pediatrician, questions or appointment sections (they're in Visit Prep).
   await expect(page.getByRole('region', { name: 'Pediatrician', exact: true })).toHaveCount(0);
@@ -188,7 +303,9 @@ test('Home notices sit above the title, each can be closed, and stay closed', as
   // Both come before the page title.
   const order = await page.evaluate(() => {
     const main = document.querySelector('main')!;
-    const all = [...main.querySelectorAll<HTMLElement>('[data-testid^="notice-"], h1')].filter((el) => el.checkVisibility()).map((el) => (el.tagName === 'H1' ? 'h1' : el.getAttribute('data-testid')));
+    const all = [...main.querySelectorAll<HTMLElement>('[data-testid^="notice-"], h1')]
+      .filter((el) => el.checkVisibility())
+      .map((el) => (el.tagName === 'H1' ? 'h1' : el.getAttribute('data-testid')));
     return all;
   });
   expect(order).toEqual(['notice-schedule', 'notice-flu', 'h1']);
@@ -196,14 +313,14 @@ test('Home notices sit above the title, each can be closed, and stay closed', as
   await flu.getByRole('button', { name: 'Close notice' }).click();
   await expect(flu).toHaveCount(0);
   await expect(schedule).toBeVisible();
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByTestId('notice-flu').filter({ visible: true })).toHaveCount(0);
   await schedule.getByRole('button', { name: 'Close notice' }).click();
   await expect(schedule).toHaveCount(0);
 });
 
-test('Open Questions lists each child\'s open questions, with a way to Visit Prep', async ({ page }) => {
+test("Open Questions lists each child's open questions, with a way to Visit Prep", async ({ page }) => {
   await logIn(page);
   const section = page.getByRole('region', { name: 'Open Questions' });
   await expect(section.getByRole('heading', { level: 2, name: 'Open Questions' })).toBeVisible();
@@ -226,12 +343,28 @@ test('a question can be checked off from Home; it is resolved for Visit Prep too
   await expect(maya).toContainText('Can she get the flu shot');
   const mayaId = (await childId(page, 'Maya')).id;
   await expect
-    .poll(() => page.evaluate(async (id) => ((await (await fetch(`/api/children/${id}/questions`)).json()) as Array<{ text: string; resolved: boolean }>).find((q) => q.text.startsWith('Can she get the flu shot'))?.resolved, mayaId))
+    .poll(() =>
+      page.evaluate(
+        async (id) =>
+          ((await (await fetch(`/api/children/${id}/questions`)).json()) as Array<{ text: string; resolved: boolean }>).find((q) =>
+            q.text.startsWith('Can she get the flu shot'),
+          )?.resolved,
+        mayaId,
+      ),
+    )
     .toBe(true);
   // Unchecking reopens it.
   await box.uncheck();
   await expect
-    .poll(() => page.evaluate(async (id) => ((await (await fetch(`/api/children/${id}/questions`)).json()) as Array<{ text: string; resolved: boolean }>).find((q) => q.text.startsWith('Can she get the flu shot'))?.resolved, mayaId))
+    .poll(() =>
+      page.evaluate(
+        async (id) =>
+          ((await (await fetch(`/api/children/${id}/questions`)).json()) as Array<{ text: string; resolved: boolean }>).find((q) =>
+            q.text.startsWith('Can she get the flu shot'),
+          )?.resolved,
+        mayaId,
+      ),
+    )
     .toBe(false);
   // Resolved questions drop off Home next time; Maya had only this one, so she isn't listed.
   await box.check();
@@ -245,7 +378,11 @@ test('Open Questions says so when no child has an open question', async ({ page 
   await page.evaluate(async (id) => {
     const qs = (await (await fetch(`/api/children/${id}/questions`)).json()) as Array<{ id: string; updatedAt: string; resolved: boolean }>;
     for (const q of qs.filter((x) => !x.resolved)) {
-      await fetch(`/api/children/${id}/questions/${q.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resolved: true, updatedAt: q.updatedAt }) });
+      await fetch(`/api/children/${id}/questions/${q.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolved: true, updatedAt: q.updatedAt }),
+      });
     }
   }, maya.id);
   await page.reload();

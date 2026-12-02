@@ -24,7 +24,19 @@ export const scheduleDoseSchema = z
     overdueRelativeToPrevious: ageSchema.optional(),
     minimumAge: ageSchema.optional(),
     minimumIntervalFromPrevious: ageSchema.optional(),
+    /** Per-vaccine spacing from an earlier dose that isn't the previous one (e.g. HepB 3: at least 16 weeks after dose 1). */
+    minimumIntervalFromDose: z.array(z.object({ dose: z.number().int().positive(), interval: ageSchema })).optional(),
     maximumAge: ageSchema.optional(),
+    /**
+     * Not needed when the previous dose was given at or after this age (and, with previousDoseAfterDose, at least
+     * that interval after the named dose). Table 2: DTaP 5, IPV 4, MenACWY 2.
+     */
+    notNeededIf: z
+      .object({
+        previousDoseGivenFromAge: ageSchema,
+        previousDoseAfterDose: z.object({ dose: z.number().int().positive(), interval: ageSchema }).optional(),
+      })
+      .optional(),
     note: z.string().optional(),
   })
   .refine((d) => d.window || d.windowRelativeToPrevious, {
@@ -39,8 +51,29 @@ export const scheduleSeriesSchema = z.object({
   catchUpThrough: ageSchema.nullable().optional(),
   seriesVariants: z.record(z.string(), z.number()).optional(),
   maximumAgeForFinalDose: ageSchema.optional(),
+  /** Hib (15 months), PCV (24 months): a dose given at or after this age is the last one; a child this age or older needs only one more. */
+  finalDoseFromAge: ageSchema.optional(),
+  /**
+   * Doses the caregiver can record as not needed when the pediatrician says so and the app can't tell on its own
+   * (rotavirus 3 with the 2-dose brand; varicella with evidence of immunity). No `doses`: the whole series, and a dose
+   * recorded as not needed covers the later ones.
+   */
+  notNeededByPediatrician: z.object({ doses: z.array(z.number().int().positive()).optional(), reason: z.string() }).optional(),
   note: z.string().optional(),
-  olderChildren: z.string().optional(),
+  /** Catch-up for older children with a different product (DTaP → Tdap/Td from 7 years; Table 2). */
+  olderChildren: z
+    .object({
+      fromAge: ageSchema,
+      through: ageSchema,
+      givenAs: z.string(),
+      /** Doses needed in all (already given + catch-up): `ifBefore` when the first dose was before `firstDoseBefore`. */
+      totalDoses: z.object({ firstDoseBefore: ageSchema, ifBefore: z.number().int().positive(), otherwise: z.number().int().positive() }),
+      /** Each catch-up dose after the previous dose; the last one uses `finalInterval`. */
+      interval: ageSchema,
+      finalInterval: ageSchema,
+      note: z.string().optional(),
+    })
+    .optional(),
   doses: z.array(scheduleDoseSchema).min(1),
 });
 
@@ -96,10 +129,7 @@ export const fixtureChildSchema = z.object({
   ageToday: fixtureAgeSchema,
   source: z.enum(['myAccount', 'manual']),
   scenario: z.string(),
-  pediatrician: z
-    .object({ name: z.string().optional(), practice: z.string().optional(), phone: z.string().optional() })
-    .nullable()
-    .optional(),
+  pediatrician: z.object({ name: z.string().optional(), practice: z.string().optional(), phone: z.string().optional() }).nullable().optional(),
   priorReactions: z.string().optional(),
   /** Spanish versions of free text, used for Spanish-language sample accounts. */
   priorReactionsEs: z.string().optional(),
@@ -111,7 +141,7 @@ export const fixtureChildSchema = z.object({
       z.object({
         vaccineId: z.string(),
         doseNumber: z.number().int().positive(),
-        status: z.enum(['received', 'notSure', 'postponed', 'notGiven', 'declined', 'exemption', 'planned']),
+        status: z.enum(['received', 'notSure', 'postponed', 'notGiven', 'declined', 'exemption', 'planned', 'notNeeded']),
         ageGiven: ageSchema.optional(),
       }),
     )
@@ -124,7 +154,6 @@ export const fixtureChildSchema = z.object({
         ageGiven: ageSchema,
         doseNotes: z.string().optional(),
         doseNotesEs: z.string().optional(),
-        pediatricianConfirmed: z.boolean(),
       }),
     )
     .default([]),

@@ -14,7 +14,8 @@
     "singleAgeDoses": "A dose recommended at a single age (window.start == window.end) becomes overdue 1 month after that age, following Table 2's 'more than 1 month behind' threshold. overdueFrom is precomputed. CLINICAL REVIEW NEEDED.",
     "noRestart": "A vaccine series does not need to be restarted, regardless of the time that has elapsed between doses (Table 2).",
     "catchUpThrough": "catchUpThrough is the last age for which Table 1 shows a catch-up (purple) bar. Past it, the dose is no longer recommended and is not shown as overdue.",
-    "relativeDoses": "Some doses are timed from the previous dose (windowRelativeToPrevious). Compute the window from the actual date of the previous received dose; overdue starts at overdueRelativeToPrevious. If the previous dose isn't recorded, show the dose as upcoming with no date."
+    "relativeDoses": "Some doses are timed from the previous dose (windowRelativeToPrevious). Compute the window from the actual date of the previous received dose; overdue starts at overdueRelativeToPrevious. If the previous dose isn't recorded, show the dose as upcoming with no date.",
+    "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. Past DTaP's Tdap/Td catch-up (olderChildren), missing DTaP doses beyond those needed are not needed. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity)."
   },
   "series": [
     {
@@ -94,6 +95,15 @@
             "value": 8,
             "unit": "weeks"
           },
+          "minimumIntervalFromDose": [
+            {
+              "dose": 1,
+              "interval": {
+                "value": 16,
+                "unit": "weeks"
+              }
+            }
+          ],
           "note": "At least 16 weeks after dose 1; minimum age for the final dose is 24 weeks."
         }
       ]
@@ -184,7 +194,11 @@
         "value": 8,
         "unit": "months"
       },
-      "note": "Rotavirus doses are not given after 8 months, 0 days, so missed doses past that age are shown as not given, never overdue."
+      "note": "Rotavirus doses are not given after 8 months, 0 days, so missed doses past that age are shown as not given, never overdue.",
+      "notNeededByPediatrician": {
+        "doses": [3],
+        "reason": "Rotarix (RV1) is a 2-dose series; dose 3 is only for RotaTeq (RV5) or when any dose was RotaTeq or unknown. The app doesn't track the brand, so the caregiver records it."
+      }
     },
     {
       "vaccineId": "dtap",
@@ -280,6 +294,10 @@
             "value": 6,
             "unit": "months"
           },
+          "minimumAge": {
+            "value": 12,
+            "unit": "months"
+          },
           "note": "May be given as early as 12 months if at least 6 months after dose 3."
         },
         {
@@ -303,10 +321,50 @@
             "value": 6,
             "unit": "months"
           },
-          "note": "Not needed if dose 4 was given at age 4 years or older and at least 6 months after dose 3."
+          "note": "Not needed if dose 4 was given at age 4 years or older and at least 6 months after dose 3.",
+          "notNeededIf": {
+            "previousDoseGivenFromAge": {
+              "value": 4,
+              "unit": "years"
+            },
+            "previousDoseAfterDose": {
+              "dose": 3,
+              "interval": {
+                "value": 6,
+                "unit": "months"
+              }
+            }
+          }
         }
       ],
-      "olderChildren": "Children 7 years and older who are behind get Tdap/Td instead (see tdap)."
+      "olderChildren": {
+        "fromAge": {
+          "value": 7,
+          "unit": "years"
+        },
+        "through": {
+          "value": 18,
+          "unit": "years"
+        },
+        "givenAs": "Tdap or Td",
+        "totalDoses": {
+          "firstDoseBefore": {
+            "value": 1,
+            "unit": "years"
+          },
+          "ifBefore": 4,
+          "otherwise": 3
+        },
+        "interval": {
+          "value": 4,
+          "unit": "weeks"
+        },
+        "finalInterval": {
+          "value": 6,
+          "unit": "months"
+        },
+        "note": "Table 2 (ages 7–18): children behind on DTaP catch up with Tdap (preferably first) and Td or Tdap, not DTaP. Doses needed in all (DTaP given + catch-up): 4 if the first DTaP dose was before the 1st birthday, else 3. Each catch-up dose is 4 weeks after the previous dose; the final one 6 months. A catch-up Tdap dose doesn't replace the 11–12 year booster here (Table 2 counts one given at 10–18 as the booster: not modeled). CLINICAL REVIEW NEEDED."
+      }
     },
     {
       "vaccineId": "hib",
@@ -405,7 +463,11 @@
           },
           "note": "Booster at 12–15 months; Vaxelis is not used as the booster."
         }
-      ]
+      ],
+      "finalDoseFromAge": {
+        "value": 15,
+        "unit": "months"
+      }
     },
     {
       "vaccineId": "pcv",
@@ -503,7 +565,11 @@
           }
         }
       ],
-      "note": "Healthy children 2–4 years with an incomplete series need 1 dose."
+      "note": "Healthy children 2–4 years with an incomplete series need 1 dose.",
+      "finalDoseFromAge": {
+        "value": 24,
+        "unit": "months"
+      }
     },
     {
       "vaccineId": "ipv",
@@ -603,7 +669,20 @@
             "value": 6,
             "unit": "months"
           },
-          "note": "Final dose on or after age 4 years and at least 6 months after the previous dose."
+          "note": "Final dose on or after age 4 years and at least 6 months after the previous dose.",
+          "notNeededIf": {
+            "previousDoseGivenFromAge": {
+              "value": 4,
+              "unit": "years"
+            },
+            "previousDoseAfterDose": {
+              "dose": 2,
+              "interval": {
+                "value": 6,
+                "unit": "months"
+              }
+            }
+          }
         }
       ]
     },
@@ -713,7 +792,10 @@
           },
           "note": "May be given as early as 3 months after dose 1."
         }
-      ]
+      ],
+      "notNeededByPediatrician": {
+        "reason": "Only for children without evidence of immunity; a history of chickenpox diagnosed or verified by a health care provider is evidence of immunity. Recording one dose as not needed covers the rest of the series."
+      }
     },
     {
       "vaccineId": "hepa",
@@ -839,7 +921,6 @@
             "value": 5,
             "unit": "months"
           },
-          "note": "6–12 months after dose 1 when started at 9–14 years. A 3-dose series is needed if started at 15 or older.",
           "windowRelativeToPrevious": {
             "start": {
               "value": 6,
@@ -853,7 +934,8 @@
           "overdueRelativeToPrevious": {
             "value": 13,
             "unit": "months"
-          }
+          },
+          "note": "6–12 months after dose 1 when started at 9–14 years. A 3-dose series is needed if started at 15 or older."
         }
       ]
     },
@@ -906,6 +988,12 @@
           "minimumIntervalFromPrevious": {
             "value": 8,
             "unit": "weeks"
+          },
+          "notNeededIf": {
+            "previousDoseGivenFromAge": {
+              "value": 16,
+              "unit": "years"
+            }
           }
         }
       ]

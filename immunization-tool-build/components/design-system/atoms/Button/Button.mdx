@@ -1,0 +1,76 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+An action. Code: `components/design-system/atoms/Button`.
+
+- **`Button`**: a native `<button>`, for an action on this screen (Save, Cancel a step, open a dialog). `type` defaults to `"button"`; set `type="submit"` for a form's main action.
+- **`ButtonLink`**: a Next.js `<Link>` that looks like a button, for **navigation** (Add Record + opens Add to record; Cancel goes back to the page it came from).
+- **`buttonClassName(options)`**: the same look on another element, only when neither fits (the label of a file input on Scan a record).
+
+<Canvas of={ButtonStories.Playground} />
+<Controls of={ButtonStories.Playground} />
+
+## Options
+
+| Option         | Values                         | Default   |
+| -------------- | ------------------------------ | --------- |
+| `variant`      | primary · secondary            | secondary |
+| `shape`        | rounded · pill                 | rounded   |
+| `block`        | true · false                   | false     |
+| `compact`      | true · false (on with an icon) | false     |
+| `icon`         | any icon, or none              | none      |
+| `iconPosition` | start · end                    | end       |
+| `disabled`     | true · false (Button only)     | false     |
+
+## Rules: variant
+
+<Canvas of={ButtonStories.Variants} />
+
+- **primary** (charcoal fill): the **one** main action in a group: Save, Continue, Finish, Enter tool, Agree and continue, Add Record + on a child's page.
+- **secondary** (outline): everything else: Cancel, Back, Print, Discard, Appointment +, Question +.
+- **At most one primary** per group of buttons (a bottom bar, a dialog, a card). Destructive confirms ("Remove Maya") use primary inside their confirm box, with Cancel as secondary.
+- **disabled**: while the action is running (saving, uploading) or until the form can be sent (nothing picked yet). Don't hide the button instead.
+
+## Rules: icon
+
+<Canvas of={ButtonStories.WithIcon} />
+
+- **"+" at the end** for actions that add something: Add Record +, Appointment +, Question +, Add a question +.
+- **Icon at the start** only when the icon names the action: Log out.
+- A button with an icon is tighter and stays on one line. The icon is decorative; the text says what it does.
+- No icon-only buttons in this component. An icon-only control (a notice's X) needs an `aria-label`.
+
+## Rules: shape
+
+<Canvas of={ButtonStories.Shapes} />
+
+- **rounded** for every button.
+- **pill** only for account actions that match HealthyChildren.org: **Continue** on Log in and **Log out** in Settings.
+
+## Rules: width and placement
+
+<Canvas of={ButtonStories.Block} />
+<Canvas of={ButtonStories.ActionPair} />
+
+<Canvas of={ButtonStories.Compact} />
+
+- **compact**: tighter padding on one line, for buttons side by side in a narrow card (a vaccine page's "Maya's doses": Add Record + · Add a question). Buttons with an icon are always compact.
+- **block** (full width) for a single action on a phone (Finish on Reminders, + Add a child) and for stacked choices.
+- In a **bottom action bar** the pair is side by side, **secondary first, primary last** (Cancel · Save; Back · Next child).
+- Forms show their actions in the bottom action bar; screens with the tab bar don't have one.
+
+## Rules: content
+
+- **Sentence case**, a verb first, as short as possible: "Save", "Add a question", "Record this dose".
+- Text comes from `messages/*.json`. Spanish labels are often longer: check them with the Language switch.
+- Minimum touch target is 44 × 44px (built in).
+
+## ButtonLink
+
+<Canvas of={ButtonStories.AsLink} />
+
+Same options and rules. Use it when the button **goes somewhere**; use Button when it **does something** here.

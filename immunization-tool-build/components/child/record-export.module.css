@@ -8,11 +8,6 @@
 .page h2 {
   margin: 0;
 }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
 .child {
   margin: 0;
   font-size: var(--text-lg);

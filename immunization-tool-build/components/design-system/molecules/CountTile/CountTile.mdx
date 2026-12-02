@@ -1,0 +1,31 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './CountTile.stories';
+
+<Meta of={Stories} />
+
+# Count tiles
+
+A row of numbers with their labels, at the top of a child's Overview. Code: `components/design-system/molecules/CountTile`.
+A description list (`dl`): each **CountTile** is a label (`dt`) and a number (`dd`).
+
+<Canvas of={Stories.WithAlert} />
+
+## Options
+
+| Option  | Values       | Default  |
+| ------- | ------------ | -------- |
+| `label` | text         | required |
+| `value` | a number     | required |
+| `alert` | true · false | false    |
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Rules
+
+- **Three tiles, always in this order**: Due now · Overdue · Needs info. Show 0 rather than hiding a tile, so the layout never jumps.
+- **No "Given" count**: the screen is about what's left to do.
+- **alert** (2px charcoal border) only on **Overdue when it's above 0**.
+- Labels are the same words as the chips ("Due now", "Overdue", "Needs info").
+
+<Canvas of={Stories.Calm} />

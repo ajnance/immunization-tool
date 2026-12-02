@@ -16,6 +16,7 @@ import {
   type Child,
   type ScanSession,
 } from '@/lib/api/schemas';
+import { monthStart } from '@/lib/dates';
 import { DEFAULT_DEV_ACCOUNT, newId, nowStamp, type MockDb } from './db';
 import { createMockMyAccountService, mockNotificationService, mockOcrService } from './services';
 
@@ -40,8 +41,7 @@ const reminderMessageSchema = z.object({
   deepLink: z.string(),
 });
 
-const error = (status: number, code: string, message?: string) =>
-  HttpResponse.json({ error: code, message }, { status });
+const error = (status: number, code: string, message?: string) => HttpResponse.json({ error: code, message }, { status });
 
 // Strip mock-only fields before data leaves the "server".
 function out<T extends object>(row: T): Omit<T, 'sample' | 'key'> {
@@ -61,7 +61,10 @@ async function readJson(request: Request): Promise<unknown> {
 
 const serverOwned = { id: true, createdAt: true, updatedAt: true, childId: true } as const;
 const patchOf = <T extends ZodObject>(schema: T) =>
-  schema.omit(serverOwned as never).partial().extend({ updatedAt: z.string() });
+  schema
+    .omit(serverOwned as never)
+    .partial()
+    .extend({ updatedAt: z.string() });
 
 export function createHandlers(store: MockStore): HttpHandler[] {
   const db = () => store.db;
@@ -102,9 +105,7 @@ export function createHandlers(store: MockStore): HttpHandler[] {
     schema: ZodObject,
     opts: { patch: boolean; list?: boolean; defaults?: Record<string, unknown> },
   ): HttpHandler[] {
-    const createSchema = schema.omit(serverOwned as never).extend(
-      key === 'questions' ? { resolved: z.boolean().optional() } : {},
-    );
+    const createSchema = schema.omit(serverOwned as never).extend(key === 'questions' ? { resolved: z.boolean().optional() } : {});
     const handlers: HttpHandler[] = [
       http.post(`${API}/children/:childId/${path}`, async ({ params, request }) => {
         const a = auth(params.childId as string);
@@ -134,9 +135,7 @@ export function createHandlers(store: MockStore): HttpHandler[] {
         http.patch(`${API}/children/:childId/${path}/:id`, async ({ params, request }) => {
           const a = auth(params.childId as string);
           if (a.fail) return a.fail;
-          const row = (db()[key] as Array<{ id: string; childId: string; updatedAt: string }>).find(
-            (r) => r.id === params.id && r.childId === a.child.id,
-          );
+          const row = (db()[key] as Array<{ id: string; childId: string; updatedAt: string }>).find((r) => r.id === params.id && r.childId === a.child.id);
           if (!row) return error(404, 'notFound');
           const parsed = ps.safeParse(await readJson(request));
           if (!parsed.success) return error(422, 'validation', parsed.error.message);
@@ -218,18 +217,28 @@ export function createHandlers(store: MockStore): HttpHandler[] {
     http.get(`${API}/children`, () => {
       const a = auth();
       if (a.fail) return a.fail;
-      const rows = db().children.filter((c) => c.accountId === a.account.id).sort((x, y) => x.setupOrder - y.setupOrder);
+      const rows = db()
+        .children.filter((c) => c.accountId === a.account.id)
+        .sort((x, y) => x.setupOrder - y.setupOrder);
       return HttpResponse.json(rows.map(out));
     }),
     http.post(`${API}/children`, async ({ request }) => {
       const a = auth();
       if (a.fail) return a.fail;
-      const parsed = z.array(newChildSchema).min(1).safeParse(await readJson(request));
+      const parsed = z
+        .array(newChildSchema)
+        .min(1)
+        .safeParse(await readJson(request));
       if (!parsed.success) return error(422, 'validation', parsed.error.message);
       const stamp = nowStamp();
-      const created = parsed.data.map(
-        (c): Child & { sample: true } => ({ ...c, sample: true, id: newId(), accountId: a.account.id, createdAt: stamp, updatedAt: stamp }),
-      );
+      const created = parsed.data.map((c): Child & { sample: true } => ({
+        ...c,
+        sample: true,
+        id: newId(),
+        accountId: a.account.id,
+        createdAt: stamp,
+        updatedAt: stamp,
+      }));
       db().children.push(...created);
       store.save();
       return HttpResponse.json(created.map(out), { status: 201 });
@@ -330,12 +339,12 @@ export function createHandlers(store: MockStore): HttpHandler[] {
             vaccineId: e.matchedVaccineId,
             doseNumber: e.doseNumber ?? Math.max(0, ...recorded.map((d) => d.doseNumber)) + 1,
             status: 'received',
-            dateGiven: e.parsedDate,
+            dateGiven: monthStart(e.parsedDate), // month and year only
           });
           dosesAdded++;
         } else if (e.decision === 'custom' && e.parsedDate) {
-          const [year, month, day] = e.parsedDate.split('-').map(Number);
-          const entry = { ...base, id: newId(), nameAsWritten: e.rawName, dateGiven: { year, month, day }, pediatricianConfirmed: false };
+          const [year, month] = e.parsedDate.split('-').map(Number);
+          const entry = { ...base, id: newId(), nameAsWritten: e.rawName, dateGiven: { year, month } }; // month and year only
           db().customVaccines.push(entry);
           customVaccines.push(entry);
         }
@@ -366,7 +375,15 @@ export function createHandlers(store: MockStore): HttpHandler[] {
       if (a.fail) return a.fail;
       let prefs = db().reminders.find((r) => r.accountId === a.account.id);
       if (!prefs) {
-        prefs = { sample: true, accountId: a.account.id, sms: { enabled: false }, email: { enabled: false }, leadTimeDays: 14, perChild: {}, updatedAt: nowStamp() };
+        prefs = {
+          sample: true,
+          accountId: a.account.id,
+          sms: { enabled: false },
+          email: { enabled: false },
+          leadTimeDays: 14,
+          perChild: {},
+          updatedAt: nowStamp(),
+        };
         db().reminders.push(prefs);
         store.save();
       }
@@ -411,9 +428,7 @@ export function createHandlers(store: MockStore): HttpHandler[] {
       if (a.fail) return a.fail;
       return HttpResponse.json((db().sentReminders ?? []).filter((m) => m.accountId === a.account.id));
     }),
-    http.get(`${API}/__dev/sample-account`, () =>
-      HttpResponse.json({ accountKey: db().devSelectedAccount ?? DEFAULT_DEV_ACCOUNT }),
-    ),
+    http.get(`${API}/__dev/sample-account`, () => HttpResponse.json({ accountKey: db().devSelectedAccount ?? DEFAULT_DEV_ACCOUNT })),
     http.put(`${API}/__dev/sample-account`, async ({ request }) => {
       const body = z.object({ accountKey: z.string() }).safeParse(await readJson(request));
       if (!body.success || !db().accounts.some((a) => a.key === body.data.accountKey)) return error(422, 'validation');

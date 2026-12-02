@@ -6,14 +6,13 @@
 // (§7 rule 11). Remove child has an in-page confirmation.
 import { useGate } from '@/components/states/States';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
 import s from '@/components/record/record.module.css';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { AlertIcon } from '@/components/shell/icons';
+
 import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { api, ApiError } from '@/lib/api';
 import { queryKeys, useChildRecord, useUpdateChild } from '@/lib/api/hooks';
@@ -23,6 +22,15 @@ import { isoToDateInput, todayISO } from '@/lib/dates';
 import { computeChildSchedule } from '@/lib/schedule';
 import { validateChildBasics } from '@/lib/validation/child';
 import { formatPhone, validatePhone } from '@/lib/validation/contact';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { Input, TextArea } from '@/components/design-system/atoms/FormControl';
+import { FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 export function EditChildScreen({ params }: { params: Promise<{ childId: string }> }) {
   const { childId } = use(params);
@@ -143,22 +151,16 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
   const conflict = update.error instanceof ApiError && update.error.isConflict;
   const busy = update.isPending || remove.isPending;
   const radios = (legend: string, value: string, set: (v: never) => void, options: string[]) => (
-    <fieldset className={s.statusGroup}>
-      <legend className={s.label}>{legend}</legend>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-        {options.map((o) => (
-          <label key={o} className={s.radioRow} style={{ margin: 0 }}>
-            <input type="radio" name={`${uid}-${legend}`} checked={value === o} onChange={() => set(o as never)} />
-            <span>{tSetup(o as 'yes')}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <ChoiceGroup legend={legend} layout="wrap">
+      {options.map((o) => (
+        <Choice key={o} type="radio" shape="pill" name={`${uid}-${legend}`} label={tSetup(o as 'yes')} checked={value === o} onChange={() => set(o as never)} />
+      ))}
+    </ChoiceGroup>
   );
 
   return (
-    <form
-      className={s.screen}
+    <FormTemplate
+      as="form"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -178,29 +180,22 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
           gap: 'var(--space-4)',
         }}
       >
-        <div className={s.field}>
-          <label htmlFor={`${uid}-name`} className={s.label}>
-            {tSetup('name')}
-          </label>
-          <input
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-name`}>{tSetup('name')}</FieldLabel>
+          <Input
             ref={nameRef}
             id={`${uid}-name`}
-            className={s.input}
+
             autoComplete="off"
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-invalid={!!showErrors.name}
             aria-describedby={showErrors.name ? `${uid}-name-err` : undefined}
           />
-          {showErrors.name && (
-            <p id={`${uid}-name-err`} className={s.error}>
-              <AlertIcon />
-              {tSetup(showErrors.name)}
-            </p>
-          )}
-        </div>
+          {showErrors.name && <FieldMessage id={`${uid}-name-err`}>{tSetup(showErrors.name)}</FieldMessage>}
+        </FormField>
 
-        <div className={s.field}>
+        <FormField>
           <DateFields
             legend={tSetup('birth')}
             monthYearOnly
@@ -213,12 +208,7 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
             invalid={!!showErrors.birth}
             describedBy={showErrors.birth ? `${uid}-birth-err` : undefined}
           />
-          {showErrors.birth && (
-            <p id={`${uid}-birth-err`} className={s.error}>
-              <AlertIcon />
-              {tSetup(showErrors.birth)}
-            </p>
-          )}
+          {showErrors.birth && <FieldMessage id={`${uid}-birth-err`}>{tSetup(showErrors.birth)}</FieldMessage>}
           {affected.length > 0 && (
             <div className={s.confirmBox} role="alert">
               <p>{t('dobWarning', { count: affected.length })}</p>
@@ -226,21 +216,19 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
                 {affected.map((d) => (
                   <li key={`${d.vaccineId}-${d.doseNumber}`}>
                     {text.vaccineName(d.vaccineId)} · {text.doseLabel(d.doseNumber)}
-                    {d.record?.dateGiven ? ` (${text.date(d.record.dateGiven)})` : ''}: {d.issues.map((i) => t(`issues.${i}`)).join(', ')}
+                    {d.record?.dateGiven ? ` (${text.monthYear(d.record.dateGiven)})` : ''}: {d.issues.map((i) => t(`issues.${i}`)).join(', ')}
                   </li>
                 ))}
               </ul>
               <p className={s.helper}>{t('dobWarningHelp')}</p>
             </div>
           )}
-        </div>
+        </FormField>
 
-        <div className={s.field}>
-          <label htmlFor={`${uid}-cond`} className={s.label}>
-            {t('conditions')}
-          </label>
-          <textarea id={`${uid}-cond`} className={s.textarea} value={conditions} onChange={(e) => setConditions(e.target.value)} />
-        </div>
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-cond`}>{t('conditions')}</FieldLabel>
+          <TextArea id={`${uid}-cond`} value={conditions} onChange={(e) => setConditions(e.target.value)} />
+        </FormField>
 
         <fieldset
           className={s.statusGroup}
@@ -251,20 +239,20 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
           }}
         >
           <legend className={s.label}>{t('pediatrician')}</legend>
-          <div className={s.field}>
+          <FormField>
             <label htmlFor={`${uid}-pn`}>{t('pedName')}</label>
-            <input id={`${uid}-pn`} className={s.input} value={pedName} onChange={(e) => setPedName(e.target.value)} />
-          </div>
-          <div className={s.field}>
+            <Input id={`${uid}-pn`} value={pedName} onChange={(e) => setPedName(e.target.value)} />
+          </FormField>
+          <FormField>
             <label htmlFor={`${uid}-pp`}>{t('pedPractice')}</label>
-            <input id={`${uid}-pp`} className={s.input} value={pedPractice} onChange={(e) => setPedPractice(e.target.value)} />
-          </div>
-          <div className={s.field}>
+            <Input id={`${uid}-pp`} value={pedPractice} onChange={(e) => setPedPractice(e.target.value)} />
+          </FormField>
+          <FormField>
             <label htmlFor={`${uid}-ph`}>{t('pedPhone')}</label>
-            <input
+            <Input
               ref={phoneRef}
               id={`${uid}-ph`}
-              className={s.input}
+
               type="tel"
               autoComplete="off"
               value={pedPhone}
@@ -272,66 +260,49 @@ function EditForm({ child, record }: { child: SetUpChild; record: ChildRecord })
               aria-invalid={submitted && !!phoneError}
               aria-describedby={submitted && phoneError ? `${uid}-ph-err` : undefined}
             />
-            {submitted && phoneError && (
-              <p id={`${uid}-ph-err`} className={s.error}>
-                <AlertIcon />
-                {t('phoneInvalid')}
-              </p>
-            )}
-          </div>
+            {submitted && phoneError && <FieldMessage id={`${uid}-ph-err`}>{t('phoneInvalid')}</FieldMessage>}
+          </FormField>
         </fieldset>
 
         {radios(t('recordsFromAbroad'), abroad, setAbroad, ['yes', 'no'])}
         {radios(tSetup('scheduleQuestion', { name: name.trim() || child.name }), alternate, setAlternate, ['yes', 'no', 'notSure'])}
         {radios(tSetup('abroadQuestion', { name: name.trim() || child.name }), lived, setLived, ['yes', 'no'])}
 
-        <div className={s.field}>
-          <label htmlFor={`${uid}-react`} className={s.label}>
-            {t('reactions')}
-          </label>
-          <textarea id={`${uid}-react`} className={s.textarea} value={reactions} onChange={(e) => setReactions(e.target.value)} />
-        </div>
+        <FormField>
+          <FieldLabel htmlFor={`${uid}-react`}>{t('reactions')}</FieldLabel>
+          <TextArea id={`${uid}-react`} value={reactions} onChange={(e) => setReactions(e.target.value)} />
+        </FormField>
       </fieldset>
 
-      {conflict && (
-        <p role="alert" className={s.formError}>
-          {t('conflict')}
-        </p>
-      )}
-      {(update.isError && !conflict) || remove.isError ? (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      ) : null}
+      {conflict && <FormError>{t('conflict')}</FormError>}
+      {(update.isError && !conflict) || remove.isError ? <FormError>{tErr('saveFailed')}</FormError> : null}
 
       {confirmRemove ? (
         <div className={s.confirmBox} role="group" aria-label={t('removeConfirm', { name: child.name })}>
           <p>{t('removeConfirm', { name: child.name })}</p>
-          <div className={s.actionsInner}>
-            <button type="button" className="btn" onClick={() => setConfirmRemove(false)} disabled={busy}>
+          <ButtonGroup>
+            <Button type="button" onClick={() => setConfirmRemove(false)} disabled={busy}>
               {t('keep')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => remove.mutate()} disabled={busy}>
+            </Button>
+            <Button type="button" variant="primary" onClick={() => remove.mutate()} disabled={busy}>
               {t('removeYes')}
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
         </div>
       ) : (
-        <button type="button" className={s.dangerLink} onClick={() => setConfirmRemove(true)} disabled={busy}>
+        <LinkButton type="button" onClick={() => setConfirmRemove(true)} disabled={busy}>
           {t('remove', { name: child.name })}
-        </button>
+        </LinkButton>
       )}
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
-          <Link href={base} className="btn">
-            {t('cancel')}
-          </Link>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+      <ActionBar>
+        <ButtonGroup>
+          <ButtonLink href={base}>{t('cancel')}</ButtonLink>
+          <Button type="submit" variant="primary" disabled={busy}>
             {update.isPending ? t('saving') : affected.length && !needsAck ? t('saveAnyway') : t('save')}
-          </button>
-        </div>
-      </div>
-    </form>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

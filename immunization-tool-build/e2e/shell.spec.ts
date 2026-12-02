@@ -12,12 +12,12 @@ test('logged out, a deep link goes to login and back (scenario 11 shape)', async
   await logIn(page);
   await expect(page).toHaveURL(/\/vaccines$/);
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Vaccines', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Vaccines & Guides', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('child selector switches child without leaving the screen', async ({ page }) => {
   await logIn(page);
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
   await expect(currentChild(page, 'Maya')).toBeVisible();
   await pickChild(page, 'Ava');
   await expect(page).toHaveURL(/\/vaccines$/);
@@ -26,7 +26,6 @@ test('child selector switches child without leaving the screen', async ({ page }
 
 test('with one child, the selector shows that child and offers no switch', async ({ page }) => {
   await logIn(page, 'one-child');
-  // (On the Vaccines tab "No child" is also a choice, so check another tab.)
   await page.getByRole('link', { name: 'Visit Prep', exact: true }).click();
   await expect(page.getByText('Maya', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expect(switcher(page)).toHaveCount(0);
@@ -52,9 +51,9 @@ test('a child not on the account shows not-found with a way Home', async ({ page
 test('switching to Spanish in Settings changes the shell', async ({ page }) => {
   await logIn(page);
   await page.getByRole('link', { name: 'Settings' }).click();
-  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
-  await page.getByRole('radio', { name: 'Español' }).click();
-  await expect(page.getByRole('radio', { name: 'Español' })).toBeChecked();
+  await expect(page.getByRole('combobox', { name: 'Language:' })).toHaveValue('en');
+  await page.getByRole('combobox', { name: 'Language:' }).selectOption('es');
+  await expect(page.getByRole('combobox', { name: 'Idioma:' })).toHaveValue('es');
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
@@ -80,7 +79,7 @@ test('sample data page: Enter tool leads to a plain Log in screen', async ({ pag
   // The login screen's muted page background doesn't follow you into the tool.
   await expect(page.locator('body')).not.toHaveAttribute('data-backdrop');
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
   await expect(page.getByText('Maya', { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });
 
@@ -104,7 +103,7 @@ test('log in: email is required and must look like an address; Register here sta
 
 test('the switcher expands the selected child with their name; the others show an initial', async ({ page }) => {
   await logIn(page);
-  await page.getByRole('link', { name: 'Vaccines', exact: true }).click();
+  await page.getByRole('link', { name: 'Vaccines & Guides', exact: true }).click();
   await expect(currentChild(page, 'Maya')).toHaveText('Maya');
   await expect(switcher(page).getByRole('button', { name: 'Leo', exact: true })).toHaveText('LLeo'); // "L" shown, the name for screen readers
   await expect(switcher(page).getByRole('button', { pressed: true })).toHaveCount(1);
@@ -124,7 +123,7 @@ test('header has the HealthyChildren.org logo; every page ends with the logo sec
   await expect(page.getByRole('contentinfo').getByRole('img', { name: /^American Academy of Pediatrics/ })).toBeVisible();
 });
 
-test('Schedule tab opens the selected child\'s page, the same page Home\'s cards open', async ({ page }) => {
+test("Schedule tab opens the selected child's page, the same page Home's cards open", async ({ page }) => {
   await logIn(page);
   const tab = page.getByRole('link', { name: 'Schedule', exact: true });
   await tab.click();

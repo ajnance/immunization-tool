@@ -47,25 +47,21 @@ const childFields = z.object({
   livedOutsideUs: z.enum(['yes', 'no']).optional(),
   /** The caregiver dismissed the "Complete profile" card on the child page (it stays in Settings › Children). */
   profilePromptDismissed: z.boolean().optional(),
+  /** Guide cards on the child page (2) the caregiver closed: guide slugs. A closed card isn't shown again. */
+  dismissedGuides: z.array(z.string()).optional(),
   priorReactions: z.string().optional(),
   nextAppointment: isoDate.optional(),
   ...timestamps,
 });
 
-const setUpRule = (c: { setupComplete?: boolean; name?: string; dateOfBirth?: string }) =>
-  !c.setupComplete || (!!c.name?.trim() && !!c.dateOfBirth);
+const setUpRule = (c: { setupComplete?: boolean; name?: string; dateOfBirth?: string }) => !c.setupComplete || (!!c.name?.trim() && !!c.dateOfBirth);
 const setUpRuleMessage = { message: 'A set-up child needs a name and date of birth' };
 
 export const childSchema = childFields.refine(setUpRule, setUpRuleMessage);
 /** Body of POST /api/children (one entry). */
-export const newChildSchema = childFields
-  .omit({ id: true, accountId: true, createdAt: true, updatedAt: true })
-  .refine(setUpRule, setUpRuleMessage);
+export const newChildSchema = childFields.omit({ id: true, accountId: true, createdAt: true, updatedAt: true }).refine(setUpRule, setUpRuleMessage);
 /** Body of PATCH /api/children/:id. */
-export const childPatchSchema = childFields
-  .omit({ id: true, accountId: true, createdAt: true, updatedAt: true })
-  .partial()
-  .extend({ updatedAt: z.string() });
+export const childPatchSchema = childFields.omit({ id: true, accountId: true, createdAt: true, updatedAt: true }).partial().extend({ updatedAt: z.string() });
 
 export const myAccountChildSchema = z.object({
   myAccountChildId: z.string(),
@@ -78,7 +74,9 @@ export const myAccountChildSchema = z.object({
 // 'notGiven', it's never overdue and doesn't count as history.
 // 'planned' (not in SPEC.md §5): a caregiver-set date for an upcoming dose
 // (customTargetDate, "Customize timing"). It never counts as history.
-export const doseStatusSchema = z.enum(['received', 'notSure', 'postponed', 'notGiven', 'declined', 'exemption', 'planned']);
+// 'notNeeded' (not in SPEC.md §5): the pediatrician said this dose isn't needed (Table 2 catch-up rules, e.g. Hib after
+// a dose at 15 months or older). Offered in Dose Edit only where a rule in data/schedule could make it so.
+export const doseStatusSchema = z.enum(['received', 'notSure', 'postponed', 'notGiven', 'declined', 'exemption', 'planned', 'notNeeded']);
 
 export const doseRecordSchema = z.object({
   id: z.string(),
@@ -110,7 +108,6 @@ export const customVaccineEntrySchema = z.object({
   country: z.string().optional(),
   dateGiven: partialDateSchema,
   doseNotes: z.string().optional(),
-  pediatricianConfirmed: z.boolean(),
   source: z.enum(['manual', 'scan']),
   scanId: z.string().optional(),
   ...timestamps,
@@ -142,7 +139,8 @@ export const questionSchema = z.object({
 export const reminderPrefsSchema = z.object({
   accountId: z.string(),
   sms: z.object({ enabled: z.boolean(), phone: z.string().optional() }),
-  email: z.object({ enabled: z.boolean(), address: z.string().optional() }),
+  /** consentedAt: when the caregiver agreed to reminder emails (onboarding 1d). */
+  email: z.object({ enabled: z.boolean(), address: z.string().optional(), consentedAt: z.iso.datetime().optional() }),
   leadTimeDays: z.number().int().nonnegative(),
   perChild: z.record(z.string(), z.boolean()),
   updatedAt: z.iso.datetime(),

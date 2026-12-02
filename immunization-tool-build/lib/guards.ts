@@ -19,14 +19,13 @@ export function needsAgreement(account: Account): boolean {
   return account.agreementVersionAccepted !== AGREEMENT_VERSION;
 }
 
-/** Where an unfinished onboarding resumes: the first unfinished child (lowest setupOrder). */
+/** Where an unfinished onboarding resumes: the first unfinished child (lowest setupOrder), then Reminders (1d). */
 export function onboardingTarget(children: Child[]): string {
   const ordered = [...children].sort((a, b) => a.setupOrder - b.setupOrder);
   const unfinished = ordered.find((c) => !c.setupComplete);
   if (unfinished) return `/onboarding/setup/${unfinished.id}`;
-  // Every child is set up but Finish never landed: reopen the last one.
-  const last = ordered.at(-1);
-  return last ? `/onboarding/setup/${last.id}` : '/onboarding/children';
+  // Every child is set up: the last step is Reminders.
+  return ordered.length ? '/onboarding/reminders' : '/onboarding/children';
 }
 
 export function guard(input: {
@@ -61,6 +60,7 @@ export function guard(input: {
       const id = decodeURIComponent(pathname.split('/')[3] ?? '');
       if (children.some((c) => c.id === id)) return render;
     }
+    if (meta.screen === '1d' && children.length > 0 && children.every((c) => c.setupComplete)) return render;
     return go(onboardingTarget(children));
   }
 

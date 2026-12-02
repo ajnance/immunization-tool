@@ -1,0 +1,29 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './IconButton.stories';
+
+<Meta of={Stories} />
+
+# Icon button
+
+An action shown only as an icon. Code: `components/design-system/atoms/IconButton`.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Option       | Values                           | Default  |
+| ------------ | -------------------------------- | -------- |
+| `icon`       | an icon from Foundations › Icons | required |
+| `aria-label` | text                             | required |
+| `tone`       | default · inverse                | default  |
+| `shape`      | rounded · circle                 | rounded  |
+
+<Canvas of={Stories.AllOptions} />
+
+## Rules
+
+- **Only for close (X)** today: notices, guide cards, the toast, dialogs. Every other action has visible text (Button, LinkButton).
+- **`aria-label` is required** and says what closes: "Close notice", "Close the School and childcare guide", "Close".
+- **tone inverse** only on the charcoal toast. **circle** only in a card's top-right corner (guide card).
+- Always 44 × 44px with a 20px icon, even when the icon looks small.

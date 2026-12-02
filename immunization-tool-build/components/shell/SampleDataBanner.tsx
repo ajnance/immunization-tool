@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { apiRequest } from '@/lib/api/client';
 import { apiMockingEnabled, entryPath, isDev } from '@/lib/config';
 import { sampleDataLoaded } from '@/lib/data';
-import s from './shell.module.css';
+import { Banner } from '@/components/design-system/molecules/Banner';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
 
 export function SampleDataBanner() {
   const t = useTranslations('sampleBanner');
@@ -14,21 +15,24 @@ export function SampleDataBanner() {
   const router = useRouter();
   if (!isDev || !sampleDataLoaded) return null;
   return (
-    <div className={s.sample} role="note">
-      <span>{t('text')}</span>
-      {apiMockingEnabled && (
-        <button
-          type="button"
-          className={s.sampleReset}
-          onClick={async () => {
-            await apiRequest('/api/__dev/reset', { method: 'POST' });
-            qc.clear();
-            router.replace(entryPath);
-          }}
-        >
-          {t('reset')}
-        </button>
-      )}
-    </div>
+    <Banner
+      tone="sample"
+      action={
+        apiMockingEnabled && (
+          <LinkButton
+            strong={false}
+            onClick={async () => {
+              await apiRequest('/api/__dev/reset', { method: 'POST' });
+              qc.clear();
+              router.replace(entryPath);
+            }}
+          >
+            {t('reset')}
+          </LinkButton>
+        )
+      }
+    >
+      {t('text')}
+    </Banner>
   );
 }

@@ -4,19 +4,9 @@
 import fixturesJson from '@/data/fixtures/accounts.json';
 import { AGREEMENT_VERSION } from '@/lib/config';
 import { fixturesSchema, type FixtureAccount, type FixtureChild } from '@/lib/data/schemas';
-import { addAge, addDays } from '@/lib/dates';
+import { addAge, addDays, monthStart } from '@/lib/dates';
 import type { ReminderMessage } from '@/lib/services';
-import type {
-  Account,
-  Child,
-  CustomVaccineEntry,
-  DoseRecord,
-  Exemption,
-  MyAccountChild,
-  Question,
-  ReminderPrefs,
-  ScanSession,
-} from '@/lib/api/schemas';
+import type { Account, Child, CustomVaccineEntry, DoseRecord, Exemption, MyAccountChild, Question, ReminderPrefs, ScanSession } from '@/lib/api/schemas';
 
 type Sample = { sample: true };
 
@@ -103,10 +93,7 @@ export function seedDb(today: string): MockDb {
 
     // Children on the My Account profile (offered in 1b). Tracked children
     // with source 'myAccount' are on the profile too.
-    const profileKeys = new Set([
-      ...(fa.myAccountChildren ?? []),
-      ...fa.children.filter((k) => childByKey.get(k)?.source === 'myAccount'),
-    ]);
+    const profileKeys = new Set([...(fa.myAccountChildren ?? []), ...fa.children.filter((k) => childByKey.get(k)?.source === 'myAccount')]);
     db.myAccountProfiles[myAccountId] = [...profileKeys].map((key) => {
       const fc = childByKey.get(key)!;
       return {
@@ -170,7 +157,8 @@ function seedChild(
       vaccineId: d.vaccineId,
       doseNumber: d.doseNumber,
       status: d.status,
-      dateGiven: d.ageGiven ? addAge(dob, d.ageGiven) : undefined,
+      // Given dates are month and year only: the 1st of the month.
+      dateGiven: d.ageGiven ? monthStart(addAge(dob, d.ageGiven)) : undefined,
       source: 'manual',
     });
   }
@@ -179,15 +167,14 @@ function seedChild(
   for (const cv of fc.customVaccines) {
     const id = newId();
     customIds.push(id);
-    const [y, m, d] = addAge(dob, cv.ageGiven).split('-').map(Number);
+    const [y, m] = addAge(dob, cv.ageGiven).split('-').map(Number);
     db.customVaccines.push({
       ...base,
       id,
       nameAsWritten: cv.nameAsWritten,
       country: cv.country,
-      dateGiven: { year: y, month: m, day: d },
+      dateGiven: { year: y, month: m }, // month and year only
       doseNotes: (es && cv.doseNotesEs) || cv.doseNotes,
-      pediatricianConfirmed: cv.pediatricianConfirmed,
       source: 'manual',
     });
   }
@@ -209,12 +196,7 @@ function seedChild(
   return childId;
 }
 
-function seedReminders(
-  fa: FixtureAccount,
-  accountId: string,
-  childIdByKey: Record<string, string>,
-  stamp: string,
-): ReminderPrefs & Sample {
+function seedReminders(fa: FixtureAccount, accountId: string, childIdByKey: Record<string, string>, stamp: string): ReminderPrefs & Sample {
   const r = fa.reminders!;
   return {
     sample: true,

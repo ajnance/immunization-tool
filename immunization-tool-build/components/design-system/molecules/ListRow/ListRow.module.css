@@ -1,0 +1,72 @@
+/* Molecule · List row. */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list_divided {
+  border-top: 1px solid var(--color-border);
+}
+.list_boxed {
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.row:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.title {
+  font-weight: 700;
+}
+.subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.icon,
+.end {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Variants ---------- */
+.divided {
+  justify-content: space-between;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+}
+.divided:hover {
+  background: var(--color-surface);
+}
+.boxed {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--gray-100);
+}
+.boxed:hover {
+  border-color: var(--color-border-strong);
+}

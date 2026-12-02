@@ -1,4 +1,4 @@
-// Milestone 8: Settings & Reminders (8), Edit Child (3), the reminder mock and
+// Milestone 8: Settings (8), Notification settings (8a), Edit Child (3) and
 // export. SPEC.md §11 scenario 12 (language).
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -57,9 +57,9 @@ test('scenario 12: switch to Spanish in Settings → every screen, vaccine page 
   await logIn(page, 'one-child');
   const maya = await kid(page, 'Maya');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  await page.getByRole('radio', { name: 'Español' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Ajustes y recordatorios' })).toBeVisible();
-  await expectAllSpanish(page, 'Recordatorios');
+  await page.getByRole('combobox', { name: 'Language:' }).selectOption('es');
+  await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
+  await expectAllSpanish(page, 'Administrar perfiles');
 
   const visits: Array<[string, string]> = [
     ['/', 'Estado de los niños'],
@@ -71,6 +71,7 @@ test('scenario 12: switch to Spanish in Settings → every screen, vaccine page 
     [`/child/${maya.id}/edit`, 'Editar el perfil de Maya'],
     [`/child/${maya.id}/record`, 'Registro personal, no es un registro oficial de vacunas.'],
     [`/visit-prep?child=${maya.id}`, 'Próxima cita'],
+    ['/settings/notifications', 'Qué incluyen los recordatorios'],
     ['/vaccines', 'Todas las vacunas, de la A a la Z'],
     ['/vaccines/hepb', 'Protege contra:'],
     ['/vaccines/guides/catch-up', 'Ponerse al día con las dosis que faltan'],
@@ -82,8 +83,8 @@ test('scenario 12: switch to Spanish in Settings → every screen, vaccine page 
 
   // And back to English the same way.
   await page.goto('/settings');
-  await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings & Reminders' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Idioma:' }).selectOption('en');
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Child Status' })).toBeVisible();
 });
@@ -96,34 +97,47 @@ test('the Spanish sample family sees Spanish sample text too', async ({ page }) 
   );
 });
 
-test('Settings: no child selector; children can be edited, removed and added', async ({ page }) => {
+test('Settings: one card with Add a child, Notification settings, device, FAQ, language, profiles and Log out last', async ({ page }) => {
   await logIn(page);
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await expect(switcher(page)).toHaveCount(0);
-  const kids = page.getByRole('region', { name: 'Children' });
-  await expect(kids.getByRole('listitem')).toHaveCount(4);
-  await expect(kids.getByRole('link', { name: 'Edit Ava' })).toHaveAttribute('href', /\/child\/[^/]+\/edit$/);
-  await expect(page.getByRole('link', { name: '+ Add a child' })).toHaveAttribute('href', '/children/add?from=%2Fsettings');
-  await expect(page.getByRole('link', { name: 'Manage your AAP My Account' })).toBeVisible();
-
-  await kids.getByRole('button', { name: 'Remove Leo' }).click();
-  await expect(page.getByText("Remove Leo and all of their records? This can't be undone.")).toBeVisible();
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
-  await expect(kids.getByRole('listitem')).toHaveCount(3);
-  await expect(kids).not.toContainText('Leo');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Add a child' })).toHaveAttribute('href', '/children/add?from=%2Fsettings');
+  await expect(main.getByRole('link', { name: 'Notification settings' })).toHaveAttribute('href', '/settings/notifications');
+  // Placeholders: buttons that go nowhere yet.
+  await main.getByRole('button', { name: 'Add app to device' }).click();
+  await main.getByRole('button', { name: 'Using this app / FAQ' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  const profiles = page.getByRole('region', { name: 'Manage profiles' });
+  await expect(profiles.getByRole('listitem')).toHaveCount(5);
+  await expect(profiles.getByRole('link', { name: 'Edit Ava' })).toHaveAttribute('href', /\/child\/[^/]+\/edit$/);
+  // No My Account link, no reminder log, no text/email choice.
+  await expect(page.getByRole('link', { name: 'Manage your AAP My Account' })).toHaveCount(0);
+  await expect(page.getByText('Reminder log (development only)')).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Text messages' })).toHaveCount(0);
+  // Log out sits below the profiles, at the bottom of the card.
+  const logoutBox = await main.getByRole('button', { name: 'Log out' }).boundingBox();
+  const profilesBox = await profiles.boundingBox();
+  expect(logoutBox!.y).toBeGreaterThan(profilesBox!.y + profilesBox!.height);
 });
 
 test('Edit Child: lists doses a new birth date would make wrong before saving; checks the phone', async ({ page }) => {
   await logIn(page);
   const maya = await kid(page, 'Maya');
   await page.goto(`/child/${maya.id}/edit`);
-  await expect(page.getByTestId('editing-banner')).toHaveText(/Editing for Maya/);
+  // No editing banner: the title names the child.
+  await expect(page.getByTestId('editing-banner')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: "Edit Maya's profile" })).toBeVisible();
 
   // Born a month later: the birth dose of HepB is now before birth.
   const [y, m] = maya.dateOfBirth.split('-').map(Number);
   const later = new Date(Date.UTC(y, m, 1)); // next month
   await fillDate(page, 'Month and year of birth', { month: MONTHS[later.getUTCMonth()], year: String(later.getUTCFullYear()) });
-  const warning = page.getByRole('alert').filter({ hasText: "doesn't fit" }).or(page.getByRole('alert').filter({ hasText: "don't fit" }));
+  const warning = page
+    .getByRole('alert')
+    .filter({ hasText: "doesn't fit" })
+    .or(page.getByRole('alert').filter({ hasText: "don't fit" }));
   await expect(warning).toContainText('Hepatitis B · Dose 1');
   await expect(warning).toContainText('before birth');
 
@@ -141,40 +155,32 @@ test('Edit Child: lists doses a new birth date would make wrong before saving; c
   await expect(page.getByRole('region', { name: 'Pediatrician', exact: true }).filter({ visible: true })).toContainText('(312) 555-0100');
 });
 
-test('Reminders: contact checks, lead time, per child, preview; the dev log shows what would be sent', async ({ page }) => {
+test('Notification settings: pick children and consent, no email field; no dev banner', async ({ page }) => {
   await logIn(page);
-  const maya = await kid(page, 'Maya');
+  const leo = await kid(page, 'Leo');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  const rem = page.getByRole('region', { name: 'Reminders' });
+  await page.getByRole('link', { name: 'Notification settings' }).click();
+  await expect(page).toHaveURL(/\/settings\/notifications$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Notification settings' })).toBeVisible();
+  await expect(page.getByText('Sample schedule data. Not medical guidance.')).toHaveCount(0);
+  await expect(page.getByText('Reminders are sent to the email address on your HealthyChildren.org account.')).toBeVisible();
+  await expect(page.getByText('For now, reminders are sent by email only.')).toHaveCount(0);
 
-  // demo-family: SMS on with a number; email off.
-  await expect(rem.getByRole('checkbox', { name: 'Text messages' })).toBeChecked();
-  await rem.getByRole('checkbox', { name: 'Email' }).check();
-  await rem.getByRole('textbox', { name: 'Email address' }).fill('parent@example');
-  await rem.getByRole('button', { name: 'Save reminders' }).click();
-  await expect(rem.getByText('Enter an email address like name@example.com.')).toBeVisible();
-  await rem.getByRole('textbox', { name: 'Email address' }).fill('parent@example.com');
-  await rem.getByRole('radio', { name: '1 week before' }).check();
-  await rem.getByRole('checkbox', { name: 'Leo' }).uncheck();
-  await rem.getByRole('button', { name: 'Save reminders' }).click();
-  await expect(rem.getByText('Reminders saved.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Leo' }).check();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Check this box so we can send you reminder emails, or clear the children above.')).toBeVisible();
+  await page.getByRole('checkbox', { name: /I agree to receive reminder emails/ }).check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Notification settings saved.')).toBeVisible();
 
-  // Preview: what's due with the age window, the pediatrician's number, a deep link.
-  const preview = rem.getByTestId('reminder-preview');
-  await expect(preview).toContainText('Maya has vaccines coming up');
-  await expect(preview).toContainText('HepB dose 3 (6–18 months)');
-  await expect(preview).toContainText('Call Dr. Priya Shah at (312) 555-0142');
-  await expect(preview).toContainText(`/child/${maya.id}`);
+  const prefs = await page.evaluate(async () => (await fetch('/api/reminders')).json());
+  expect(prefs.perChild[leo.id]).toBe(true);
+  expect(prefs.email.enabled).toBe(true);
+  expect(prefs.email.consentedAt).toBeTruthy();
 
-  // Mock delivery: logged, not sent.
-  const dev = page.getByRole('region', { name: 'Reminder log (development only)' });
-  await dev.getByRole('button', { name: 'Send reminders now' }).click();
-  await expect(dev.getByText(/reminders? logged/)).toBeVisible();
-  await expect(dev).toContainText('Text · (312) 555-0199');
-  await expect(dev).toContainText('Email · parent@example.com');
-  await expect(dev).not.toContainText('Leo has vaccines');
-  await dev.getByRole('link', { name: 'Open the link' }).first().click();
-  await expect(page).toHaveURL(/\/child\/[^/]+$/);
+  await page.getByRole('link', { name: '← Settings' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
 });
 
 test('export: a printable personal record and a PDF download', async ({ page }) => {

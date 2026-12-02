@@ -45,7 +45,11 @@ async function setLocale(page: Page, locale: 'en' | 'es') {
   await page.evaluate(async (l) => {
     const a = await (await fetch('/api/account')).json();
     if (a.locale !== l) {
-      await fetch('/api/account', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: l, updatedAt: a.updatedAt }) });
+      await fetch('/api/account', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale: l, updatedAt: a.updatedAt }),
+      });
     }
   }, locale);
 }
@@ -66,7 +70,7 @@ test('signed-out screens: sample data and log in', async ({ page }) => {
   await audit(page, 'login (error)');
 });
 
-test('onboarding: agreement, add children, child setup', async ({ page }) => {
+test('onboarding: agreement, add children, child setup, reminders', async ({ page }) => {
   await freshStart(page);
   await logIn(page, 'new-family');
   await expect(page.getByRole('heading', { name: 'Before you start' })).toBeVisible();
@@ -83,6 +87,11 @@ test('onboarding: agreement, add children, child setup', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Child details').filter({ visible: true })).toBeVisible();
   await audit(page, 'child setup');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Maya' }).check();
+  await page.getByRole('button', { name: 'Finish' }).click(); // shows field errors
+  await audit(page, 'reminders (errors)');
 });
 
 for (const locale of ['en', 'es'] as const) {
@@ -107,10 +116,12 @@ for (const locale of ['en', 'es'] as const) {
       ['record export', `/child/${sofia}/record`],
       ['visit prep', `/visit-prep?child=${sofia}`],
       ['past questions', `/visit-prep/past?child=${maya}`],
+      ['delayed vaccines', `/child/${maya}/delayed`],
       ['vaccines', '/vaccines'],
       ['vaccine detail', '/vaccines/dtap'],
       ['guide', '/vaccines/guides/school-and-childcare'],
       ['settings', '/settings'],
+      ['notification settings', '/settings/notifications'],
     ];
     for (const [label, path_] of screens) {
       await page.goto(path_);
@@ -122,7 +133,7 @@ for (const locale of ['en', 'es'] as const) {
     // Review Scan, with every flag showing.
     await page.goto(`/child/${sofia}/add/scan`);
     await page.locator('input[type="file"][multiple]').setInputFiles(path.join(__dirname, 'fixtures', 'shot-card.png'));
-    await page.locator('button.btn-primary').filter({ visible: true }).click();
+    await page.locator('button[data-button="primary"]').filter({ visible: true }).click();
     await expect(page.getByTestId('review-item').first()).toBeVisible();
     await audit(page, `review scan (${locale})`);
 
@@ -145,7 +156,10 @@ for (const locale of ['en', 'es'] as const) {
     await page.locator('main h1').filter({ visible: true }).first().waitFor();
     await showSchedule(page, 'timeline');
     await audit(page, `timeline (${locale})`);
-    await page.getByRole('button', { name: /^(List|Lista)$/ }).filter({ visible: true }).click();
+    await page
+      .getByRole('button', { name: /^(List|Lista)$/ })
+      .filter({ visible: true })
+      .click();
     await audit(page, `schedule list (${locale})`);
   });
 }

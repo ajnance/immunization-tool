@@ -1,0 +1,79 @@
+/* Molecule · Prompt cards. */
+.title {
+  font-weight: 700;
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* ---------- StartCard ---------- */
+.start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--gray-900);
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.start:hover {
+  background: var(--gray-200);
+}
+.startIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--gray-900);
+  color: var(--gray-0);
+}
+.startIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.startBody {
+  font-size: var(--text-sm);
+  color: var(--gray-800);
+}
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- GuideCard ---------- */
+.guide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) calc(var(--space-4) + var(--touch-target) - var(--space-2)) var(--space-4) var(--space-4);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.body {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.link {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.close {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+}

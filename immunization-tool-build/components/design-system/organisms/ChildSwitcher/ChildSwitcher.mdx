@@ -1,0 +1,23 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ChildSwitcher.stories';
+
+<Meta of={Stories} />
+
+# Child switcher
+
+Which child the screen is about, and a way to switch. Code: `components/design-system/organisms/ChildSwitcher`.
+The app's wrapper is `components/shell/ChildSelector.tsx` (wired to the selected child).
+
+<Canvas of={Stories.FiveChildren} />
+<Controls of={Stories.FiveChildren} />
+
+## Rules
+
+- **One pill per child**, in the account's order. The **selected** child is expanded to show their first name (2px charcoal border, gray fill); the others show their **initial**, with the full name read out.
+- Neighbouring pills use different gray fills so they're easy to tell apart; the initial is always there, so the fill is never the only cue.
+- **Switching reloads the current screen** for that child. It never navigates somewhere else.
+- **One child**: just their name, not a button. **No children**: "No children yet".
+- Scrolls sideways if there are more children than fit. Each pill is at least 44 × 44px.
+
+<Canvas of={Stories.OneChild} />
+<Canvas of={Stories.NoChildren} />

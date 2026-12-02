@@ -1,0 +1,23 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './TabBar.stories';
+
+<Meta of={Stories} />
+
+# Tab bar
+
+The app's main navigation, fixed at the bottom. Code: `components/design-system/organisms/TabBar`.
+The app's wrapper is `components/shell/TabBar.tsx` (it builds each link from the route table and the selected child).
+
+<Canvas of={Stories.OnHome} />
+<Controls of={Stories.OnHome} />
+
+## Rules
+
+- **Four tabs, always in this order**: Home · Schedule · Visit Prep · Vaccines & Guides. Settings is the gear in the header, not a tab.
+- The **current** tab is bold with a 3px bar on top and `aria-current="page"`. On Settings, none is current.
+- Links **carry the selected child**: Schedule opens that child's page; Visit Prep opens it for that child.
+- Shown on **screens**, never on **forms** (Dose Edit, Add a custom vaccine, Edit profile…), which have an **Action bar** instead.
+- Icon (24px) over a short label; labels may wrap to two lines ("Vaccines & Guides") and icons stay aligned.
+
+<Canvas of={Stories.OnVaccines} />
+<Canvas of={Stories.NoneCurrent} />

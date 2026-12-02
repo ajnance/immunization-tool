@@ -1,0 +1,107 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import * as ChipStories from "./Chip.stories";
+
+<Meta of={ChipStories} />
+
+# Chip
+
+A short status or label in a pill. Code: `components/design-system/atoms/Chip`.
+Three components share it: **Chip** (any tone), **DoseChip** (a dose's state) and **ChildStatusChip** (a child's overall status).
+
+<Canvas of={ChipStories.Playground} />
+<Controls of={ChipStories.Playground} />
+
+## Anatomy
+
+1. **Border pattern and fill**, set by the tone.
+2. **Icon** (14px, or 16px at size md), decorative.
+3. **Text**, always present.
+
+## Options
+
+| Option | Values                                                                                  | Default |
+| ------ | --------------------------------------------------------------------------------------- | ------- |
+| `tone` | complete · due · overdue · needsInfo · neutral · inactive · outline · emphasis · marker | outline |
+| `size` | sm · md                                                                                 | sm      |
+| `icon` | any icon from Foundations › Icons, or none                                              | none    |
+| `wrap` | true · false                                                                            | false   |
+| `as`   | span · p                                                                                | span    |
+
+<Canvas of={ChipStories.AllTones} />
+
+## Rules: tone
+
+Each tone is one border pattern with **one meaning** (Foundations › Status patterns). Pick the tone by meaning, never for looks.
+
+| Tone        | Pattern                                     | Means                          | Use for                                                                     | Icon                     |
+| ----------- | ------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------- | ------------------------ |
+| `complete`  | thin gray border, gray fill                 | Done                           | Given, Given this season                                                    | Check                    |
+| `due`       | 2px dashed                                  | Act soon                       | Due now, Due soon, Due this season                                          | Clock                    |
+| `overdue`   | charcoal fill, white text                   | Late                           | Overdue. The only filled status: keep it rare                               | Alert                    |
+| `needsInfo` | 2px dotted                                  | Information needed             | Needs info, Talk with your pediatrician                                     | Question                 |
+| `neutral`   | thin gray border                            | Planned; nothing to do yet     | Upcoming, From May 2027, Delayed, Next season, On track                     | Calendar, Pause or Check |
+| `inactive`  | thin dashed gray border, muted regular text | No action expected             | Not entered, Not needed, Declined, Not given, Exemption, past the age limit | Dash, X or Shield        |
+| `outline`   | charcoal border, bold                       | A plain label, not a status    | "Already added"                                                             | none                     |
+| `emphasis`  | 2px charcoal border, gray fill (size md)    | Names what the screen is about | The child on a form ("Maya"), "Delayed or alternative schedule"             | optional                 |
+| `marker`    | charcoal fill, no icon                      | A position                     | The timeline's "Now"                                                        | none                     |
+
+- A **status** tone (complete, due, overdue, needsInfo, neutral, inactive) **always has an icon**, the one listed above.
+- `outline`, `emphasis` and `marker` are labels, not statuses: they don't need an icon.
+- Don't invent combinations (an overdue fill with a check icon, a dashed border for something that isn't "act soon").
+
+## Rules: size
+
+- **sm** (12px text): statuses in rows, lists and cards. This is the default.
+- **md** (14px bold text): one label that names the screen's subject: the child chip at the top of a form, the delayed-schedule flag on Overview. Use at most one per screen area.
+
+## Rules: wrapping
+
+<Canvas of={ChipStories.Wrapping} />
+
+- Chips stay on **one line** by default.
+- Turn on `wrap` only for a long label that can't be shortened. Today that's only the age-limit chip ("Leo is past the age limit for starting this vaccine"), which DoseChip sets for you.
+- When a chip wraps, the label just before it ("Dose 1") stays on one line.
+
+## Rules: content
+
+- Text comes from `messages/*.json`, in **sentence case**, as short as possible ("Due now", "Given March 2026").
+- Dates in a chip are **month and year** ("From May 2027").
+- A chip is never icon-only and never a button or link by itself; tap targets are the row or card around it.
+
+## DoseChip
+
+`<DoseChip state label />`. The **state fixes the tone and icon** (`doseChipSpec`), so a state always looks the same. The caller passes the label (from `useScheduleText`) because it can include a date or the child's name.
+
+<Canvas of={ChipStories.DoseChipStates} />
+
+| State                 | Shown when                                                                                                                      | Label                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `received`            | The dose has a Received record, or a flu or COVID-19 dose was given this season                                                 | "Given March 2026" (with the month and year given); "Given this season" for flu and COVID-19         |
+| `dueNow`              | Today is inside the dose's recommended window                                                                                   | "Due now"                                                                                            |
+| `upcoming`            | The window opens in the future                                                                                                  | "From May 2027"; "Upcoming" when the date depends on an earlier dose                                 |
+| `overdue`             | The window has ended, there's no record, and the child has history for this vaccine (or the window opened after tracking began) | "Overdue"; "Overdue · Tdap or Td" for a 7+ catch-up dose                                             |
+| `notEntered`          | The window ended before tracking began and nothing is recorded. Never counted as overdue                                        | "Not entered"                                                                                        |
+| `needsInfo`           | The caregiver marked the dose Not sure                                                                                          | "Needs info"                                                                                         |
+| `postponed`           | Marked Delayed, or moved back by a delay earlier in the series                                                                  | "Delayed" (the schedule adds the new date as a second chip)                                          |
+| `exempt`              | A non-medical exemption is recorded                                                                                             | "Exemption"                                                                                          |
+| `declined`            | The caregiver chose not to have this dose                                                                                       | "Declined"                                                                                           |
+| `notGiven`            | Recorded as not given                                                                                                           | "Not given"                                                                                          |
+| `notNeeded`           | A catch-up rule makes it unnecessary, or the pediatrician said so                                                               | "Not needed"                                                                                         |
+| `noLongerRecommended` | Past the series' catch-up age (or rotavirus's maximum age)                                                                      | "Leo is past the age limit for starting this vaccine" / "…for the doses left in this series". Wraps. |
+| `dueThisSeason`       | Flu or COVID-19, in season and not yet given                                                                                    | "Due this season"                                                                                    |
+| `outOfSeason`         | Not in season                                                                                                                   | "Next season"                                                                                        |
+| `notYetEligible`      | Too young for this seasonal vaccine                                                                                             | "Not yet"                                                                                            |
+| `askPediatrician`     | Conditional vaccines (RSV antibody, MenB…): never due or overdue                                                                | "Talk with your pediatrician"                                                                        |
+
+## ChildStatusChip
+
+`<ChildStatusChip status />`: a child's overall status, with its own text.
+
+<Canvas of={ChipStories.ChildStatusChips} />
+
+| Status      | Shown when                                                                                                                                  | Text         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `overdue`   | Any dose is overdue (wins over the others)                                                                                                  | "Overdue"    |
+| `dueSoon`   | Nothing overdue, and a dose is due now                                                                                                      | "Due soon"   |
+| `onTrack`   | Nothing overdue or due                                                                                                                      | "On track"   |
+| `needsInfo` | A dose is marked Not sure. On Home's child card this is a separate chip under the list ("1 needs info"), and the top chip shows timing only | "Needs info" |

@@ -11,10 +11,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
-import { DoseChip } from '@/components/schedule/DoseChip';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
+import { Chip, DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { AlertIcon } from '@/components/shell/icons';
+
 import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { api, ApiError } from '@/lib/api';
 import { queryKeys, useChildRecord, useQuestions } from '@/lib/api/hooks';
@@ -22,10 +22,20 @@ import type { ChildRecord, CustomVaccineEntry, DoseStatus, Question, SetUpChild 
 import { schedule } from '@/lib/data';
 import { isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
 import { formatMonthYear } from '@/lib/i18n';
-import type { DoseState } from '@/lib/schedule';
+import { canBeNotNeeded, type DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import { validateDoseForm, type DoseFormValues } from '@/lib/validation/dose';
 import s from './record.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
+import { FieldHint, FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { Choice, ChoiceGroup } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
+import { PageHeader } from '@/components/design-system/templates/ScreenTemplate';
 
 type Params = Promise<{
   childId: string;
@@ -56,13 +66,19 @@ export function DoseEditScreen({ params }: { params: Params }) {
 }
 
 // The form's choices, in order ("Declined" just above "Not sure", which is last). "Delayed" (postponed) takes a new
-// date and moves the doses that follow; there's no separate "plan a date".
-const STATUSES: Exclude<DoseStatus, 'planned'>[] = ['received', 'postponed', 'notGiven', 'exemption', 'declined', 'notSure'];
+// date and moves the doses that follow; there's no separate "plan a date". There's no "Not given" choice either.
+// "Received as a custom vaccine" is its own choice right below Received: it's stored as status `received` with a
+// `customVaccineId` (one of the child's custom vaccines already entered).
+type Choice = Exclude<DoseStatus, 'planned' | 'notGiven'> | 'receivedCustom';
+// "Not needed" (after Declined) is offered only for doses a catch-up rule could make unnecessary (`canBeNotNeeded`),
+// or one already recorded or computed as not needed.
+const CHOICES: Choice[] = ['received', 'receivedCustom', 'postponed', 'exemption', 'declined', 'notNeeded', 'notSure'];
 
 function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Question[]; vaccineId: string; n: number; doseState?: DoseState }) {
   const { child, record, questions, vaccineId, n, doseState } = props;
   const t = useTranslations('dose');
   const tErr = useTranslations('errors');
+  const tAll = useTranslations();
   const text = useScheduleText();
   const router = useRouter();
   const search = useSearchParams();
@@ -70,6 +86,13 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
   const uid = useId();
   const base = `/child/${child.id}`;
   // Back to the tab the dose was opened from (the Schedule tab passes ?back=schedule).
+  // This page's own address (without a just-added ?custom=), for "Add a custom vaccine" to come back to.
+  const returnHere = (() => {
+    const keep = new URLSearchParams(search);
+    keep.delete('custom');
+    const qs = keep.toString();
+    return `${base}/dose/${vaccineId}/${n}${qs ? `?${qs}` : ''}`;
+  })();
   const back = search.get('back') === 'schedule' ? `${base}?tab=schedule${search.get('view') === 'list' ? '&view=list' : ''}` : base;
 
   const rec = doseState?.record ?? record.doses.find((r) => r.vaccineId === vaccineId && r.doseNumber === n);
@@ -81,19 +104,51 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
     .sort((a, b) => b.doseNumber - a.doseNumber)[0]?.dateGiven;
   // An older "planned" entry (a date with no effect on spacing) opens as Delayed with that date.
   const legacyPlanned = rec?.status === 'planned';
+  // Declined can apply to the rest of the series: each later dose gets its own Declined entry.
+  const laterDoseNumbers = (schedule.series.find((x) => x.vaccineId === vaccineId)?.doses ?? []).map((d) => d.dose).filter((d) => d > n);
+  const laterDeclined = record.doses.filter((r) => r.vaccineId === vaccineId && r.doseNumber > n && r.status === 'declined');
+  const isDeclined = rec?.status === 'declined' || rec?.status === 'notGiven';
+  // Applied before = every later dose is Declined (so unchecking, or a new status, clears them again).
+  const restDeclined = isDeclined && laterDoseNumbers.length > 0 && laterDoseNumbers.every((d) => laterDeclined.some((r) => r.doseNumber === d));
+
+  // Back from "Add a custom vaccine" (?custom=<new id>): that entry is picked, as "Received as a custom vaccine".
+  const justAdded = record.customVaccines.find((c) => c.id === search.get('custom'));
 
   const [values, setValues] = useState<DoseFormValues>(() => ({
-    status: legacyPlanned ? 'postponed' : (rec?.status ?? 'received'),
-    dateGiven: isoToDateInput(rec?.dateGiven),
-    postponedUntil: isoToDateInput(legacyPlanned ? rec?.customTargetDate : rec?.postponedUntil),
-    applyToRest: rec?.status === 'exemption' ? !!exemptionHere : true,
+    // An older "Not given" entry opens as Declined (the closest remaining choice).
+    status: justAdded ? 'received' : legacyPlanned ? 'postponed' : rec?.status === 'notGiven' ? 'declined' : (rec?.status ?? 'received'),
+    // Month and year only.
+    dateGiven: justAdded ? customDateInput(justAdded) : { ...isoToDateInput(rec?.dateGiven), day: '' },
+    // A Delayed dose opens with its date as shown (moved later if an earlier dose's delay pushed it back).
+    // Month and year only.
+    postponedUntil: (() => {
+      const d = isoToDateInput(legacyPlanned ? rec?.customTargetDate : doseState?.state === 'postponed' ? doseState.plannedDate : rec?.postponedUntil);
+      return { ...d, day: '' };
+    })(),
+    applyToRest: rec?.status === 'exemption' ? !!exemptionHere : isDeclined ? restDeclined : true,
     reactionNotes: rec?.reactionNotes ?? '',
     doctorNote: '',
   }));
   const [submitted, setSubmitted] = useState(false);
   // Received as one of the child's custom vaccines (e.g. from a record from another country).
   const customs = record.customVaccines;
-  const [customId, setCustomId] = useState(() => (rec?.customVaccineId && customs.some((c) => c.id === rec.customVaccineId) ? rec.customVaccineId : ''));
+  const [customId, setCustomId] = useState(
+    () => justAdded?.id ?? (rec?.customVaccineId && customs.some((c) => c.id === rec.customVaccineId) ? rec.customVaccineId : ''),
+  );
+  // Opens as "Received as a custom vaccine" when the saved dose names one (or one was just added).
+  const [asCustom, setAsCustom] = useState(() => !!justAdded || (rec?.status === 'received' && !!customId));
+  // Next keeps this page mounted while 4d is open, so the initial state above may not run again on return:
+  // apply a newly added entry when it shows up (adjusting state during render, not in an effect).
+  const [appliedPick, setAppliedPick] = useState(justAdded?.id);
+  if (justAdded && appliedPick !== justAdded.id) {
+    setAppliedPick(justAdded.id);
+    setCustomId(justAdded.id);
+    setAsCustom(true);
+    setValues((v) => ({ ...v, status: 'received', dateGiven: customDateInput(justAdded) }));
+  }
+  const choice: Choice = values.status === 'received' && asCustom ? 'receivedCustom' : (values.status as Choice);
+  const customMissing = asCustom && values.status === 'received' && !customId;
+  const customRef = useRef<HTMLSelectElement>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const firstDateRef = useRef<HTMLSelectElement | HTMLInputElement>(null);
 
@@ -118,7 +173,7 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
           ? {
               dateGiven: result.dates.dateGiven,
               reactionNotes: values.reactionNotes.trim() || undefined,
-              customVaccineId: customId || undefined,
+              customVaccineId: asCustom ? customId || undefined : undefined,
             }
           : {}),
         ...(status === 'postponed' ? { postponedUntil: result.dates.postponedUntil } : {}),
@@ -146,6 +201,17 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
         await api.exemptions.create(child.id, { vaccineId, fromDoseNumber: n });
       } else if ((status !== 'exemption' || !values.applyToRest) && exemptionHere) {
         await api.exemptions.remove(child.id, exemptionHere.id);
+      }
+
+      // Declined for the rest of the series: a Declined entry for each later dose not recorded yet.
+      if (status === 'declined' && values.applyToRest) {
+        const recorded = new Set(record.doses.filter((r) => r.vaccineId === vaccineId).map((r) => r.doseNumber));
+        for (const d of laterDoseNumbers) {
+          if (!recorded.has(d)) await api.doses.create(child.id, { vaccineId, doseNumber: d, status: 'declined', source: 'manual' });
+        }
+      } else if (restDeclined) {
+        // It had been applied to the rest: take those later Declined entries back off.
+        for (const r of laterDeclined) await api.doses.remove(child.id, r.id);
       }
 
       // Not sure → a question for the pediatrician (once per dose).
@@ -198,6 +264,10 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
 
   function onSave() {
     setSubmitted(true);
+    if (customMissing) {
+      customRef.current?.focus();
+      return;
+    }
     if (!result.valid) {
       firstDateRef.current?.focus();
       return;
@@ -205,58 +275,69 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
     save.mutate();
   }
 
-  const dateError = (code?: string) =>
-    code && (
-      <p className={s.error} id={`${uid}-date-error`}>
-        <AlertIcon />
-        {t(`errors.${code as 'dateRequired'}`)}
-      </p>
-    );
+  const dateError = (code?: string) => code && <FieldMessage id={`${uid}-date-error`}>{t(`errors.${code as 'dateRequired'}`)}</FieldMessage>;
 
   return (
-    <form
-      className={s.screen}
+    <FormTemplate
+      as="form"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         onSave();
       }}
     >
-      <header>
-        <p className={s.childChip} data-testid="child-chip">
-          {child.name}
-        </p>
-        <h1>
-          {text.vaccineName(vaccineId)} · {text.doseLabel(n)}
-        </h1>
+      <PageHeader
+        eyebrow={
+          <Chip as="p" tone="emphasis" size="md" data-testid="child-chip">
+            {child.name}
+          </Chip>
+        }
+        title={`${text.vaccineName(vaccineId)} · ${text.doseLabel(n)}`}
+      >
         <div className={s.headRow}>
-          {scheduleDose && <p className={s.sub}>{text.windowLabel(vaccineId, n)}</p>}
-          {doseState && <DoseChip state={doseState.state} label={text.stateLabel(doseState, child.name)} />}
+          {scheduleDose && <p className={s.sub}>{doseState ? text.doseWindowLabel(doseState) : text.windowLabel(vaccineId, n)}</p>}
+          {doseState && <DoseChip state={text.chipState(doseState)} label={text.stateLabel(doseState, child.name)} />}
         </div>
-      </header>
+        {/* 7 and older, DTaP catch-up is given as Tdap or Td (Table 2). */}
+        {doseState?.olderCatchUp && <FieldHint>{tAll('schedule.olderCatchUpNote', { name: child.name })}</FieldHint>}
+      </PageHeader>
 
-      <fieldset className={s.statusGroup} disabled={busy}>
-        <legend className={s.label}>{t('statusLegend')}</legend>
-        {STATUSES.map((st) => (
-          <label key={st} className={s.radioRow}>
-            <input type="radio" name={`${uid}-status`} value={st} checked={values.status === st} onChange={() => set('status', st)} />
-            <span>{t(`status.${st}`)}</span>
-          </label>
+      <ChoiceGroup legend={t('statusLegend')} disabled={busy}>
+        {CHOICES.filter(
+          (st) => st !== 'notNeeded' || canBeNotNeeded(schedule, vaccineId, n) || rec?.status === 'notNeeded' || doseState?.state === 'notNeeded',
+        ).map((st) => (
+          <Choice
+            key={st}
+            type="radio"
+            name={`${uid}-status`}
+            value={st}
+            label={t(`status.${st}`)}
+            checked={choice === st}
+            onChange={() => {
+              setAsCustom(st === 'receivedCustom');
+              set('status', st === 'receivedCustom' ? 'received' : st);
+            }}
+          />
         ))}
-      </fieldset>
+      </ChoiceGroup>
 
       {values.status === 'received' && (
         <div className={s.panel}>
-          {customs.length > 0 && (
-            <div className={s.field}>
-              <label htmlFor={`${uid}-custom`} className={s.label}>
-                {t('customLabel')}
-              </label>
-              <select
+          {/* Received as a custom vaccine: pick one of the child's custom vaccines already entered (e.g. BCG from a
+              record abroad); required. With none entered yet it's disabled and says so. Plain Received has no picker. */}
+          {asCustom && (
+            <FormField>
+              <FieldLabel htmlFor={`${uid}-custom`}>{t('customLabel')}</FieldLabel>
+              <Select
+                ref={customRef}
                 id={`${uid}-custom`}
-                className={s.input}
                 value={customId}
-                aria-describedby={customId ? `${uid}-custom-note` : undefined}
+                disabled={customs.length === 0}
+                aria-invalid={submitted && customMissing}
+                aria-describedby={
+                  [`${uid}-custom-hint`, customId && `${uid}-custom-note`, submitted && customMissing && `${uid}-custom-error`].filter(Boolean).join(' ') ||
+                  undefined
+                }
                 onChange={(e) => {
                   const id = e.target.value;
                   setCustomId(id);
@@ -265,23 +346,32 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
                   if (cv) set('dateGiven', customDateInput(cv));
                 }}
               >
-                <option value="">{t('customNone')}</option>
+                <option value="">{customs.length === 0 ? t('customNoneYet') : t('customChoose')}</option>
                 {customs.map((cv) => (
                   <option key={cv.id} value={cv.id}>
-                    {customOption(cv, text.date, text.locale)}
+                    {customOption(cv, text.locale)}
                   </option>
                 ))}
-              </select>
-              {customId && (
-                <p id={`${uid}-custom-note`} className={s.warning}>
-                  <AlertIcon />
-                  {t('customNote')}
-                </p>
+              </Select>
+              {/* Always described, ending with a link to add one; saving it comes back here with it picked. */}
+              <FieldHint id={`${uid}-custom-hint`}>
+                {t('customEmpty', { name: child.name })} <Link href={`${base}/add/custom?return=${encodeURIComponent(returnHere)}`}>{t('customAdd')}</Link>
+              </FieldHint>
+              {submitted && customMissing && (
+                <FieldMessage id={`${uid}-custom-error`}>
+                  {customs.length === 0 ? t('errors.customNoneYet', { name: child.name }) : t('errors.customRequired')}
+                </FieldMessage>
               )}
-            </div>
+              {customId && (
+                <FieldMessage id={`${uid}-custom-note`} tone="warning">
+                  {t('customNote')}
+                </FieldMessage>
+              )}
+            </FormField>
           )}
           <DateFields
             legend={t('dateGiven')}
+            monthYearOnly
             firstRef={firstDateRef}
             value={values.dateGiven}
             onChange={(v) => set('dateGiven', v)}
@@ -290,17 +380,14 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
           />
           {dateError(errors.dateGiven)}
           {result.warnings.map((w) => (
-            <p key={w} className={s.warning}>
-              <AlertIcon />
+            <FieldMessage key={w} tone="warning">
               {t(`warnings.${w as 'beforeMinimumAge'}`)}
-            </p>
+            </FieldMessage>
           ))}
-          <div className={s.field}>
-            <label htmlFor={`${uid}-reaction`} className={s.label}>
-              {t('reactionNotes')}
-            </label>
-            <textarea id={`${uid}-reaction`} className={s.textarea} value={values.reactionNotes} onChange={(e) => set('reactionNotes', e.target.value)} />
-          </div>
+          <FormField>
+            <FieldLabel htmlFor={`${uid}-reaction`}>{t('reactionNotes')}</FieldLabel>
+            <TextArea id={`${uid}-reaction`} value={values.reactionNotes} onChange={(e) => set('reactionNotes', e.target.value)} />
+          </FormField>
         </div>
       )}
 
@@ -313,9 +400,6 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
             ))}
           </ul>
           <p>{t('notSureQuestionNote')}</p>
-          <Link href={`${base}/add/scan`} className="btn">
-            {t('scanShortcut')}
-          </Link>
         </div>
       )}
 
@@ -324,6 +408,7 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
           <p>{t('postponedHelp')}</p>
           <DateFields
             legend={t('postponedUntil')}
+            monthYearOnly
             firstRef={firstDateRef}
             value={values.postponedUntil}
             onChange={(v) => set('postponedUntil', v)}
@@ -334,84 +419,68 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
         </div>
       )}
 
-      {values.status === 'exemption' && (
+      {(values.status === 'exemption' || (values.status === 'declined' && laterDoseNumbers.length > 0)) && (
         <div className={s.panel}>
-          <label className={s.check}>
-            <input type="checkbox" checked={values.applyToRest} onChange={(e) => set('applyToRest', e.target.checked)} />
-            <span>{t('applyToRest')}</span>
-          </label>
+          <Choice type="checkbox" shape="plain" label={t('applyToRest')} checked={values.applyToRest} onChange={(e) => set('applyToRest', e.target.checked)} />
         </div>
       )}
 
-
-      <div className={s.field}>
-        <label htmlFor={`${uid}-note`} className={s.label}>
-          {t('doctorNote')}
-        </label>
-        <textarea id={`${uid}-note`} className={s.textarea} value={values.doctorNote} onChange={(e) => set('doctorNote', e.target.value)} />
-        <p className={s.hint}>{t('doctorNoteHint')}</p>
-      </div>
+      <FormField>
+        <FieldLabel htmlFor={`${uid}-note`}>{t('doctorNote')}</FieldLabel>
+        <TextArea id={`${uid}-note`} value={values.doctorNote} onChange={(e) => set('doctorNote', e.target.value)} />
+        <FieldHint>{t('doctorNoteHint')}</FieldHint>
+      </FormField>
 
       <p className={s.helper}>
         {t('comboHelper')} <Link href="/vaccines/guides/combination-vaccines">{t('comboLink')}</Link>
       </p>
 
-      {conflict && (
-        <p role="alert" className={s.formError}>
-          {t('conflict')}
-        </p>
-      )}
-      {(save.isError && !conflict) || remove.isError ? (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      ) : null}
+      {conflict && <FormError>{t('conflict')}</FormError>}
+      {(save.isError && !conflict) || remove.isError ? <FormError>{tErr('saveFailed')}</FormError> : null}
 
       {rec && (
         <div>
           {confirmDelete ? (
             <div className={s.confirmBox} role="group" aria-label={t('deleteConfirm')}>
               <p>{t('deleteConfirm')}</p>
-              <div className={s.actionsInner}>
-                <button type="button" className="btn" onClick={() => setConfirmDelete(false)} disabled={busy}>
+              <ButtonGroup>
+                <Button type="button" onClick={() => setConfirmDelete(false)} disabled={busy}>
                   {t('keep')}
-                </button>
-                <button type="button" className="btn btn-primary" onClick={() => remove.mutate()} disabled={busy}>
+                </Button>
+                <Button type="button" variant="primary" onClick={() => remove.mutate()} disabled={busy}>
                   {t('deleteYes')}
-                </button>
-              </div>
+                </Button>
+              </ButtonGroup>
             </div>
           ) : (
-            <button type="button" className={s.dangerLink} onClick={() => setConfirmDelete(true)} disabled={busy}>
+            <LinkButton type="button" onClick={() => setConfirmDelete(true)} disabled={busy}>
               {t('delete')}
-            </button>
+            </LinkButton>
           )}
         </div>
       )}
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
-          <Link href={back} className="btn">
-            {t('cancel')}
-          </Link>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+      <ActionBar>
+        <ButtonGroup>
+          <ButtonLink href={back}>{t('cancel')}</ButtonLink>
+          <Button type="submit" variant="primary" disabled={busy}>
             {save.isPending ? t('saving') : t('save')}
-          </button>
-        </div>
-      </div>
-    </form>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }
 
-/** A custom vaccine's date as Dose Edit's date fields (day left blank when unknown). */
+/** A custom vaccine's date as Dose Edit's date fields: month and year only. */
 function customDateInput(cv: CustomVaccineEntry): DateInput {
-  const { year, month, day } = cv.dateGiven;
-  return { year: String(year), month: String(month), day: day ? String(day) : '' };
+  const { year, month } = cv.dateGiven;
+  return { year: String(year), month: String(month), day: '' };
 }
 
-/** "BCG · Sep 27, 2014 · Mexico" (month and year only when the day is unknown). */
-function customOption(cv: CustomVaccineEntry, date: (iso: string) => string, locale: 'en' | 'es') {
-  const { year, month, day } = cv.dateGiven;
-  const iso = `${year}-${String(month).padStart(2, '0')}-${String(day ?? 1).padStart(2, '0')}`;
-  return [cv.nameAsWritten, day ? date(iso) : formatMonthYear(iso, locale), cv.country].filter(Boolean).join(' · ');
+/** "BCG · September 2014 · Mexico": month and year only. */
+function customOption(cv: CustomVaccineEntry, locale: 'en' | 'es') {
+  const { year, month } = cv.dateGiven;
+  const iso = `${year}-${String(month).padStart(2, '0')}-01`;
+  return [cv.nameAsWritten, formatMonthYear(iso, locale), cv.country].filter(Boolean).join(' · ');
 }

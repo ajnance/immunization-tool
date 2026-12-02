@@ -4,16 +4,11 @@
   "accounts": [
     {
       "key": "demo-family",
-      "description": "Fully set up, 4 children, one per key scenario. Default login in dev.",
+      "description": "Fully set up, 5 children, one per key scenario. Default login in dev.",
       "locale": "en",
       "agreementAccepted": true,
       "onboardingComplete": true,
-      "children": [
-        "maya",
-        "leo",
-        "ava",
-        "sofia"
-      ],
+      "children": ["maya", "leo", "ava", "sofia", "noah"],
       "reminders": {
         "sms": {
           "enabled": true,
@@ -27,7 +22,8 @@
           "maya": true,
           "leo": true,
           "ava": true,
-          "sofia": true
+          "sofia": true,
+          "noah": true
         }
       }
     },
@@ -37,11 +33,7 @@
       "locale": "en",
       "agreementAccepted": false,
       "onboardingComplete": false,
-      "myAccountChildren": [
-        "maya",
-        "ava",
-        "sofia"
-      ],
+      "myAccountChildren": ["maya", "ava", "sofia"],
       "children": []
     },
     {
@@ -50,12 +42,7 @@
       "locale": "es",
       "agreementAccepted": true,
       "onboardingComplete": true,
-      "children": [
-        "maya",
-        "leo",
-        "ava",
-        "sofia"
-      ]
+      "children": ["maya", "leo", "ava", "sofia", "noah"]
     },
     {
       "key": "one-child",
@@ -63,9 +50,7 @@
       "locale": "en",
       "agreementAccepted": true,
       "onboardingComplete": true,
-      "children": [
-        "maya"
-      ]
+      "children": ["maya"]
     }
   ],
   "children": [
@@ -737,16 +722,10 @@
             "unit": "days"
           },
           "doseNotes": "Given at birth in Guadalajara. Scar on left upper arm.",
-          "pediatricianConfirmed": false,
           "doseNotesEs": "Puesta al nacer en Guadalajara. Cicatriz en la parte superior del brazo izquierdo."
         }
       ],
       "questions": [
-        {
-          "text": "Confirm how BCG given in Mexico fits the schedule.",
-          "origin": "customVaccine",
-          "textEs": "Confirmar cómo encaja la BCG, puesta en México, en el calendario."
-        },
         {
           "text": "Was her second MMR dose given? Check the record from Mexico.",
           "vaccineId": "mmr",
@@ -757,6 +736,248 @@
           "text": "Can she get Tdap, MenACWY and HPV dose 2 at the same visit?",
           "origin": "manual",
           "textEs": "¿Le pueden poner Tdap, MenACWY y la dosis 2 de VPH en la misma visita?"
+        }
+      ]
+    },
+    {
+      "key": "noah",
+      "name": "Noah",
+      "ageToday": {
+        "value": 9,
+        "unit": "years",
+        "plusDays": 20
+      },
+      "source": "manual",
+      "scenario": "Older child behind on DTaP (Table 2 catch-up): DTaP 1–2 given at 2 and 4 months, so 4 doses are needed in all and DTaP 3–4 are Tdap/Td catch-up doses (Overdue · Tdap or Td); DTaP 5 is Not needed. Hib 3 was given at 16 months, so Hib 4 is Not needed. IPV 3 was given at 4 years, so IPV 4 is Not needed. HPV dose 1 is Due now (9–12 years); Tdap and MenACWY are upcoming.",
+      "pediatrician": {
+        "name": "Dr. Marcus Lee",
+        "practice": "Northside Family Clinic",
+        "phone": "(312) 555-0187"
+      },
+      "questions": [
+        {
+          "text": "Which catch-up shots does he still need for tetanus and whooping cough?",
+          "textEs": "¿Qué vacunas de puesta al día le faltan para el tétanos y la tos ferina?",
+          "vaccineId": "dtap",
+          "origin": "manual"
+        }
+      ],
+      "doses": [
+        {
+          "vaccineId": "hepb",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 0,
+            "unit": "days"
+          }
+        },
+        {
+          "vaccineId": "hepb",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 1,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "hepb",
+          "doseNumber": 3,
+          "status": "received",
+          "ageGiven": {
+            "value": 6,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "rotavirus",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 2,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "rotavirus",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "rotavirus",
+          "doseNumber": 3,
+          "status": "received",
+          "ageGiven": {
+            "value": 6,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "dtap",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 2,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "dtap",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "hib",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 2,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "hib",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "hib",
+          "doseNumber": 3,
+          "status": "received",
+          "ageGiven": {
+            "value": 16,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "pcv",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 2,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "pcv",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "pcv",
+          "doseNumber": 3,
+          "status": "received",
+          "ageGiven": {
+            "value": 6,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "pcv",
+          "doseNumber": 4,
+          "status": "received",
+          "ageGiven": {
+            "value": 12,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "ipv",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 2,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "ipv",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "ipv",
+          "doseNumber": 3,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "years"
+          }
+        },
+        {
+          "vaccineId": "mmr",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 12,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "mmr",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "years"
+          }
+        },
+        {
+          "vaccineId": "varicella",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 12,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "varicella",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 4,
+            "unit": "years"
+          }
+        },
+        {
+          "vaccineId": "hepa",
+          "doseNumber": 1,
+          "status": "received",
+          "ageGiven": {
+            "value": 12,
+            "unit": "months"
+          }
+        },
+        {
+          "vaccineId": "hepa",
+          "doseNumber": 2,
+          "status": "received",
+          "ageGiven": {
+            "value": 18,
+            "unit": "months"
+          }
         }
       ]
     }

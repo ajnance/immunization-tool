@@ -8,11 +8,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type ReactNode } from 'react';
-import { DoseChip } from '@/components/schedule/DoseChip';
+
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { ChevronRightIcon, XIcon } from '@/components/shell/icons';
+
 import { useSelectedChild } from '@/components/shell/SelectedChild';
-import { StatusPill } from '@/components/shell/StatusPill';
 import { useChildRecords, useQuestionsFor, useUpdateQuestion } from '@/lib/api/hooks';
 import { useGate } from '@/components/states/States';
 import type { Question, SetUpChild } from '@/lib/api/schemas';
@@ -21,6 +20,12 @@ import type { ChildSchedule, DoseState } from '@/lib/schedule';
 import { useChildSchedules } from '@/lib/schedule/useChildSchedule';
 import { QuickActions } from './QuickActions';
 import s from './home.module.css';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { TextArea } from '@/components/design-system/atoms/FormControl';
+import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
+import { Notice as DsNotice } from '@/components/design-system/molecules/Notice';
+import { ChildStatusCard } from '@/components/design-system/organisms/ChildStatusCard';
+import { ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 const MAX_LISTED = 3;
 
@@ -53,21 +58,21 @@ export function HomeScreen() {
 
   if (children.length === 0) {
     return (
-      <section className={s.screen}>
+      <ScreenTemplate>
         <h1>{t('title')}</h1>
         <div className={s.empty}>
           <h2>{t('emptyTitle')}</h2>
           <p>{t('emptyBody')}</p>
-          <Link href="/children/add?from=%2F" className="btn btn-primary">
+          <ButtonLink href="/children/add?from=%2F" variant="primary">
             {t('addChild')}
-          </Link>
+          </ButtonLink>
         </div>
-      </section>
+      </ScreenTemplate>
     );
   }
 
   return (
-    <div className={s.screen}>
+    <ScreenTemplate as="div">
       {/* Schedule updates (→ 7 schedule changes) and seasonal vaccines, each closable. */}
       <div className={s.notices}>
         <Notice id="schedule">
@@ -92,7 +97,7 @@ export function HomeScreen() {
       </section>
 
       <OpenQuestions kids={children} questions={children.map((_, i) => questions[i]?.data)} />
-    </div>
+    </ScreenTemplate>
   );
 }
 
@@ -102,15 +107,18 @@ const dismissedKey = ['ui', 'homeNoticesClosed'] as const;
 function Notice({ id, children }: { id: string; children: ReactNode }) {
   const t = useTranslations('home');
   const qc = useQueryClient();
-  const { data: closed } = useQuery({ queryKey: dismissedKey, queryFn: () => [] as string[], initialData: [] as string[], staleTime: Infinity, gcTime: Infinity });
+  const { data: closed } = useQuery({
+    queryKey: dismissedKey,
+    queryFn: () => [] as string[],
+    initialData: [] as string[],
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
   if (closed.includes(id)) return null;
   return (
-    <div className={s.alert} role="note" data-testid={`notice-${id}`}>
-      <p>{children}</p>
-      <button type="button" className={s.close} aria-label={t('closeNotice')} onClick={() => qc.setQueryData<string[]>(dismissedKey, (c = []) => [...c, id])}>
-        <XIcon />
-      </button>
-    </div>
+    <DsNotice data-testid={`notice-${id}`} closeLabel={t('closeNotice')} onClose={() => qc.setQueryData<string[]>(dismissedKey, (c = []) => [...c, id])}>
+      {children}
+    </DsNotice>
   );
 }
 
@@ -178,9 +186,9 @@ function ChildQuestions(props: { child: SetUpChild; shown: Question[]; checked: 
           {tErr('saveFailed')}
         </p>
       )}
-      <Link href={`/visit-prep?child=${child.id}`} className={`${s.qLink} target-link`}>
+      <TextLink href={`/visit-prep?child=${child.id}`} standalone className={s.qLink}>
         {t('prepLink', { name: child.name })}
-      </Link>
+      </TextLink>
     </section>
   );
 }
@@ -207,14 +215,14 @@ function QuestionAnswer({ child, question }: { child: SetUpChild; question: Ques
         <label htmlFor={`${uid}-answer`} className={s.fieldLabel}>
           {t('answerLabel')}
         </label>
-        <textarea id={`${uid}-answer`} className={s.textarea} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <TextArea id={`${uid}-answer`} value={draft} onChange={(e) => setDraft(e.target.value)} />
         <div className={s.qAnswerButtons}>
-          <button type="button" className="btn" onClick={() => setEditing(false)}>
+          <Button type="button" onClick={() => setEditing(false)}>
             {t('cancel')}
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={update.isPending}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={update.isPending}>
             {t('save')}
-          </button>
+          </Button>
         </div>
       </form>
     );
@@ -226,8 +234,7 @@ function QuestionAnswer({ child, question }: { child: SetUpChild; question: Ques
           <span className={s.qAnswerLabel}>{t('answerTitle')}</span> {answer}
         </p>
       )}
-      <button
-        type="button"
+      <LinkButton
         className={s.qAnswerButton}
         onClick={() => {
           setDraft(question.answer ?? '');
@@ -236,7 +243,7 @@ function QuestionAnswer({ child, question }: { child: SetUpChild; question: Ques
         aria-label={answer ? t('editAnswerFor', { text: question.text }) : t('addAnswerFor', { text: question.text })}
       >
         {answer ? t('editAnswer') : t('addAnswer')}
-      </button>
+      </LinkButton>
     </div>
   );
 }
@@ -247,46 +254,16 @@ function ChildCard({ child, schedule }: { child: SetUpChild; schedule: ChildSche
   const next = schedule ? nextUp(schedule) : null;
   const listed = next?.doses.slice(0, MAX_LISTED) ?? [];
   const more = (next?.doses.length ?? 0) - listed.length;
-
   return (
-    // The name is the link (its accessible name is what's visible, WCAG 2.5.3);
-    // it's stretched over the card so the whole card is tappable.
-    <article className={s.card} data-testid="child-card">
-      <div className={s.cardHead}>
-        <h2 className={s.cardName}>
-          <Link href={`/child/${child.id}`} className={s.cardLink}>
-            {child.name}
-          </Link>
-        </h2>
-        {schedule && <StatusPill status={schedule.status} />}
-      </div>
-
-      {schedule && (
-        <div className={s.next}>
-          {next ? (
-            <>
-              <ul className={s.nextList}>
-                {listed.map((d) => (
-                  <li key={`${d.vaccineId}-${d.doseNumber}`}>
-                    <span className={s.vaccine}>{text.vaccineShort(d.vaccineId)}</span>
-                    <span className={s.window}>{text.windowLabel(d.vaccineId, d.doseNumber)}</span>
-                  </li>
-                ))}
-              </ul>
-              {more > 0 && <span className={s.more}>{t('more', { count: more })}</span>}
-            </>
-          ) : (
-            <span className={s.nextTitle}>{t('nothingDue')}</span>
-          )}
-        </div>
-      )}
-
-      {schedule && schedule.counts.needsInfo > 0 && (
-        <span className={s.needsInfo}>
-          <DoseChip state="needsInfo" label={t('needsInfo', { count: schedule.counts.needsInfo })} />
-        </span>
-      )}
-      <ChevronRightIcon className={s.chevron} aria-hidden />
-    </article>
+    <ChildStatusCard
+      name={child.name}
+      href={`/child/${child.id}`}
+      status={schedule?.timingStatus}
+      next={listed.map((d) => ({ key: `${d.vaccineId}-${d.doseNumber}`, vaccine: text.vaccineShort(d.vaccineId), window: text.doseWindowLabel(d) }))}
+      moreLabel={more > 0 ? t('more', { count: more }) : undefined}
+      nothingDueLabel={t('nothingDue')}
+      needsInfoLabel={schedule && schedule.counts.needsInfo > 0 ? t('needsInfo', { count: schedule.counts.needsInfo }) : undefined}
+      data-testid="child-card"
+    />
   );
 }

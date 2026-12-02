@@ -1,15 +1,15 @@
 'use client';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { ButtonLink } from '@/components/design-system/atoms/Button';
 
 export default function NotFound() {
   const t = useTranslations('notFound');
   return (
     <section>
       <h1>{t('title')}</h1>
-      <Link href="/" className="btn btn-primary">
+      <ButtonLink href="/" variant="primary">
         {t('home')}
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

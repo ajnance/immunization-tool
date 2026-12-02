@@ -1,0 +1,42 @@
+/* Atom · Icon button. Always 44 × 44px. */
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.button svg {
+  width: 20px;
+  height: 20px;
+}
+.rounded {
+  border-radius: var(--radius-sm);
+}
+.circle {
+  border-radius: var(--radius-pill);
+}
+.default {
+  color: var(--color-text);
+}
+.default:hover {
+  background: var(--gray-200);
+}
+.default:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.inverse {
+  color: var(--gray-0);
+}
+.inverse:hover {
+  background: var(--gray-800);
+}
+.inverse:focus-visible {
+  outline: 2px solid var(--gray-0);
+  outline-offset: 2px;
+}

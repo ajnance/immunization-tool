@@ -13,9 +13,11 @@ async function smallTargets(page: Page) {
       if (el.closest('[data-testid="child-card"]') && el.matches('h2 a')) continue;
       // Links inside running text are exempt (WCAG 2.5.8 inline exception).
       const parent = el.parentElement;
-      if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && parent && (parent.textContent ?? '').trim() !== (el.textContent ?? '').trim()) continue;
+      if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && parent && (parent.textContent ?? '').trim() !== (el.textContent ?? '').trim())
+        continue;
       const r = el.getBoundingClientRect();
-      if (r.height < 44 || r.width < 44) out.push(`${(el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      if (r.height < 44 || r.width < 44)
+        out.push(`${(el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40)} ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
     return [...new Set(out)];
   });
@@ -41,6 +43,7 @@ test('every control on the main screens is at least 44px', async ({ page }) => {
     '/vaccines/rotavirus',
     '/vaccines/guides',
     '/settings',
+    '/settings/notifications',
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true }).first()).toBeVisible();

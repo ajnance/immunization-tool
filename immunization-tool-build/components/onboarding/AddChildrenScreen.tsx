@@ -1,12 +1,11 @@
 'use client';
 // Screen 1b · Add Children (SPEC.md §6.1b). Used during onboarding and, later,
 // from Home and Settings ("Add a child"), where Finish in 1c returns to `from`.
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { DateFields } from '@/components/forms/DateFields';
-import { AlertIcon } from '@/components/shell/icons';
+import { DateFields } from '@/components/design-system/molecules/DateFields';
+
 import { useChildren, useCreateChildren, useMyAccountChildren } from '@/lib/api/hooks';
 import { useGate } from '@/components/states/States';
 import type { NewChild } from '@/lib/api/schemas';
@@ -15,6 +14,15 @@ import { emptyDateInput, todayISO, type DateInput } from '@/lib/dates';
 import { formatMonthYear } from '@/lib/i18n';
 import { validateChildBasics } from '@/lib/validation/child';
 import s from './onboarding.module.css';
+import { Chip } from '@/components/design-system/atoms/Chip';
+import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
+import { Input } from '@/components/design-system/atoms/FormControl';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { Choice, UnavailableChoice } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar, ActionBarSummary } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 export function setupHref(mode: 'onboarding' | 'later', childId: string, extra?: { start: number; from: string }) {
   if (mode === 'onboarding') return `/onboarding/setup/${childId}`;
@@ -149,7 +157,7 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
   }
 
   return (
-    <section className={s.screen}>
+    <FormTemplate>
       <h1>{mode === 'onboarding' ? t('title') : t('titleLater')}</h1>
       <p className={s.lede}>{t('intro')}</p>
 
@@ -169,21 +177,15 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
                   return (
                     <li key={c.myAccountChildId}>
                       {already ? (
-                        <div className={`${s.choice} ${s.choiceDisabled}`}>
-                          <span className={s.choiceText}>
-                            <span className={s.choiceTitle}>{c.name}</span>
-                            <span className={s.choiceSub}>{born}</span>
-                          </span>
-                          <span className={s.tag}>{t('alreadyAdded')}</span>
-                        </div>
+                        <UnavailableChoice label={c.name} description={born} end={<Chip>{t('alreadyAdded')}</Chip>} />
                       ) : (
-                        <label className={s.choice}>
-                          <input type="checkbox" checked={selected.has(c.myAccountChildId)} onChange={(e) => toggle(c.myAccountChildId, e.target.checked)} />
-                          <span className={s.choiceText}>
-                            <span className={s.choiceTitle}>{c.name}</span>
-                            <span className={s.choiceSub}>{born}</span>
-                          </span>
-                        </label>
+                        <Choice
+                          type="checkbox"
+                          label={c.name}
+                          description={born}
+                          checked={selected.has(c.myAccountChildId)}
+                          onChange={(e) => toggle(c.myAccountChildId, e.target.checked)}
+                        />
                       )}
                     </li>
                   );
@@ -203,10 +205,8 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
               m.key === editing ? (
                 <li key={m.key} className={s.nameCard}>
                   <div className={s.labelRow}>
-                    <label htmlFor={ids.name} className={s.label}>
-                      {t('childName')}
-                    </label>
-                    <button
+                    <FieldLabel htmlFor={ids.name}>{t('childName')}</FieldLabel>
+                    <LinkButton
                       type="button"
                       className={s.linkButton}
                       aria-label={t('removeName')}
@@ -217,12 +217,12 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
                       }}
                     >
                       {t('remove')}
-                    </button>
+                    </LinkButton>
                   </div>
-                  <input
+                  <Input
                     ref={nameRef}
                     id={ids.name}
-                    className={s.input}
+
                     autoComplete="off"
                     value={m.name}
                     onChange={(e) => updateManual(m.key, { name: e.target.value })}
@@ -232,12 +232,7 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
                     aria-invalid={!!openErrors.name || undefined}
                     aria-describedby={openErrors.name ? ids.nameErr : undefined}
                   />
-                  {openErrors.name && (
-                    <p id={ids.nameErr} className={s.error}>
-                      <AlertIcon />
-                      {t(openErrors.name)}
-                    </p>
-                  )}
+                  {openErrors.name && <FieldMessage id={ids.nameErr}>{t(openErrors.name)}</FieldMessage>}
                   <DateFields
                     legend={t('birthLegend')}
                     monthYearOnly
@@ -247,63 +242,43 @@ export function AddChildrenScreen({ mode }: { mode: 'onboarding' | 'later' }) {
                     invalid={!!openErrors.birth}
                     describedBy={openErrors.birth ? ids.birthErr : undefined}
                   />
-                  {openErrors.birth && (
-                    <p id={ids.birthErr} className={s.error}>
-                      <AlertIcon />
-                      {t(openErrors.birth)}
-                    </p>
-                  )}
+                  {openErrors.birth && <FieldMessage id={ids.birthErr}>{t(openErrors.birth)}</FieldMessage>}
                 </li>
               ) : (
                 <li key={m.key}>
-                  <label className={s.choice}>
-                    <input type="checkbox" checked={m.checked} onChange={(e) => updateManual(m.key, { checked: e.target.checked })} />
-                    <span className={s.choiceText}>
-                      <span className={s.choiceTitle}>{m.name}</span>
-                      <span className={s.choiceSub}>
-                        {t('born', {
-                          date: formatMonthYear(check(m).dobISO!, locale as 'en' | 'es'),
-                        })}
-                      </span>
-                    </span>
-                  </label>
+                  <Choice
+                    type="checkbox"
+                    label={m.name}
+                    description={t('born', { date: formatMonthYear(check(m).dobISO!, locale as 'en' | 'es') })}
+                    checked={m.checked}
+                    onChange={(e) => updateManual(m.key, { checked: e.target.checked })}
+                  />
                 </li>
               ),
             )}
           </ul>
         )}
-        <button type="button" className="btn btn-block" onClick={addChild}>
+        <Button type="button" block onClick={addChild}>
           + {t('addManual')}
-        </button>
+        </Button>
       </div>
 
       {showNeedOne && (
-        <p ref={needOneRef} tabIndex={-1} role="alert" className={s.error}>
-          <AlertIcon />
+        <FieldMessage ref={needOneRef} tabIndex={-1} role="alert">
           {t('needOne')}
-        </p>
+        </FieldMessage>
       )}
-      {create.isError && (
-        <p role="alert" className={s.formError}>
-          {tErr('saveFailed')}
-        </p>
-      )}
+      {create.isError && <FormError>{tErr('saveFailed')}</FormError>}
 
-      <div className={s.actions}>
-        <p className={s.count} aria-live="polite">
-          {t('count', { count })}
-        </p>
-        <div className={s.actionsInner}>
-          {mode === 'later' && (
-            <Link href={from} className="btn">
-              {t('cancel')}
-            </Link>
-          )}
-          <button type="button" className="btn btn-primary" disabled={create.isPending} onClick={onContinue}>
+      <ActionBar>
+        <ActionBarSummary>{t('count', { count })}</ActionBarSummary>
+        <ButtonGroup>
+          {mode === 'later' && <ButtonLink href={from}>{t('cancel')}</ButtonLink>}
+          <Button type="button" variant="primary" disabled={create.isPending} onClick={onContinue}>
             {t('continue')}
-          </button>
-        </div>
-      </div>
-    </section>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

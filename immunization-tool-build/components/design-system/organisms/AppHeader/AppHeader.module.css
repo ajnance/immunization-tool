@@ -1,0 +1,91 @@
+/* Organism · App header. */
+.header {
+  padding-top: var(--safe-top);
+  background: var(--color-bg);
+}
+.bar {
+  border-bottom: 1px solid var(--color-border);
+}
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand settings'
+    'switcher switcher';
+  align-items: center;
+  column-gap: var(--space-3);
+  max-width: var(--header-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+.brand {
+  grid-area: brand;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+.product {
+  font-size: var(--text-md);
+}
+/* Mobile: its own row under a rule. */
+.switcher {
+  grid-area: switcher;
+  min-width: 0;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.settings {
+  grid-area: settings;
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+}
+.settings:hover {
+  background: var(--gray-100);
+}
+/* On Settings: a filled circle with a ring (not color alone). */
+.settings[aria-current='page'] {
+  background: var(--gray-200);
+  box-shadow: inset 0 0 0 2px var(--gray-900);
+}
+.settings svg {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 768px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'brand switcher settings';
+    padding: var(--space-2) var(--space-5);
+  }
+  .brand {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .logo {
+    height: 22px;
+  }
+  .product {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .switcher {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

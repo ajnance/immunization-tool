@@ -89,36 +89,6 @@ textarea {
   min-height: var(--touch-target);
 }
 
-/* Shared button styles; 44px minimum touch target (SPEC.md §9). */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  min-width: var(--touch-target);
-  padding: 0 var(--space-4);
-  border: 2px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  text-decoration: none;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn-primary {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn-block {
-  display: flex;
-  width: 100%;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

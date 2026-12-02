@@ -1,0 +1,24 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './AppHeader.stories';
+
+<Meta of={Stories} />
+
+# App header
+
+The top of every screen. Code: `components/design-system/organisms/AppHeader`.
+Built from: the HealthyChildren.org logo and product name (a link Home), **Child switcher**, the Settings gear.
+
+<Canvas of={Stories.WithSwitcher} />
+<Controls of={Stories.WithSwitcher} />
+
+## Rules
+
+- **Phone**: brand on the left and Settings on the right; the child switcher on its own row under a rule, centered. **Tablet and wider**: one row, switcher and Settings on the right. Check with the Viewport menu.
+- The **brand** always links Home. The logo is the only color in the header.
+- **Settings** (a gear with "Settings" as its name) shows on every signed-in screen; on Settings itself it's a filled circle with a ring.
+- The **child switcher** shows only on screens about one child that can switch (Schedule, Visit Prep, a vaccine page, Add to record). Forms never show it, so the child can't change mid-edit.
+- The app's own wrapper (`components/shell/AppShell.tsx`) decides which parts show from the route table (`lib/routes.ts`).
+
+<Canvas of={Stories.WithoutSwitcher} />
+<Canvas of={Stories.OnSettings} />
+<Canvas of={Stories.SignedOut} />

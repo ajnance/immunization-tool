@@ -3,7 +3,6 @@
 // take a photo (camera) or upload from files; add or remove pages; Continue →
 // Review Scan (4c). Extraction goes through the OCR service (mock).
 import { useGate } from '@/components/states/States';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
@@ -12,6 +11,12 @@ import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { api } from '@/lib/api';
 import { rememberScanImages } from '@/lib/scan/images';
 import scan from './scan.module.css';
+import { Button, ButtonLink, buttonClassName } from '@/components/design-system/atoms/Button';
+import { FormError } from '@/components/design-system/atoms/FieldText';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 interface Page {
   id: number;
@@ -80,7 +85,7 @@ function Scan({ childId }: { childId: string }) {
   }
 
   return (
-    <section className={s.screen}>
+    <FormTemplate>
       <h1>{t('title')}</h1>
 
       <div className={scan.infoGrid}>
@@ -114,9 +119,9 @@ function Scan({ childId }: { childId: string }) {
                 {/* eslint-disable-next-line @next/next/no-img-element -- a local photo preview */}
                 <img src={p.url} alt={t('pageAlt', { n: i + 1 })} className={scan.thumb} />
                 <span className={scan.pageLabel}>{t('page', { n: i + 1 })}</span>
-                <button type="button" className={s.dangerLink} onClick={() => remove(p.id)} aria-label={t('removePage', { n: i + 1 })}>
+                <LinkButton type="button" onClick={() => remove(p.id)} aria-label={t('removePage', { n: i + 1 })}>
                   {t('remove')}
-                </button>
+                </LinkButton>
               </li>
             ))}
           </ul>
@@ -125,7 +130,7 @@ function Scan({ childId }: { childId: string }) {
 
       <div className={scan.capture}>
         {/* Camera on phones; a file picker elsewhere. */}
-        <label className="btn btn-block">
+        <label className={buttonClassName({ block: true })}>
           <input
             type="file"
             accept="image/*"
@@ -138,7 +143,7 @@ function Scan({ childId }: { childId: string }) {
           />
           {pages.length ? t('takeAnother') : t('takePhoto')}
         </label>
-        <label className="btn btn-block">
+        <label className={buttonClassName({ block: true })}>
           <input
             type="file"
             accept="image/*"
@@ -153,22 +158,16 @@ function Scan({ childId }: { childId: string }) {
         </label>
       </div>
 
-      {failed && (
-        <p role="alert" className={s.formError}>
-          {tErr('generic')}
-        </p>
-      )}
+      {failed && <FormError>{tErr('generic')}</FormError>}
 
-      <div className={s.actions}>
-        <div className={s.actionsInner}>
-          <Link href={`${base}/add`} className="btn">
-            {t('cancel')}
-          </Link>
-          <button type="button" className="btn btn-primary" disabled={!pages.length || uploading} onClick={onContinue}>
+      <ActionBar>
+        <ButtonGroup>
+          <ButtonLink href={`${base}/add`}>{t('cancel')}</ButtonLink>
+          <Button type="button" variant="primary" disabled={!pages.length || uploading} onClick={onContinue}>
             {uploading ? t('reading') : t('continue')}
-          </button>
-        </div>
-      </div>
-    </section>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

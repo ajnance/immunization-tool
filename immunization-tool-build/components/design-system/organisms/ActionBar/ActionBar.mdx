@@ -1,0 +1,24 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './ActionBar.stories';
+
+<Meta of={Stories} />
+
+# Action bar
+
+A form's actions, fixed to the bottom of the screen. Code: `components/design-system/organisms/ActionBar`.
+Built from: a **Button group** of **Button**s / **ButtonLink**s, and optionally an **ActionBarSummary**.
+
+<Canvas of={Stories.CancelSave} />
+
+## Rules
+
+- On **forms and steps** (Dose Edit, Add a custom vaccine, Edit profile, onboarding, Scan, Add to record). Never on a screen with the **Tab bar**.
+- **Secondary first, primary last**: Cancel · Save, Back · Next child. At most one primary.
+- Cancel and Back are **ButtonLinks** when they go to the page the person came from.
+- **ActionBarSummary** above the buttons for a live count ("2 children selected"); it's announced when it changes.
+- **Stacked** (`ButtonGroup layout="stack"`) when the labels are long or the choice is yes/no about the whole screen (Agreement).
+- The app shell leaves room above it so the footer isn't covered.
+
+<Canvas of={Stories.WithSummary} />
+<Canvas of={Stories.Stacked} />
+<Canvas of={Stories.Single} />

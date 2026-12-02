@@ -1,0 +1,28 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './Tabs.stories';
+
+<Meta of={Stories} />
+
+# Tabs
+
+Switch between **different content** on one screen. Code: `components/design-system/molecules/Tabs`.
+
+<Canvas of={Stories.TwoTabs} />
+
+## Options
+
+| Option                 | Values                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `label`                | what the tabs switch between, read out ("Maya's views", "Vaccines and guides") |
+| `items`                | `{ value, label, id, panelId }` for each tab                                   |
+| `selected`, `onSelect` | the selected value and its setter                                              |
+
+## Rules
+
+- **Two or three tabs**, each a short noun: Overview · Schedule; Vaccines · Guides.
+- Tabs show **different content**. To show the same content another way (Timeline / List), use a **View switch**.
+- The selected tab is kept in the URL (`?tab=schedule`) so it survives going to another screen and back.
+- Keyboard: arrow keys move between tabs and select them; Home and End go to the first and last. Only the selected tab is in the Tab order.
+- The screen renders the panel with `role="tabpanel"`, the `panelId` as its id and `aria-labelledby` set to the tab's id.
+- Selected: bold with a 3px charcoal underline. Never color alone.
+- Not for navigating between screens: that's the tab bar.

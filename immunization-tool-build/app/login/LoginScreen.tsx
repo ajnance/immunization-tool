@@ -7,11 +7,17 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertIcon } from '@/components/shell/icons';
+
 import { useLogin } from '@/lib/api/hooks';
 import { safeNext } from '@/lib/guards';
 import { validateEmail } from '@/lib/validation/login';
 import s from './login.module.css';
+import { Button } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { Input } from '@/components/design-system/atoms/FormControl';
+import { FieldLabel, FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
+import { FormField } from '@/components/design-system/molecules/FormField';
+import { AuthTemplate } from '@/components/design-system/templates/AuthTemplate';
 
 export function LoginScreen() {
   const t = useTranslations('login');
@@ -60,59 +66,44 @@ export function LoginScreen() {
   }
 
   return (
-    <div className={s.backdrop}>
-      <form className={s.card} noValidate onSubmit={onContinue} aria-labelledby={ids.title}>
-        <h1 id={ids.title} className={s.title}>
-          {t('title')}
-        </h1>
+    <AuthTemplate noValidate onSubmit={onContinue} aria-labelledby={ids.title}>
+      <h1 id={ids.title}>{t('title')}</h1>
 
-        <div className={s.field}>
-          <div className={s.labelRow}>
-            <label htmlFor={ids.email} className={s.label}>
-              {t('email')}
-            </label>
-            <span id={ids.req} className={s.required}>
-              {t('required')}
-            </span>
-          </div>
-          <input
-            ref={emailRef}
-            id={ids.email}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            className={s.input}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-required="true"
-            aria-invalid={!!emailError}
-            aria-describedby={emailError ? `${ids.req} ${ids.err}` : ids.req}
-          />
-          {emailError && (
-            <p id={ids.err} className={s.fieldError}>
-              <AlertIcon />
-              {t(emailError)}
-            </p>
-          )}
+      <FormField>
+        <div className={s.labelRow}>
+          <FieldLabel htmlFor={ids.email}>{t('email')}</FieldLabel>
+          <span id={ids.req} className={s.required}>
+            {t('required')}
+          </span>
         </div>
+        <Input
+          appearance="filled"
+          ref={emailRef}
+          id={ids.email}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          aria-required="true"
+          aria-invalid={!!emailError}
+          aria-describedby={emailError ? `${ids.req} ${ids.err}` : ids.req}
+        />
+        {emailError && <FieldMessage id={ids.err}>{t(emailError)}</FieldMessage>}
+      </FormField>
 
-        {login.isError && (
-          <p role="alert" className={s.formError}>
-            {t('error')}
-          </p>
-        )}
+      {login.isError && <FormError>{t('error')}</FormError>}
 
-        <button type="submit" className={s.continue} disabled={login.isPending}>
-          {t('continue')}
-        </button>
+      <Button type="submit" variant="primary" shape="pill" disabled={login.isPending}>
+        {t('continue')}
+      </Button>
 
-        <p className={s.register}>
-          {t('noAccount')} {/* Mock: a new account is the first-visit sample family. */}
-          <button type="button" className={s.registerLink} disabled={login.isPending} onClick={() => signIn('new-family')}>
-            {t('register')}
-          </button>
-        </p>
-      </form>
-    </div>
+      <p className={s.register}>
+        {t('noAccount')} {/* Mock: a new account is the first-visit sample family. */}
+        <LinkButton type="button" disabled={login.isPending} onClick={() => signIn('new-family')}>
+          {t('register')}
+        </LinkButton>
+      </p>
+    </AuthTemplate>
   );
 }

@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# AAP Immunization Tool · Design system
+
+The app's screens are built from these parts, smallest first:
+
+| Level           | What it is                                       | Examples                                  |
+| --------------- | ------------------------------------------------ | ----------------------------------------- |
+| **Foundations** | Design tokens and global rules (`app/theme.css`) | Gray ramp, status patterns, type, spacing |
+| **Atoms**       | The smallest parts; no other component inside    | Chip, button, text input                  |
+| **Molecules**   | A few atoms that work as one                     | Form field, date fields, count tile       |
+| **Organisms**   | A complete section of a screen                   | Header, tab bar, child status card        |
+| **Templates**   | A screen's layout without its data               | Tab screen, form screen, onboarding step  |
+
+Code lives in `components/design-system/<level>/<Component>/`: the component, its CSS module, its stories and a **Rules** page.
+The app imports these components; a screen doesn't restyle them.
+
+## Global rules
+
+These apply to every component.
+
+1. **Grayscale only, never black.** Use the gray tokens; the darkest tone is charcoal (`--gray-900`, #3d3d3d). No hues.
+2. **Status is never color alone.** Every status has an icon, its text and a border or fill pattern (see Foundations › Status patterns).
+3. **No all-caps.** Sentence case for labels, buttons and headings ("Add a question", not "ADD A QUESTION").
+4. **Touch targets are at least 44 × 44px** (`--touch-target`), including links in lists.
+5. **Tokens, not raw values.** Colors, type sizes, spacing and radii come from `app/theme.css`.
+6. **Every visible string comes from `messages/en.json` and `messages/es.json`.** Spanish uses the formal _usted_. Use the toolbar's Language switch to check both.
+7. **Plain language.** Short words a caregiver would use ("Due now", "Given March 2026"); no clinical jargon without explanation.
+8. **Mobile first.** Stories open at 375px wide; check Tablet and Desktop in the toolbar.
+9. **Accessible.** Each story runs the accessibility checker (Accessibility panel). Icons are decorative (`aria-hidden`) because text always goes with them.

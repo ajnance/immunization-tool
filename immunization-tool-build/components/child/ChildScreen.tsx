@@ -6,20 +6,27 @@ import { useGate } from '@/components/states/States';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { use, useId, useRef } from 'react';
-import { DoseChip } from '@/components/schedule/DoseChip';
-import { ScheduleView } from '@/components/schedule/ScheduleView';
+import { use, useId, useState } from 'react';
+import { Chip, DoseChip } from '@/components/design-system/atoms/Chip';
+import { ScheduleView } from '@/components/design-system/organisms/Schedule';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { ChevronRightIcon, PlusIcon } from '@/components/shell/icons';
+import { ClipboardIcon, ClockIcon, PlusIcon } from '@/components/shell/icons';
 import { useSelectedChild } from '@/components/shell/SelectedChild';
-import { Toast } from '@/components/ui/Toast';
-import { useChildRecord } from '@/lib/api/hooks';
+import { Toast } from '@/components/design-system/molecules/Toast';
+import { useChildRecord, useUpdateChild } from '@/lib/api/hooks';
 import type { CustomVaccineEntry, SetUpChild } from '@/lib/api/schemas';
 import { ageBetween, todayISO } from '@/lib/dates';
 import { formatMonthYear } from '@/lib/i18n';
 import type { ChildSchedule, DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './child.module.css';
+import { ButtonLink } from '@/components/design-system/atoms/Button';
+import { TextLink } from '@/components/design-system/atoms/TextLink';
+import { Tabs } from '@/components/design-system/molecules/Tabs';
+import { CountTile, CountTiles } from '@/components/design-system/molecules/CountTile';
+import { StartCard, GuideCard as DsGuideCard } from '@/components/design-system/molecules/PromptCard';
+import { DoseCard, DoseCards } from '@/components/design-system/organisms/DoseCard';
+import { PageHeader, ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 export function ChildScreen({ params }: { params: Promise<{ childId: string }> }) {
   // This route instance's own param (Next keeps earlier pages mounted, hidden).
@@ -40,11 +47,29 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
 
   const all = sched.series.flatMap((x) => x.doses);
   const dueNow = all.filter((d) => d.state === 'dueNow');
+  const needsInfo = all.filter((d) => d.state === 'needsInfo');
+  // Doses marked Delayed, plus doses a delay earlier in the series moved back.
+  const delayedCount = all.filter((d) => d.state === 'postponed' || d.delayedByEarlier).length;
   const upcoming = all.filter((d) => d.state === 'upcoming' && d.windowStart).sort((a, b) => a.windowStart!.localeCompare(b.windowStart!));
   const comingNext = upcoming.filter((d) => d.windowStart === upcoming[0]?.windowStart);
-  const noRecords = (record?.doses.length ?? 0) === 0;
+  // "Add past vaccines" until the parent starts adding records for this child (a dose, a custom vaccine or an
+  // exemption). Not while the record is still loading, so it doesn't flash.
+  const noRecords = !!record && record.doses.length === 0 && record.customVaccines.length === 0 && record.exemptions.length === 0;
   const years = ageBetween(child.dateOfBirth, todayISO()).years;
   const isSchoolAge = years >= 4 && years <= 6;
+  // Answered in Child Setup (1c) or Edit Child (3); only a "Yes" shows the guide.
+  const delayedSchedule = child.alternateSchedule === 'yes';
+  // Lived outside the US, or has records from another country (Edit Child).
+  const livedAbroad = child.livedOutsideUs === 'yes' || child.recordsFromAbroad === true;
+  const dismissed = new Set(child.dismissedGuides ?? []);
+  const guides = (
+    [
+      delayedSchedule && { slug: 'postponed-doses', title: t('delayedTitle'), body: t('delayedBody', { name: child.name }) },
+      livedAbroad && { slug: 'vaccines-outside-us', title: t('outsideUsTitle'), body: t('outsideUsBody', { name: child.name }) },
+      // Never lists "required" vaccines.
+      isSchoolAge && { slug: 'school-and-childcare', title: t('schoolTitle'), body: t('schoolBody', { name: child.name }) },
+    ].filter(Boolean) as Array<{ slug: string; title: string; body: string }>
+  ).filter((g) => !dismissed.has(g.slug));
   const base = `/child/${child.id}`;
   const search = useSearchParams();
   const router = useRouter();
@@ -52,38 +77,50 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
   const uid = useId();
   const tabIds = { overviewTab: `${uid}-t-o`, scheduleTab: `${uid}-t-s`, overviewPanel: `${uid}-p-o`, schedulePanel: `${uid}-p-s` };
 
-
   return (
-    <div className={s.page}>
-      <div className={s.top}>
-        <header className={s.titleRow}>
-          <h1 className={s.title}>{child.name}</h1>
-          <div className={s.titleActions}>
-            <Link href={`${base}/add?from=${encodeURIComponent(base)}`} className="btn btn-primary">
+    <ScreenTemplate as="div">
+      <PageHeader
+        title={child.name}
+        actions={
+          <>
+            <ButtonLink href={`${base}/add?from=${encodeURIComponent(base)}`} variant="primary" icon={PlusIcon}>
               {t('recordVaccine')}
-              <PlusIcon />
-            </Link>
-            <Link href={`${base}/record`} className="btn">
-              {t('print')}
-            </Link>
-          </div>
-        </header>
-
-        <ViewTabs
+            </ButtonLink>
+            <ButtonLink href={`${base}/record`}>{t('print')}</ButtonLink>
+          </>
+        }
+      >
+        <Tabs
           label={t('viewsLabel', { name: child.name })}
+          items={[
+            { value: 'overview', label: t('overviewTab'), id: tabIds.overviewTab, panelId: tabIds.overviewPanel },
+            { value: 'schedule', label: t('scheduleTab'), id: tabIds.scheduleTab, panelId: tabIds.schedulePanel },
+          ]}
           selected={view}
           onSelect={(v) => router.replace(v === 'schedule' ? `${base}?tab=schedule` : base, { scroll: false })}
-          ids={tabIds}
         />
-      </div>
+      </PageHeader>
 
       <ScanSummary base={base} />
 
       {view === 'overview' ? (
         <div role="tabpanel" id={tabIds.overviewPanel} aria-labelledby={tabIds.overviewTab} className={s.panel}>
+          {/* Delayed schedule flag (said so in Child Setup / Edit Child, or any dose marked Delayed), with a link to
+              the list of delayed vaccines (2b). Just above the counts. */}
+          {(delayedSchedule || delayedCount > 0) && (
+            <div className={s.delayedFlag} data-testid="delayed-flag">
+              <Chip tone="emphasis" size="md" icon={ClockIcon}>
+                {t('delayedFlag')}
+              </Chip>
+              <TextLink href={`${base}/delayed`} standalone className={s.delayedLink}>
+                {t('delayedLink', { count: delayedCount })}
+              </TextLink>
+            </div>
+          )}
+
           {/* Status summary */}
           <section aria-label={t('summaryLabel')}>
-            <dl className={s.summary}>
+            <CountTiles>
               {(
                 [
                   ['due', t('due')],
@@ -91,32 +128,29 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
                   ['needsInfo', t('needsInfo')],
                 ] as const
               ).map(([key, label]) => (
-                <div key={key} className={`${s.stat} ${key === 'overdue' && sched.counts.overdue ? s.statAlert : ''}`}>
-                  <dt>{label}</dt>
-                  <dd>{sched.counts[key]}</dd>
-                </div>
+                <CountTile key={key} label={label} value={sched.counts[key]} alert={key === 'overdue' && sched.counts.overdue > 0} />
               ))}
-            </dl>
+            </CountTiles>
           </section>
 
-          {/* Prompt cards: Add past vaccines (no dose records yet) and School and childcare (ages 4–6). */}
-          {(noRecords || isSchoolAge) && (
+          {/* Prompt cards: Add past vaccines (no dose records yet), then guide cards: the delayed-dose guide (on a
+              delayed or alternate schedule), the outside-US guide (lived outside the US or has records from another
+              country) and School and childcare (ages 4–6). A guide card the caregiver closed isn't shown again. */}
+          {(noRecords || guides.length > 0) && (
             <div className={s.cards}>
               {noRecords && (
-                <Link href={`${base}/add?from=${encodeURIComponent(base)}`} className={s.promptCard}>
-                  <span className={s.promptTitle}>{t('addPastTitle')}</span>
-                  <span className={s.promptBody}>{t('addPastBody')}</span>
-                  <ChevronRightIcon className={s.promptChevron} />
-                </Link>
+                // A getting-started card, set apart from the dashed guide cards: solid, filled, with an icon.
+                <StartCard
+                  href={`${base}/add?from=${encodeURIComponent(base)}`}
+                  icon={ClipboardIcon}
+                  title={t('addPastTitle')}
+                  body={t('addPastBody')}
+                  data-testid="add-past-card"
+                />
               )}
-              {/* Never lists "required" vaccines. */}
-              {isSchoolAge && (
-                <Link href="/vaccines/guides/school-and-childcare" className={s.promptCard}>
-                  <span className={s.promptTitle}>{t('schoolTitle')}</span>
-                  <span className={s.promptBody}>{t('schoolBody', { name: child.name })}</span>
-                  <ChevronRightIcon className={s.promptChevron} />
-                </Link>
-              )}
+              {guides.map((g) => (
+                <GuideCard key={g.slug} child={child} slug={g.slug} title={g.title} body={g.body} />
+              ))}
             </div>
           )}
 
@@ -142,14 +176,14 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
                               })}
                         </span>
                       </span>
-                      <DoseChip state="overdue" label={text.stateLabel({ state: 'overdue' } as DoseState)} />
+                      <DoseChip state="overdue" label={text.stateLabel({ state: 'overdue', olderCatchUp: c.olderCatchUp } as DoseState)} />
                     </Link>
                   </li>
                 ))}
               </ol>
-              <Link href="/vaccines/guides/catch-up" className={s.textLink}>
+              <TextLink href="/vaccines/guides/catch-up" standalone strong>
                 {t('catchUpGuide')}
-              </Link>
+              </TextLink>
             </section>
           )}
 
@@ -160,6 +194,14 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
           </section>
 
           {/* Coming next */}
+          {/* Needs info: doses marked "Not sure" (rule 6), each with a link to update it. Only when there are any. */}
+          {needsInfo.length > 0 && (
+            <section className={s.section} aria-labelledby={`${child.id}-needsinfo`}>
+              <h2 id={`${child.id}-needsinfo`}>{t('needsInfoTitle')}</h2>
+              <DoseList doses={needsInfo} base={base} childName={child.name} />
+            </section>
+          )}
+
           {comingNext.length > 0 && (
             <section className={s.section} aria-labelledby={`${child.id}-next`}>
               <h2 id={`${child.id}-next`}>{t('comingNextTitle')}</h2>
@@ -174,9 +216,9 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
               <ul className={s.plainList}>
                 {sched.seasonal.map((x) => (
                   <li key={x.vaccineId} className={s.rowStatic}>
-                    <Link href={`/vaccines/${x.vaccineId}`} className={`${s.rowTitle} target-link`}>
+                    <TextLink href={`/vaccines/${x.vaccineId}`} standalone className={s.rowTitle}>
                       {text.vaccineName(x.vaccineId)}
-                    </Link>
+                    </TextLink>
                     <DoseChip state={x.state} label={text.seasonalLabel(x.state)} />
                   </li>
                 ))}
@@ -184,7 +226,7 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
             </section>
           )}
 
-          {/* Other vaccines: custom entries, apart from the AAP schedule until confirmed. */}
+          {/* Other vaccines: custom entries, listed apart from the AAP schedule (no confirmation step). */}
           {(record?.customVaccines.length ?? 0) > 0 && (
             <section className={s.section} aria-labelledby={`${child.id}-other`}>
               <h2 id={`${child.id}-other`}>{t('otherTitle')}</h2>
@@ -195,83 +237,25 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
                     <Link href={`${base}/add/custom/${cv.id}`} className={s.row}>
                       <span className={s.rowMain}>
                         <span className={s.rowTitle}>{cv.nameAsWritten}</span>
-                        <span className={s.rowSub}>{customSubtitle(cv, text.date, text.locale, t)}</span>
+                        <span className={s.rowSub}>{customSubtitle(cv, text.locale, t)}</span>
                       </span>
-                      <DoseChip
-                        state={cv.pediatricianConfirmed ? 'received' : 'needsInfo'}
-                        label={cv.pediatricianConfirmed ? t('confirmed') : t('unconfirmed')}
-                      />
                     </Link>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-
         </div>
       ) : (
         <div role="tabpanel" id={tabIds.schedulePanel} aria-labelledby={tabIds.scheduleTab} className={s.panel}>
           <ScheduleView schedule={sched} childId={child.id} childName={child.name} />
         </div>
       )}
-    </div>
+    </ScreenTemplate>
   );
 }
 
 type View = 'overview' | 'schedule';
-
-/** Overview / Schedule tabs (WAI-ARIA tabs: arrow keys, Home/End move between them). */
-function ViewTabs(props: {
-  label: string;
-  selected: View;
-  onSelect(v: View): void;
-  ids: { overviewTab: string; scheduleTab: string; overviewPanel: string; schedulePanel: string };
-}) {
-  const { label, selected, onSelect, ids } = props;
-  const t = useTranslations('child');
-  const views: View[] = ['overview', 'schedule'];
-  const refs = useRef<Record<View, HTMLButtonElement | null>>({ overview: null, schedule: null });
-  function onKey(e: React.KeyboardEvent, v: View) {
-    const i = views.indexOf(v);
-    const next =
-      e.key === 'ArrowRight'
-        ? views[(i + 1) % views.length]
-        : e.key === 'ArrowLeft'
-          ? views[(i - 1 + views.length) % views.length]
-          : e.key === 'Home'
-            ? views[0]
-            : e.key === 'End'
-              ? views[views.length - 1]
-              : null;
-    if (!next) return;
-    e.preventDefault();
-    onSelect(next);
-    refs.current[next]?.focus();
-  }
-  return (
-    <div role="tablist" aria-label={label} className={s.tabs}>
-      {views.map((v) => (
-        <button
-          key={v}
-          ref={(el) => {
-            refs.current[v] = el;
-          }}
-          type="button"
-          role="tab"
-          id={v === 'overview' ? ids.overviewTab : ids.scheduleTab}
-          aria-selected={selected === v}
-          aria-controls={v === 'overview' ? ids.overviewPanel : ids.schedulePanel}
-          tabIndex={selected === v ? 0 : -1}
-          className={s.tab}
-          onClick={() => onSelect(v)}
-          onKeyDown={(e) => onKey(e, v)}
-        >
-          {t(v === 'overview' ? 'overviewTab' : 'scheduleTab')}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** After Review Scan saves: a temporary toast, "3 doses added, 1 custom vaccine" (SPEC.md §6.4c). */
 function ScanSummary({ base }: { base: string }) {
@@ -291,36 +275,60 @@ function ScanSummary({ base }: { base: string }) {
   );
 }
 
+/** A guide card on the Overview: title, description, "Go to Guide", and an X that closes it for good (saved on the child). */
+function GuideCard({ child, slug, title, body }: { child: SetUpChild; slug: string; title: string; body: string }) {
+  const t = useTranslations('child');
+  const update = useUpdateChild();
+  const [closed, setClosed] = useState(false);
+  if (closed) return null;
+  return (
+    <DsGuideCard
+      title={title}
+      body={body}
+      href={`/vaccines/guides/${slug}`}
+      linkLabel={t('goToGuide')}
+      closeLabel={t('closeGuide', { title })}
+      onClose={() => {
+        setClosed(true); // hide right away; the save makes it stick
+        update.mutate(
+          { id: child.id, patch: { dismissedGuides: [...(child.dismissedGuides ?? []), slug], updatedAt: child.updatedAt } },
+          { onError: () => setClosed(false) }, // not saved: show it again
+        );
+      }}
+      data-testid="guide-card"
+    />
+  );
+}
+
 /** Due now / Coming next rows: vaccine, dose, age window, one-line why. */
 function DoseList({ doses, base, childName }: { doses: DoseState[]; base: string; childName: string }) {
   const t = useTranslations('child');
   const text = useScheduleText();
   return (
-    <ul className={s.plainList}>
+    <DoseCards>
       {doses.map((d) => (
-        <li key={`${d.vaccineId}-${d.doseNumber}`} className={s.doseItem}>
-          <div className={s.doseHead}>
-            <Link href={`/vaccines/${d.vaccineId}`} className={`${s.rowTitle} target-link`}>
-              {text.vaccineName(d.vaccineId)}
-            </Link>
-            <DoseChip state={d.state} label={text.stateLabel(d, childName)} />
-          </div>
-          <p className={s.rowSub}>
-            {text.doseLabel(d.doseNumber)} · {text.windowLabel(d.vaccineId, d.doseNumber)}
-          </p>
-          <p className={s.why}>{text.vaccineWhy(d.vaccineId)}</p>
-          <Link href={`${base}/dose/${d.vaccineId}/${d.doseNumber}`} className={s.textLink}>
-            {d.state === 'upcoming' ? t('customizeTiming') : t('recordDose')}
-          </Link>
+        <li key={`${d.vaccineId}-${d.doseNumber}`}>
+          <DoseCard
+            vaccineName={text.vaccineName(d.vaccineId)}
+            vaccineHref={`/vaccines/${d.vaccineId}`}
+            chip={{ state: text.chipState(d), label: text.stateLabel(d, childName) }}
+            detail={`${text.doseLabel(d.doseNumber)} · ${text.doseWindowLabel(d)}`}
+            why={text.vaccineWhy(d.vaccineId)}
+            // Coming next has no link (no "Customize timing"); due doses can be recorded, needs-info ones updated.
+            action={
+              d.state !== 'upcoming'
+                ? { href: `${base}/dose/${d.vaccineId}/${d.doseNumber}`, label: d.state === 'needsInfo' ? t('updateDose') : t('recordDose') }
+                : undefined
+            }
+          />
         </li>
       ))}
-    </ul>
+    </DoseCards>
   );
 }
 
-function customSubtitle(cv: CustomVaccineEntry, date: (iso: string) => string, locale: 'en' | 'es', t: ReturnType<typeof useTranslations<'child'>>) {
-  const { year, month, day } = cv.dateGiven;
-  const iso = `${year}-${String(month).padStart(2, '0')}-${String(day ?? 1).padStart(2, '0')}`;
-  const when = day ? date(iso) : formatMonthYear(iso, locale);
+function customSubtitle(cv: CustomVaccineEntry, locale: 'en' | 'es', t: ReturnType<typeof useTranslations<'child'>>) {
+  const { year, month } = cv.dateGiven;
+  const when = formatMonthYear(`${year}-${String(month).padStart(2, '0')}-01`, locale); // month and year only
   return cv.country ? t('givenIn', { country: cv.country, date: when }) : when;
 }

@@ -85,11 +85,7 @@ export interface DateInput {
 
 export const emptyDateInput: DateInput = { year: '', month: '', day: '' };
 
-export type DateInputCheck =
-  | { kind: 'empty' }
-  | { kind: 'incomplete' }
-  | { kind: 'invalid' }
-  | { kind: 'valid'; iso: string };
+export type DateInputCheck = { kind: 'empty' } | { kind: 'incomplete' } | { kind: 'invalid' } | { kind: 'valid'; iso: string };
 
 /** Turns picker input into an ISO date. `requireDay: false` allows month + year only (custom vaccines). */
 export function checkDateInput(input: DateInput, opts: { requireDay?: boolean } = {}): DateInputCheck {
@@ -108,6 +104,16 @@ export function isoToDateInput(iso: string | undefined): DateInput {
   if (!iso || !isValidISODate(iso)) return emptyDateInput;
   const [y, m, d] = iso.split('-');
   return { year: y, month: String(Number(m)), day: String(Number(d)) };
+}
+
+/** Given dates are month and year only: the 1st of that month. */
+export function monthStart(iso: string): string {
+  return `${iso.slice(0, 7)}-01`;
+}
+
+/** The last day of an ISO date's month. */
+export function monthEnd(iso: string): string {
+  return addDays(toISODate(addMonthsClamped(parseISODate(monthStart(iso)), 1)), -1);
 }
 
 export function compareISO(a: string, b: string): number {

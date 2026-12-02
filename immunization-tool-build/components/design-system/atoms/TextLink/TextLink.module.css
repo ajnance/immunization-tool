@@ -1,0 +1,36 @@
+/* Atom · Text link. Always underlined; color is the text color (no blue). */
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* On its own: a 44px-tall tap target, sized to its text. */
+.standalone {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+.strong {
+  font-weight: 600;
+}
+/* LinkButton: a <button> with no button look. */
+.button {
+  min-width: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+.button.strong {
+  font-weight: 600;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

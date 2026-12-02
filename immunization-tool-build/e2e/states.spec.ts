@@ -56,11 +56,10 @@ test('Home keeps working and shows a retry when a record fails', async ({ page }
   await expect(page.getByTestId('child-card').filter({ visible: true })).toHaveCount(1);
 });
 
-test('Settings: a reminders load failure is shown in place', async ({ page }) => {
+test('Notification settings: a reminders load failure is shown in place', async ({ page }) => {
   await failPaths(page, ['/reminders']);
-  await page.goto('/settings');
+  await page.goto('/settings/notifications');
   await expect(visible(page, 'load-error')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
 });
 
 test('offline: a banner says changes cannot be saved', async ({ page, context }) => {

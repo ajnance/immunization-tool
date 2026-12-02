@@ -1,0 +1,77 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './Choice.stories';
+
+<Meta of={Stories} />
+
+# Choice
+
+One radio button or checkbox **with its label**, the whole thing tappable. Code: `components/design-system/molecules/Choice`.
+
+- **`Choice`**: one choice.
+- **`UnavailableChoice`**: a choice that can't be picked, with the reason (a child already added).
+- **`ChoiceGroup`**: the question (fieldset + legend), an optional hint, the choices and an optional error.
+
+Built from: a native input, the label text, **FieldHint** and **FieldMessage** (atoms), and optionally a **Chip**.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Options
+
+| Component   | Option          | Values                            | Default  |
+| ----------- | --------------- | --------------------------------- | -------- |
+| Choice      | `type`          | radio · checkbox                  | required |
+| Choice      | `shape`         | card · pill · plain               | card     |
+| Choice      | `label`         | text                              | required |
+| Choice      | `description`   | text (card only)                  | none     |
+| Choice      | `end`           | a node, e.g. a Chip (card, plain) | none     |
+| Choice      | `emphasis`      | true · false (card only)          | false    |
+| Choice      | `disabled`      | true · false                      | false    |
+| ChoiceGroup | `layout`        | stack · wrap                      | stack    |
+| ChoiceGroup | `hideLegend`    | true · false                      | false    |
+| ChoiceGroup | `as`            | div · ul                          | div      |
+| ChoiceGroup | `hint`, `error` | text                              | none     |
+
+## Rules: radio or checkbox
+
+- **radio**: pick exactly one (a dose's status, a child for a question, Yes / No / Not sure).
+- **checkbox**: pick any number (children to add, children for reminders), or agree to one thing (terms, reminder emails).
+- "All children" is a checkbox that checks or clears the rest, first in the list.
+
+## Rules: shape
+
+<Canvas of={Stories.Cards} />
+
+- **card**: one per row, full width. Use when labels are long, when there's a description ("Born May 2026"), or for a screen's main question (Dose Edit's "What happened with this dose?"). Layout `stack`.
+- With a **description**, the label is bold and the card is taller. Without one, the label turns bold when selected.
+
+<Canvas of={Stories.Pills} />
+
+- **pill**: short answers (one to three words) side by side: Yes / No / Not sure, children's names in Home's dialogs, a scan's date options. Layout `wrap`.
+
+<Canvas of={Stories.Plain} />
+
+- **plain**: no border, when the choice sits inside something that already has one (a panel, a list of doses). Can show a Chip at the `end`.
+
+## Rules: states
+
+<Canvas of={Stories.Emphasis} />
+
+- **Selected**: 2px border and a light fill, and the control is checked. Never color alone.
+- **emphasis**: only for a **required agreement** that must stand apart from the choices above it (Reminders' "I agree to receive reminder emails"). One per screen.
+- **UnavailableChoice**: dashed border, muted text, no control, with a Chip at the end saying why ("Already added"). Use it instead of a disabled choice when the reason matters.
+- **disabled**: only while saving.
+
+## Rules: group
+
+<Canvas of={Stories.GroupWithError} />
+
+- Every set of choices is a **ChoiceGroup**, whose legend is the question. Use `hideLegend` only when the screen's heading already asks it.
+- A lone checkbox (an agreement) doesn't need a group.
+- Errors go under the choices ("Choose at least one child.") and every choice points to them with `aria-describedby`.
+- Use `as="ul"` and wrap each Choice in `<li>` when the choices are a list of things (children, sample accounts).
+
+## Rules: content
+
+- Labels are short and parallel: "Received", "Delayed (illness or other reason)", "Not sure".
+- 2–5 options: choices. More than about 5: a **Select**.

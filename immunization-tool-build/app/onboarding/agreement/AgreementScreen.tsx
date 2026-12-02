@@ -8,6 +8,12 @@ import { useId, useState } from 'react';
 import s from '@/components/onboarding/onboarding.module.css';
 import { useAcceptAgreement, useAccount, useLogout } from '@/lib/api/hooks';
 import { AGREEMENT_VERSION, legalLinks } from '@/lib/config';
+import { Button } from '@/components/design-system/atoms/Button';
+import { FormError } from '@/components/design-system/atoms/FieldText';
+import { Choice } from '@/components/design-system/molecules/Choice';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { ActionBar } from '@/components/design-system/organisms/ActionBar';
+import { FormTemplate } from '@/components/design-system/templates/FormTemplate';
 
 const sections = ['terms', 'data', 'reminders', 'advice'] as const;
 
@@ -26,7 +32,7 @@ export function AgreementScreen() {
   const busy = agreement.isPending || logout.isPending;
 
   return (
-    <section className={s.screen} aria-labelledby={`${checkboxId}-title`}>
+    <FormTemplate aria-labelledby={`${checkboxId}-title`}>
       <h1 id={`${checkboxId}-title`}>{t('title')}</h1>
       {isUpdate ? <p className={s.notice}>{t('updated')}</p> : <p className={s.lede}>{t('intro')}</p>}
 
@@ -42,26 +48,19 @@ export function AgreementScreen() {
         <a href={legalLinks.privacy}>{t('privacyLink')}</a>
       </div>
 
-      <label className={s.choice} htmlFor={checkboxId}>
-        <input id={checkboxId} type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-        <span className={s.choiceText}>{t('checkbox')}</span>
-      </label>
+      <Choice id={checkboxId} type="checkbox" label={t('checkbox')} checked={checked} onChange={(e) => setChecked(e.target.checked)} />
       <p className={s.meta}>{t('version', { version: AGREEMENT_VERSION })}</p>
 
-      {agreement.isError && (
-        <p role="alert" className={s.formError}>
-          {tErr('generic')}
-        </p>
-      )}
+      {agreement.isError && <FormError>{tErr('generic')}</FormError>}
 
-      <div className={s.actions}>
-        <div className={`${s.actionsInner} ${s.actionsStack}`}>
-          <button type="button" className="btn btn-primary" disabled={!checked || busy} onClick={() => agreement.accept()}>
+      <ActionBar>
+        <ButtonGroup layout="stack">
+          <Button type="button" variant="primary" disabled={!checked || busy} onClick={() => agreement.accept()}>
             {t('agree')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="btn"
+
             disabled={busy}
             onClick={() =>
               logout.mutate(undefined, {
@@ -70,9 +69,9 @@ export function AgreementScreen() {
             }
           >
             {t('decline')}
-          </button>
-        </div>
-      </div>
-    </section>
+          </Button>
+        </ButtonGroup>
+      </ActionBar>
+    </FormTemplate>
   );
 }

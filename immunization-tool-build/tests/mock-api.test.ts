@@ -12,10 +12,10 @@ describe('mock API', () => {
     await expect(api.account.get()).rejects.toMatchObject({ kind: 'unauthorized', status: 401 });
   });
 
-  it('seeds demo-family with the four scenario children, DOBs relative to today', async () => {
+  it('seeds demo-family with the five scenario children, DOBs relative to today', async () => {
     await signIn();
     const kids = await api.children.list();
-    expect(kids.map((k) => k.name)).toEqual(['Maya', 'Leo', 'Ava', 'Sofía']);
+    expect(kids.map((k) => k.name)).toEqual(['Maya', 'Leo', 'Ava', 'Sofía', 'Noah']);
     const maya = kids[0];
     // ageToday: 6 months + 5 days
     expect(maya.dateOfBirth).toBe(addDays(addAge(todayISO(), { value: 6, unit: 'months' }, -1), -5));
