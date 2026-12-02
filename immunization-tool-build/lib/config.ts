@@ -26,7 +26,13 @@ export const isDev = process.env.NODE_ENV !== 'production';
 export const apiMockingEnabled = process.env.NEXT_PUBLIC_API_MOCKING !== 'off';
 
 /**
- * Where a logged-out visitor starts. With the mock API in dev it's the
+ * Sample-data demo: on whenever the mock API runs, in dev and in deployed builds (e.g. a Vercel preview), so
+ * visitors can pick a sample family and see the sample-data banner. Off against a real API.
+ */
+export const sampleDataMode = apiMockingEnabled;
+
+/**
+ * Where a logged-out visitor starts. In the sample-data demo it's the
  * "Choose sample data" page (not an IA screen); otherwise screen 0.
  */
-export const entryPath = isDev && apiMockingEnabled ? '/start' : '/login';
+export const entryPath = sampleDataMode ? '/start' : '/login';

@@ -12,7 +12,7 @@ Mobile-first web app that helps caregivers track each child's vaccines, understa
 - Never hard-code vaccine schedule rules in components. They live in `data/schedule/` and are read by the schedule engine (`lib/schedule/`).
 - `data/schedule/aap-2026.json` and `data/vaccines/catalog.json` are built from the AAP 2026 immunization schedule. They are still SAMPLE DATA until AAP's clinical team reviews them.
 - `data/fixtures/accounts.json` has 5 sample children (Maya, Leo, Ava, Sofía, Noah), one per key scenario, used to seed the mock API and as end-to-end test cases (SPEC.md §5b).
-- Keep the `SAMPLE` flag on every seed entry and show a dev-only banner while any sample data is loaded.
+- Keep the `SAMPLE` flag on every seed entry and show the sample-data banner while any sample data is loaded (whenever the mock API runs, dev or deployed: `sampleDataMode` in `lib/config.ts`).
 - All caregiver and child data is stored on the user's HealthyChildren.org account through the API in SPEC.md §5a. Never store child data in localStorage, sessionStorage, IndexedDB or cookies. Components call `lib/api/`, never `fetch` directly.
 - The prototype runs against an MSW mock of that API. External services (AAP My Account, the HealthyChildren.org API, SMS/email, OCR) sit behind interfaces with mock implementations. Do not call real services.
 - Child context: a screen that writes data must not let the child change mid-edit. There is **no editing banner** ("Editing for Maya, 6 months", SPEC.md §3) on any screen: forms have no switcher and keep the child locked; the child is named in the title or a chip where the screen has one.
@@ -95,7 +95,7 @@ Mobile-first web app that helps caregivers track each child's vaccines, understa
 - **Answers and Past questions (5a, not in SPEC.md):** a question can have an optional `answer` (the caregiver's note of what the pediatrician said): "Add answer" / "Edit answer" under the question on Visit Prep, shown as "Answer: …". Resolved questions aren't listed on Visit Prep any more; they're on `/visit-prep/past?child=` ("Past Questions for {name}", grouped like Visit Prep, with answers; unchecking reopens one). It has "← Back" at the top (history back, else Visit Prep), no tab of its own (Visit Prep stays active), and the switcher. Linked from Visit Prep ("Past questions (n)" under the questions) only. Home's Open Questions rows also have "Add answer" / "Edit answer" under the question (outside the tap-to-check label). Maya's sample data has one answered, resolved question.
 - **Spanish uses formal usted** throughout (messages, guides).
 - **Formatting:** Prettier with `--single-quote --print-width 160` (there's no config file; don't run Prettier with its defaults).
-- **Dev entry flow.** Logged-out visitors land on `/start` ("Choose sample data", dev + mock only, not an IA screen) → Enter tool → `/login` (screen 0: Log in / Create account). Log in signs in to the chosen sample account; Create account uses `new-family`.
+- **Dev entry flow.** Logged-out visitors land on `/start` ("Choose sample data", whenever the mock API runs (`sampleDataMode`), including a deployed build such as Vercel; not an IA screen) → Enter tool → `/login` (screen 0: Log in / Create account). Log in signs in to the chosen sample account; Create account uses `new-family`.
 
 ## Project map
 
