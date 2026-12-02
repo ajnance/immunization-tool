@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { GearIcon } from '@/components/shell/icons';
+import hcLogo from '@/public/brand/healthychildren.svg';
 import s from './AppHeader.module.css';
 
 export interface AppHeaderProps {
@@ -24,7 +25,7 @@ export function AppHeader({ banners, productName, logoAlt, switcher, settings }:
         <div className={s.inner}>
           <Link href="/" className={s.brand}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand art */}
-            <img src="/brand/healthychildren.svg" alt={logoAlt} className={s.logo} width={350} height={55} />
+            <img src={hcLogo.src} alt={logoAlt} className={s.logo} width={350} height={55} />
             <span className={s.product}>{productName}</span>
           </Link>
           {switcher && <div className={s.switcher}>{switcher}</div>}
