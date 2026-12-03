@@ -74,11 +74,10 @@ test('Appointment: child, type + date saved in the popup, added to that child’
   await expect(page).toHaveURL(/\/$/); // no redirect
   await expect(page.getByRole('status').filter({ hasText: 'Seasonal vaccination appointment for Leo' })).toContainText(`Mar 9, ${nextYear()}`);
 
-  // Listed on Leo's Overview, labeled with its type.
-  await page.getByRole('link', { name: 'Leo', exact: true }).click();
-  const list = page.getByRole('region', { name: 'Appointments' }).filter({ visible: true });
-  await expect(list).toContainText(`Mar 9, ${nextYear()}`);
-  await expect(list).toContainText('Seasonal vaccination');
+  // In Leo's Visit Prep dropdown, labeled with its type.
+  await openVisitPrep(page, 'Leo');
+  const picker = page.getByRole('combobox', { name: 'Appointment' }).filter({ visible: true });
+  await expect(picker.locator('option')).toHaveText([`Mar 9, ${nextYear()} · Seasonal vaccination`]);
 });
 
 test('Appointment: several children, or All children, share one appointment', async ({ page }) => {

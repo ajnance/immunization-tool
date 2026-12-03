@@ -20,15 +20,13 @@ import { formatMonthYear } from '@/lib/i18n';
 import type { ChildSchedule, DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './child.module.css';
-import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
-import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
-import { AppointmentDialog } from '@/components/home/QuickActions';
-import { upcomingAppointments } from '@/lib/appointments';
+import { ButtonLink } from '@/components/design-system/atoms/Button';
+import { TextLink } from '@/components/design-system/atoms/TextLink';
 import { Tabs } from '@/components/design-system/molecules/Tabs';
 import { CountTile, CountTiles } from '@/components/design-system/molecules/CountTile';
 import { StartCard, GuideCard as DsGuideCard } from '@/components/design-system/molecules/PromptCard';
 import { DoseCard, DoseCards } from '@/components/design-system/organisms/DoseCard';
-import { PageHeader, ScreenTemplate, SectionHeader } from '@/components/design-system/templates/ScreenTemplate';
+import { PageHeader, ScreenTemplate } from '@/components/design-system/templates/ScreenTemplate';
 
 export function ChildScreen({ params }: { params: Promise<{ childId: string }> }) {
   // This route instance's own param (Next keeps earlier pages mounted, hidden).
@@ -156,9 +154,6 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
             </div>
           )}
 
-          {/* Upcoming appointments (checkup or seasonal vaccination), with Add appointment +. */}
-          <AppointmentsSection child={child} />
-
           {/* Catch-up path: only doses whose range has ended, from the first missed. */}
           {sched.catchUp.length > 0 && (
             <section className={s.section} aria-labelledby={`${child.id}-catchup`}>
@@ -261,80 +256,6 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
 }
 
 type View = 'overview' | 'schedule';
-
-/** Upcoming appointments, soonest first, each labeled Checkup or Seasonal vaccination; add one (Home's popup, this child only) or remove one. */
-function AppointmentsSection({ child }: { child: SetUpChild }) {
-  const t = useTranslations('appointments');
-  const text = useScheduleText();
-  const update = useUpdateChild();
-  const [adding, setAdding] = useState(false);
-  const [saved, setSaved] = useState<{ text: string; n: number } | null>(null);
-  const titleId = `${child.id}-appointments`;
-  const list = upcomingAppointments(child);
-  return (
-    <section className={s.section} aria-labelledby={titleId}>
-      <SectionHeader
-        title={t('title')}
-        titleId={titleId}
-        actions={
-          <Button
-            icon={PlusIcon}
-            aria-haspopup="dialog"
-            onClick={() => {
-              setSaved(null);
-              setAdding(true);
-            }}
-          >
-            {t('add')}
-          </Button>
-        }
-      />
-      {list.length ? (
-        <ul className={s.plainList}>
-          {list.map((a) => (
-            <li key={a.id} className={s.rowStatic}>
-              <span className={s.apptMain}>
-                <span className={s.rowTitle}>{text.date(a.date)}</span>
-                <Chip tone="neutral">{t(`type.${a.type}`)}</Chip>
-              </span>
-              <LinkButton
-                type="button"
-                disabled={update.isPending}
-                aria-label={t('removeLabel', { type: t(`type.${a.type}`), date: text.date(a.date) })}
-                onClick={() =>
-                  update.mutate({
-                    id: child.id,
-                    patch: { appointments: (child.appointments ?? []).filter((x) => x.id !== a.id), updatedAt: child.updatedAt },
-                  })
-                }
-              >
-                {t('remove')}
-              </LinkButton>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={s.muted}>{t('none')}</p>
-      )}
-      {adding && (
-        <AppointmentDialog
-          kids={[child]}
-          onClose={() => setAdding(false)}
-          onSaved={(_, msg) => {
-            setAdding(false);
-            setSaved((p) => ({ text: msg, n: (p?.n ?? 0) + 1 }));
-          }}
-        />
-      )}
-      {saved && (
-        // Keyed per save, so a second save restarts the timer.
-        <Toast key={saved.n} onDone={() => setSaved(null)}>
-          {saved.text}
-        </Toast>
-      )}
-    </section>
-  );
-}
 
 /** After Review Scan saves: a temporary toast, "3 doses added, 1 custom vaccine" (SPEC.md §6.4c). */
 function ScanSummary({ base }: { base: string }) {

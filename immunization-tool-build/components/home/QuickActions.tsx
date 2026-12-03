@@ -16,11 +16,12 @@ import { Dialog as Modal } from '@/components/design-system/organisms/Dialog';
 import { Toast } from '@/components/design-system/molecules/Toast';
 import { ApiError } from '@/lib/api/client';
 import { useCreateQuestion, useUpdateChild } from '@/lib/api/hooks';
-import type { AppointmentType, SetUpChild } from '@/lib/api/schemas';
+import type { Appointment, AppointmentType, SetUpChild } from '@/lib/api/schemas';
 import { catalog } from '@/lib/data';
-import { checkDateInput, compareISO, emptyDateInput, todayISO, type DateInput } from '@/lib/dates';
+import { checkDateInput, compareISO, emptyDateInput, isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
 import s from './home.module.css';
 import { Button } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
 import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
 import { FieldMessage, FormError } from '@/components/design-system/atoms/FieldText';
 import { FormField } from '@/components/design-system/molecules/FormField';
@@ -203,17 +204,20 @@ function Buttons({ busy, onCancel }: { busy: boolean; onCancel(): void }) {
 
 /**
  * Appointment: one or more children (or all), the type (checkup or seasonal vaccination) and month / day / year;
- * added to each picked child's appointments in place. Also opened from the child page (2) and Visit Prep (5) with
- * just that child.
+ * added to each picked child's appointments in place. Also opened from Visit Prep (5) with just that child.
+ * With `editing` (Visit Prep's Edit): the same form filled in for that appointment of the one child, saved in
+ * place, plus "Delete appointment" (asks first).
  */
 export function AppointmentDialog({
   kids,
   onClose,
   onSaved,
+  editing,
 }: {
   kids: SetUpChild[];
   onClose(): void;
   onSaved(child: SetUpChild | undefined, text: string): void;
+  editing?: Appointment;
 }) {
   const t = useTranslations('home.quick');
   const tAppt = useTranslations('appointments');
@@ -225,8 +229,9 @@ export function AppointmentDialog({
   const uid = useId();
   const [childIds, setChildIds] = useState<string[]>(kids.length === 1 ? [kids[0].id] : []);
   const chosen = kids.filter((c) => childIds.includes(c.id));
-  const [type, setType] = useState<AppointmentType | ''>('');
-  const [date, setDate] = useState<DateInput>(emptyDateInput);
+  const [type, setType] = useState<AppointmentType | ''>(editing?.type ?? '');
+  const [date, setDate] = useState<DateInput>(editing ? isoToDateInput(editing.date) : emptyDateInput);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [errors, setErrors] = useState<{ child?: string; type?: string; date?: string }>({});
   const childRef = useRef<HTMLInputElement>(null);
   const typeRef = useRef<HTMLInputElement>(null);
@@ -253,7 +258,9 @@ export function AppointmentDialog({
     (async () => {
       try {
         for (const c of chosen) {
-          const appointments = [...(c.appointments ?? []), { id: crypto.randomUUID(), date: when, type: kind }];
+          const appointments = editing
+            ? (c.appointments ?? []).map((a) => (a.id === editing.id ? { ...a, date: when, type: kind } : a))
+            : [...(c.appointments ?? []), { id: crypto.randomUUID(), date: when, type: kind }];
           await update.mutateAsync({ id: c.id, patch: { appointments, updatedAt: c.updatedAt } });
         }
       } catch {
@@ -267,10 +274,19 @@ export function AppointmentDialog({
     })();
   }
 
+  function remove() {
+    if (!editing) return;
+    const c = kids[0];
+    update.mutate(
+      { id: c.id, patch: { appointments: (c.appointments ?? []).filter((a) => a.id !== editing.id), updatedAt: c.updatedAt } },
+      { onSuccess: () => onSaved(c, tAppt('deleted', { type: tAppt(`type.${editing.type}`), date: text.date(editing.date) })) },
+    );
+  }
+
   const conflict = update.error instanceof ApiError && update.error.isConflict;
   return (
     <Modal
-      title={t('appointmentTitle')}
+      title={editing ? tAppt('editTitle') : t('appointmentTitle')}
       onClose={onClose}
       testId="appointment-dialog"
       onSubmit={(e) => {
@@ -279,17 +295,19 @@ export function AppointmentDialog({
       }}
       footer={<Buttons busy={update.isPending} onCancel={onClose} />}
     >
-      <ChildrenChoice
-        legend={t('appointmentChildren')}
-        kids={kids}
-        value={childIds}
-        onChange={(ids) => {
-          setChildIds(ids);
-          setErrors((e) => ({ ...e, child: undefined }));
-        }}
-        error={errors.child}
-        firstRef={childRef}
-      />
+      {!editing && (
+        <ChildrenChoice
+          legend={t('appointmentChildren')}
+          kids={kids}
+          value={childIds}
+          onChange={(ids) => {
+            setChildIds(ids);
+            setErrors((e) => ({ ...e, child: undefined }));
+          }}
+          error={errors.child}
+          firstRef={childRef}
+        />
+      )}
       <ChoiceGroup
         legend={tAppt('typeLegend')}
         layout="wrap"
@@ -328,6 +346,26 @@ export function AppointmentDialog({
         />
         {errors.date && <FieldMessage id={`${uid}-date-err`}>{errors.date}</FieldMessage>}
       </div>
+      {editing &&
+        (confirmDelete ? (
+          <div className={s.confirmBox} role="group" aria-label={tAppt('deleteConfirm')}>
+            <p>{tAppt('deleteConfirm')}</p>
+            <div className={s.confirmButtons}>
+              <Button type="button" onClick={() => setConfirmDelete(false)} disabled={update.isPending}>
+                {tAppt('keep')}
+              </Button>
+              <Button type="button" variant="primary" onClick={remove} disabled={update.isPending}>
+                {tAppt('deleteYes')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <LinkButton type="button" onClick={() => setConfirmDelete(true)} disabled={update.isPending}>
+              {tAppt('delete')}
+            </LinkButton>
+          </div>
+        ))}
       {update.isError && <FormError>{conflict ? t('errors.conflict') : tErr('saveFailed')}</FormError>}
     </Modal>
   );

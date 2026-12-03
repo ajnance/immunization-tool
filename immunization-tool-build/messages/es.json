@@ -586,16 +586,20 @@
       "seasonal": "Vacunación de temporada"
     },
     "typeLegend": "Tipo de cita",
-    "title": "Citas",
-    "none": "No hay citas próximas.",
     "add": "Agregar una cita",
-    "remove": "Quitar",
-    "removeLabel": "Quitar cita: {type}, {date}",
     "option": "{date} · {type}",
     "selectLabel": "Cita",
     "errors": {
       "typeRequired": "Elija el tipo de cita."
-    }
+    },
+    "edit": "Editar",
+    "editLabel": "Editar cita: {type}, {date}",
+    "editTitle": "Editar la cita",
+    "delete": "Eliminar la cita",
+    "deleteConfirm": "¿Eliminar esta cita? No se puede deshacer.",
+    "deleteYes": "Eliminar",
+    "keep": "Conservarla",
+    "deleted": "Cita eliminada: {type}, {date}."
   },
   "visitPrep": {
     "title": "Preparar consulta",
@@ -643,7 +647,7 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "dueAtCheckup": "Probablemente le tocarán en esta consulta de control",
-    "dueAtSeasonal": "Vacunas de temporada en esta visita",
+    "dueAtSeasonal": "Probablemente le tocarán en esta visita",
     "nothingSeasonal": "No le toca ninguna vacuna de temporada para esa fecha."
   },
   "editChild": {

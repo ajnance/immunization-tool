@@ -63,7 +63,8 @@ function VisitPrep({ child }: { child: SetUpChild }) {
   const { children } = useSelectedChild();
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState<{ text: string; n: number } | null>(null);
-  const [addingAppt, setAddingAppt] = useState(false);
+  // The appointment form: 'new' (Add appointment +) or the appointment being edited.
+  const [apptForm, setApptForm] = useState<'new' | Appointment | null>(null);
   const appointments = upcomingAppointments(child);
   const [apptId, setApptId] = useState<string | undefined>(appointments[0]?.id);
   const gate = useGate([recordQ, questionsQ], !record || !questions || !sched);
@@ -115,7 +116,11 @@ function VisitPrep({ child }: { child: SetUpChild }) {
         onChange={setApptId}
         onAdd={() => {
           setSaved(null);
-          setAddingAppt(true);
+          setApptForm('new');
+        }}
+        onEdit={(a) => {
+          setSaved(null);
+          setApptForm(a);
         }}
       />
 
@@ -185,12 +190,13 @@ function VisitPrep({ child }: { child: SetUpChild }) {
           }}
         />
       )}
-      {addingAppt && (
+      {apptForm && (
         <AppointmentDialog
           kids={[child]}
-          onClose={() => setAddingAppt(false)}
+          editing={apptForm === 'new' ? undefined : apptForm}
+          onClose={() => setApptForm(null)}
           onSaved={(_, msg) => {
-            setAddingAppt(false);
+            setApptForm(null);
             setSaved((p) => ({ text: msg, n: (p?.n ?? 0) + 1 }));
           }}
         />
@@ -263,10 +269,12 @@ function VisitPrep({ child }: { child: SetUpChild }) {
 
 /**
  * The appointment Visit Prep is for: a dropdown of upcoming appointments (date · Checkup / Seasonal vaccination),
- * soonest first, and "Add appointment +" (Home's popup, this child only). Appointments are removed on the child page.
+ * soonest first, "Add appointment +" (Home's popup, this child only) and Edit (the same popup filled in for the
+ * picked appointment, with Delete).
  */
-function AppointmentPicker(props: { appointments: Appointment[]; value?: string; onChange(id: string): void; onAdd(): void }) {
-  const { appointments, value, onChange, onAdd } = props;
+function AppointmentPicker(props: { appointments: Appointment[]; value?: string; onChange(id: string): void; onAdd(): void; onEdit(a: Appointment): void }) {
+  const { appointments, value, onChange, onAdd, onEdit } = props;
+  const picked = appointments.find((a) => a.id === value);
   const t = useTranslations('visitPrep');
   const tAppt = useTranslations('appointments');
   const text = useScheduleText();
@@ -287,13 +295,26 @@ function AppointmentPicker(props: { appointments: Appointment[]; value?: string;
           <label htmlFor={`${uid}-select`} className="visually-hidden">
             {tAppt('selectLabel')}
           </label>
-          <Select id={`${uid}-select`} value={value} onChange={(e) => onChange(e.target.value)}>
-            {appointments.map((a) => (
-              <option key={a.id} value={a.id}>
-                {tAppt('option', { date: text.date(a.date), type: tAppt(`type.${a.type}`) })}
-              </option>
-            ))}
-          </Select>
+          <div className={s.apptPick}>
+            <Select id={`${uid}-select`} value={value} onChange={(e) => onChange(e.target.value)}>
+              {appointments.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {tAppt('option', { date: text.date(a.date), type: tAppt(`type.${a.type}`) })}
+                </option>
+              ))}
+            </Select>
+            {picked && (
+              <Button
+                type="button"
+                className="no-print"
+                aria-haspopup="dialog"
+                aria-label={tAppt('editLabel', { type: tAppt(`type.${picked.type}`), date: text.date(picked.date) })}
+                onClick={() => onEdit(picked)}
+              >
+                {tAppt('edit')}
+              </Button>
+            )}
+          </div>
         </FormField>
       ) : (
         <p className={s.muted}>{t('noAppointment')}</p>

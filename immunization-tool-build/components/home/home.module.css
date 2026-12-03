@@ -179,3 +179,22 @@
   padding: 0;
   font-weight: 700;
 }
+
+/* Edit appointment: "Delete appointment?" asked in place, like Edit entry's delete. */
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.confirmBox p {
+  margin: 0;
+  font-weight: 600;
+}
+.confirmButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

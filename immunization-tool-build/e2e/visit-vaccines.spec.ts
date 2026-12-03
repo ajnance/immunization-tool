@@ -221,7 +221,7 @@ test('Visit Prep: pick an appointment, see the vaccines for its type, add / edit
   await expect(checkup).not.toContainText('Influenza (flu)'); // flu is for seasonal visits
 
   await picker.selectOption({ index: 1 });
-  const seasonal = page.getByRole('region', { name: 'Seasonal vaccines at this visit' });
+  const seasonal = page.getByRole('region', { name: 'Likely due at this visit' });
   await expect(seasonal).toContainText('Influenza (flu)');
   await expect(seasonal).not.toContainText('Hepatitis B');
 
@@ -236,6 +236,27 @@ test('Visit Prep: pick an appointment, see the vaccines for its type, add / edit
   await apptDialog.getByRole('button', { name: 'Save' }).click();
   await expect(apptDialog).toHaveCount(0);
   await expect(picker.locator('option')).toHaveCount(3);
+
+  // Edit: the same popup, filled in for the picked appointment (no child choice); saved in place.
+  await picker.selectOption({ index: 0 });
+  await appt.getByRole('button', { name: `Edit appointment: Checkup, ${short(inDays(9))}` }).click();
+  await expect(apptDialog.getByRole('heading', { name: 'Edit appointment' })).toBeVisible();
+  await expect(apptDialog.getByRole('radio', { name: 'Checkup' })).toBeChecked();
+  await expect(apptDialog.getByRole('group', { name: 'Which children is the appointment for?' })).toHaveCount(0);
+  await apptDialog.getByRole('radio', { name: 'Seasonal vaccination' }).check();
+  await apptDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(apptDialog).toHaveCount(0);
+  await expect(picker.locator('option').first()).toHaveText(`${short(inDays(9))} · Seasonal vaccination`);
+
+  // Delete: asks first; Keep it backs out, Delete removes it from the dropdown.
+  await appt.getByRole('button', { name: /^Edit appointment/ }).click();
+  await apptDialog.getByRole('button', { name: 'Delete appointment' }).click();
+  await apptDialog.getByRole('button', { name: 'Keep it' }).click();
+  await apptDialog.getByRole('button', { name: 'Delete appointment' }).click();
+  await apptDialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(apptDialog).toHaveCount(0);
+  await expect(page.getByText(`Appointment deleted: Seasonal vaccination, ${short(inDays(9))}.`)).toBeVisible();
+  await expect(picker.locator('option')).toHaveCount(2);
 
   // Pediatrician: the number is the call link; no Call button. Print just says "Print".
   const ped = page.getByRole('region', { name: 'Pediatrician' });

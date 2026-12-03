@@ -586,16 +586,20 @@
       "seasonal": "Seasonal vaccination"
     },
     "typeLegend": "Type of appointment",
-    "title": "Appointments",
-    "none": "No upcoming appointments.",
     "add": "Add appointment",
-    "remove": "Remove",
-    "removeLabel": "Remove appointment: {type}, {date}",
     "option": "{date} · {type}",
     "selectLabel": "Appointment",
     "errors": {
       "typeRequired": "Choose the type of appointment."
-    }
+    },
+    "edit": "Edit",
+    "editLabel": "Edit appointment: {type}, {date}",
+    "editTitle": "Edit appointment",
+    "delete": "Delete appointment",
+    "deleteConfirm": "Delete this appointment? This can't be undone.",
+    "deleteYes": "Delete",
+    "keep": "Keep it",
+    "deleted": "Appointment deleted: {type}, {date}."
   },
   "visitPrep": {
     "title": "Visit Prep",
@@ -643,7 +647,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "dueAtCheckup": "Likely due at this checkup",
-    "dueAtSeasonal": "Seasonal vaccines at this visit",
+    "dueAtSeasonal": "Likely due at this visit",
     "nothingSeasonal": "No seasonal vaccines are due by then."
   },
   "editChild": {
