@@ -142,7 +142,7 @@ function seedChild(
     pediatrician: fc.pediatrician ?? undefined,
     recordsFromAbroad: fc.recordsFromAbroad,
     priorReactions: (es && fc.priorReactionsEs) || fc.priorReactions,
-    nextAppointment: fc.nextAppointment ? addDays(today, fc.nextAppointment.daysFromToday) : undefined,
+    appointments: fc.appointments?.map((a) => ({ id: newId(), date: addDays(today, a.daysFromToday), type: a.type })),
     createdAt: stamp,
     updatedAt: stamp,
   });

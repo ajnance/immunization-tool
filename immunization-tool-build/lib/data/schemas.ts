@@ -9,6 +9,9 @@ export const ageSchema = z.object({
 
 const ageWindowSchema = z.object({ start: ageSchema, end: ageSchema });
 
+/** Kinds of appointment a caregiver can set (Visit Prep shows the vaccines offered at each). */
+export const appointmentTypeSchema = z.enum(['checkup', 'seasonal']);
+
 const localizedText = z.object({ en: z.string().min(1), es: z.string().min(1) });
 
 // ---------- data/schedule/aap-2026.json ----------
@@ -91,9 +94,11 @@ export const scheduleDataSchema = z.object({
       season: z.object({ startMonth: z.number().int().min(1).max(12), endMonth: z.number().int().min(1).max(12) }).optional(),
       rule: z.string(),
       overdue: z.string(),
+      /** Appointment types this vaccine is offered at (series are always checkups). */
+      appointmentTypes: z.array(appointmentTypeSchema).min(1),
     }),
   ),
-  conditional: z.array(z.object({ vaccineId: z.string(), rule: z.string(), appShows: z.string() })),
+  conditional: z.array(z.object({ vaccineId: z.string(), rule: z.string(), appShows: z.string(), appointmentTypes: z.array(appointmentTypeSchema).min(1) })),
 });
 
 // ---------- data/vaccines/catalog.json ----------
@@ -135,7 +140,7 @@ export const fixtureChildSchema = z.object({
   priorReactionsEs: z.string().optional(),
   recordsFromAbroad: z.boolean().optional(),
   medicalConditions: z.string().optional(),
-  nextAppointment: z.object({ daysFromToday: z.number().int() }).optional(),
+  appointments: z.array(z.object({ daysFromToday: z.number().int(), type: appointmentTypeSchema })).optional(),
   doses: z
     .array(
       z.object({

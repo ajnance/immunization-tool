@@ -1,6 +1,7 @@
 // Shapes the HealthyChildren.org account API returns and accepts (SPEC.md §5, §5a).
 // Shared by the API client, the MSW mock and (later) forms.
 import { z } from 'zod';
+import { appointmentTypeSchema } from '@/lib/data/schemas';
 
 export const localeSchema = z.enum(['en', 'es']);
 
@@ -22,6 +23,17 @@ export const pediatricianSchema = z.object({
   phone: z.string().optional(),
   practice: z.string().optional(),
 });
+
+export { appointmentTypeSchema };
+export type AppointmentType = z.infer<typeof appointmentTypeSchema>;
+
+/** A caregiver-entered appointment: a date (with a day) and whether it's a checkup or a seasonal vaccination visit. */
+export const appointmentSchema = z.object({
+  id: z.string(),
+  date: isoDate,
+  type: appointmentTypeSchema,
+});
+export type Appointment = z.infer<typeof appointmentSchema>;
 
 // Children are created set up in 1b (name + date of birth). The schema still
 // allows a draft (setupComplete: false, no DOB) for API compatibility.
@@ -50,7 +62,8 @@ const childFields = z.object({
   /** Guide cards on the child page (2) the caregiver closed: guide slugs. A closed card isn't shown again. */
   dismissedGuides: z.array(z.string()).optional(),
   priorReactions: z.string().optional(),
-  nextAppointment: isoDate.optional(),
+  /** Appointments the caregiver set (Home's Appointment popup, the child page, Visit Prep), in no particular order. */
+  appointments: z.array(appointmentSchema).optional(),
   ...timestamps,
 });
 

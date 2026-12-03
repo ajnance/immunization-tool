@@ -54,32 +54,36 @@ test('Add Record: choose the child, then the record page opens for that child; t
   await expect(currentChild(page, 'Ava')).toBeVisible();
 });
 
-test('Appointment: child + date saved in the popup, saved as that child’s next appointment', async ({ page }) => {
+test('Appointment: child, type + date saved in the popup, added to that child’s appointments', async ({ page }) => {
   await page.getByRole('button', { name: 'Appointment' }).click();
-  const d = dialog(page, 'Next appointment');
+  const d = dialog(page, 'Add an appointment');
   await expect(d.getByRole('button', { name: 'Cancel' })).toBeVisible();
-  // Both fields are required.
+  // All three are required.
   await d.getByRole('button', { name: 'Save' }).click();
   await expect(d.getByText('Choose at least one child.')).toBeVisible();
+  await expect(d.getByText('Choose the type of appointment.')).toBeVisible();
   await expect(d.getByText('Enter the month, day and year.')).toBeVisible();
 
-  // Checkboxes, not radios.
-  await expect(d.getByRole('radio')).toHaveCount(0);
+  // Children are checkboxes; the type is a radio choice.
+  await expect(d.getByRole('radio')).toHaveCount(2);
   await d.getByRole('checkbox', { name: 'Leo' }).check();
+  await d.getByRole('radio', { name: 'Seasonal vaccination' }).check();
   await fillDate(page, 'Appointment date', { month: 'March', day: '9', year: nextYear() });
   await d.getByRole('button', { name: 'Save' }).click();
   await expect(d).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/); // no redirect
-  await expect(page.getByRole('status').filter({ hasText: 'Next appointment for Leo' })).toContainText(`Mar 9, ${nextYear()}`);
+  await expect(page.getByRole('status').filter({ hasText: 'Seasonal vaccination appointment for Leo' })).toContainText(`Mar 9, ${nextYear()}`);
 
-  // Saved as Leo's next appointment (shown in his Visit Prep).
-  await openVisitPrep(page, 'Leo');
-  await expect(page.getByRole('region', { name: 'Next appointment' }).filter({ visible: true })).toContainText(`Mar 9, ${nextYear()}`);
+  // Listed on Leo's Overview, labeled with its type.
+  await page.getByRole('link', { name: 'Leo', exact: true }).click();
+  const list = page.getByRole('region', { name: 'Appointments' }).filter({ visible: true });
+  await expect(list).toContainText(`Mar 9, ${nextYear()}`);
+  await expect(list).toContainText('Seasonal vaccination');
 });
 
 test('Appointment: several children, or All children, share one appointment', async ({ page }) => {
   await page.getByRole('button', { name: 'Appointment' }).click();
-  const d = dialog(page, 'Next appointment');
+  const d = dialog(page, 'Add an appointment');
   const all = d.getByRole('checkbox', { name: 'All children' });
   await all.check();
   for (const name of ['Maya', 'Leo', 'Ava', 'Sofía', 'Noah']) await expect(d.getByRole('checkbox', { name })).toBeChecked();
@@ -88,25 +92,31 @@ test('Appointment: several children, or All children, share one appointment', as
   await expect(all).not.toBeChecked();
   await d.getByRole('checkbox', { name: 'Sofía' }).uncheck();
   await d.getByRole('checkbox', { name: 'Noah' }).uncheck();
+  await d.getByRole('radio', { name: 'Checkup' }).check();
   await fillDate(page, 'Appointment date', { month: 'April', day: '2', year: nextYear() });
   await d.getByRole('button', { name: 'Save' }).click();
   await expect(d).toHaveCount(0);
-  await expect(page.getByRole('status').filter({ hasText: 'Next appointment for Maya and Leo' })).toContainText(`Apr 2, ${nextYear()}`);
+  await expect(page.getByRole('status').filter({ hasText: 'Checkup appointment for Maya and Leo' })).toContainText(`Apr 2, ${nextYear()}`);
 
   const appts = await page.evaluate(async () =>
     Object.fromEntries(
-      ((await (await fetch('/api/children')).json()) as Array<{ name: string; nextAppointment?: string }>).map((c) => [c.name, c.nextAppointment]),
+      ((await (await fetch('/api/children')).json()) as Array<{ name: string; appointments?: Array<{ date: string; type: string }> }>).map((c) => [
+        c.name,
+        (c.appointments ?? []).map((a) => `${a.date} ${a.type}`),
+      ]),
     ),
   );
-  expect(appts['Maya']).toBe(`${nextYear()}-04-02`);
-  expect(appts['Leo']).toBe(`${nextYear()}-04-02`);
-  expect(appts['Ava']).not.toBe(`${nextYear()}-04-02`);
-  expect(appts['Sofía']).not.toBe(`${nextYear()}-04-02`);
+  const added = `${nextYear()}-04-02 checkup`;
+  expect(appts['Maya']).toContain(added);
+  expect(appts['Maya']).toHaveLength(3); // added to her two sample appointments
+  expect(appts['Leo']).toEqual([added]);
+  expect(appts['Ava']).not.toContain(added);
+  expect(appts['Sofía']).not.toContain(added);
 });
 
 test('Appointment: Cancel and Escape close without saving', async ({ page }) => {
   await page.getByRole('button', { name: 'Appointment' }).click();
-  const d = dialog(page, 'Next appointment');
+  const d = dialog(page, 'Add an appointment');
   await d.getByRole('checkbox', { name: 'Maya' }).check();
   await d.getByRole('button', { name: 'Cancel' }).click();
   await expect(d).toHaveCount(0);

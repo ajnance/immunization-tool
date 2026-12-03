@@ -19,7 +19,10 @@ describe('mock API', () => {
     const maya = kids[0];
     // ageToday: 6 months + 5 days
     expect(maya.dateOfBirth).toBe(addDays(addAge(todayISO(), { value: 6, unit: 'months' }, -1), -5));
-    expect(maya.nextAppointment).toBe(addDays(todayISO(), 9));
+    expect(maya.appointments?.map((a) => [a.date, a.type])).toEqual([
+      [addDays(todayISO(), 9), 'checkup'],
+      [addDays(todayISO(), 23), 'seasonal'],
+    ]);
   });
 
   it("returns a child's record and links Sofía's not-sure question to her MMR dose", async () => {

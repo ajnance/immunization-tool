@@ -61,6 +61,10 @@ The order the engine checks them in: received → exempt → needsInfo → notGi
 
 Flu, COVID-19, RSV antibody, MenB, dengue and mpox never make a child overdue and never change the child's overall status. They're reported separately (`seasonal` in the engine's output) with these states: `dueThisSeason`, `received`, `outOfSeason`, `notYetEligible`, `askPediatrician`. **In app.**
 
+### Appointment types (Visit Prep)
+
+Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the vaccines offered at the picked appointment (`vaccinesForAppointment` in the engine, computed at the appointment date): routine series doses due or overdue then go with checkups; annual and conditional vaccines list their types in `appointmentTypes` in `data/schedule/`: flu and the RSV antibody at seasonal visits only; COVID-19, MenB, dengue and mpox at both, since they can be given any time of year. Seasonal vaccines show only while `dueThisSeason`. **App rule.**
+
 ---
 
 ## 2. Routine series
@@ -300,3 +304,4 @@ These are never due or overdue in the app. **In app.**
 16. A dose at a single age is overdue 1 month after that age.
 17. HepA dose 1 and dose 2 windows.
 18. Flu season months (August–May).
+18a. Which vaccines go with checkups and which with seasonal vaccination visits (`appointmentTypes`).

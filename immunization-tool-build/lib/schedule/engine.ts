@@ -423,3 +423,28 @@ export function dosesDueAt(input: Omit<ScheduleInput, 'today'>, date: string): D
     .series.flatMap((s) => s.doses)
     .filter((d) => d.state === 'dueNow' || d.state === 'overdue');
 }
+
+export type AppointmentType = 'checkup' | 'seasonal';
+
+/** Appointment types a vaccine is offered at: series are given at checkups; annual and conditional vaccines say in the data. */
+export function appointmentTypesFor(schedule: ScheduleInput['schedule'], vaccineId: string): AppointmentType[] {
+  const extra = [...schedule.annual, ...schedule.conditional].find((a) => a.vaccineId === vaccineId);
+  return extra ? extra.appointmentTypes : ['checkup'];
+}
+
+/**
+ * Vaccines likely offered at an appointment on `date` (Visit Prep): series doses due or overdue then (checkups only),
+ * plus seasonal vaccines due that season that are offered at this type of appointment. Without a type, everything.
+ */
+export function vaccinesForAppointment(
+  input: Omit<ScheduleInput, 'today'>,
+  date: string,
+  type?: AppointmentType,
+): { doses: DoseState[]; seasonal: SeasonalState[] } {
+  const at = computeChildSchedule({ ...input, today: date });
+  const offered = (vaccineId: string) => !type || appointmentTypesFor(input.schedule, vaccineId).includes(type);
+  return {
+    doses: at.series.flatMap((s) => s.doses).filter((d) => (d.state === 'dueNow' || d.state === 'overdue') && offered(d.vaccineId)),
+    seasonal: at.seasonal.filter((x) => x.state === 'dueThisSeason' && offered(x.vaccineId)),
+  };
+}

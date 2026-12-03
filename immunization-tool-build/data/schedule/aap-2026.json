@@ -15,7 +15,8 @@
     "noRestart": "A vaccine series does not need to be restarted, regardless of the time that has elapsed between doses (Table 2).",
     "catchUpThrough": "catchUpThrough is the last age for which Table 1 shows a catch-up (purple) bar. Past it, the dose is no longer recommended and is not shown as overdue.",
     "relativeDoses": "Some doses are timed from the previous dose (windowRelativeToPrevious). Compute the window from the actual date of the previous received dose; overdue starts at overdueRelativeToPrevious. If the previous dose isn't recorded, show the dose as upcoming with no date.",
-    "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. Past DTaP's Tdap/Td catch-up (olderChildren), missing DTaP doses beyond those needed are not needed. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity)."
+    "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. Past DTaP's Tdap/Td catch-up (olderChildren), missing DTaP doses beyond those needed are not needed. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity).",
+    "appointmentTypes": "Visit Prep: AAP schedule series are given at checkups. Annual and conditional vaccines list the appointment types they're offered at (appointmentTypes): flu and the RSV antibody at seasonal vaccination visits; COVID-19, MenB, dengue and mpox at either, since they can be given any time of year. CLINICAL REVIEW NEEDED."
   },
   "series": [
     {
@@ -1011,7 +1012,8 @@
         "endMonth": 5
       },
       "rule": "Every year from 6 months. Children 6 months–8 years who have had fewer than 2 flu doses before July 1 of the season (or unknown history) need 2 doses at least 4 weeks apart; everyone else needs 1 dose.",
-      "overdue": "Never shown as overdue; shown as 'Due this season' during the season."
+      "overdue": "Never shown as overdue; shown as 'Due this season' during the season.",
+      "appointmentTypes": ["seasonal"]
     },
     {
       "vaccineId": "covid19",
@@ -1024,29 +1026,34 @@
         "unit": "months"
       },
       "rule": "1 or more doses of the 2026–2027 vaccine for ages 6–23 months. Ages 2–18: for certain high-risk groups and for those who want protection (see Notes).",
-      "overdue": "Never shown as overdue."
+      "overdue": "Never shown as overdue.",
+      "appointmentTypes": ["checkup", "seasonal"]
     }
   ],
   "conditional": [
     {
       "vaccineId": "rsv-mab",
       "rule": "1 dose during RSV season for infants under 8 months, depending on the pregnant parent's RSV vaccination status; 1 dose of nirsevimab in a second season (8–19 months) for certain high-risk children.",
-      "appShows": "A prompt to ask the pediatrician, never a due/overdue status."
+      "appShows": "A prompt to ask the pediatrician, never a due/overdue status.",
+      "appointmentTypes": ["seasonal"]
     },
     {
       "vaccineId": "menb",
       "rule": "Ages 16–18 years based on shared clinical decision-making; certain high-risk groups from age 10.",
-      "appShows": "'Talk with your pediatrician' at 16, never overdue."
+      "appShows": "'Talk with your pediatrician' at 16, never overdue.",
+      "appointmentTypes": ["checkup", "seasonal"]
     },
     {
       "vaccineId": "dengue",
       "rule": "Ages 9–16 living in areas with endemic dengue with lab-confirmed prior infection.",
-      "appShows": "Not shown unless added as a dose."
+      "appShows": "Not shown unless added as a dose.",
+      "appointmentTypes": ["checkup", "seasonal"]
     },
     {
       "vaccineId": "mpox",
       "rule": "Certain high-risk adolescents.",
-      "appShows": "Not shown unless added as a dose."
+      "appShows": "Not shown unless added as a dose.",
+      "appointmentTypes": ["checkup", "seasonal"]
     }
   ]
 }

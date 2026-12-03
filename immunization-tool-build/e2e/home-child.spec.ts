@@ -242,10 +242,10 @@ test('child page: other vaccines, about and this season (Sofía)', async ({ page
   await expect(other).toContainText('Mexico');
   await expect(other).not.toContainText('confirmed'); // no pediatrician-confirmation chip
 
-  // The child page has no pediatrician, questions or appointment sections (they're in Visit Prep).
+  // The child page has no pediatrician or questions sections (they're in Visit Prep); appointments are listed.
   await expect(page.getByRole('region', { name: 'Pediatrician', exact: true })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Questions for the pediatrician' })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Next appointment' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Appointments' }).filter({ visible: true })).toBeVisible();
   // Seasonal vaccines are listed apart and never overdue.
   await expect(page.getByRole('region', { name: 'This season' })).toContainText('Influenza (flu)');
 });

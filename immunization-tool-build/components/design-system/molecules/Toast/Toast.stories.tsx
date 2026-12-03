@@ -25,7 +25,7 @@ export const WithLink: Story = {
   args: {
     children: (
       <>
-        Next appointment for Maya: Dec 10, 2026. <TextLink href="#">See schedule</TextLink>
+        Checkup appointment for Maya: Dec 10, 2026. <TextLink href="#">See schedule</TextLink>
       </>
     ),
   },

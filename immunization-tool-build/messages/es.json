@@ -280,11 +280,11 @@
       "saving": "Guardando…",
       "recordTitle": "Agregar a un registro",
       "recordPrompt": "¿Para qué niño es este registro?",
-      "appointmentTitle": "Próxima cita",
+      "appointmentTitle": "Agregar una cita",
       "appointmentChildren": "¿Para qué niños es la cita?",
       "allChildren": "Todos los niños",
       "appointmentDate": "Fecha de la cita",
-      "appointmentSaved": "Próxima cita de {name}: {date}.",
+      "appointmentSaved": "Cita ({type}) para {name}: {date}.",
       "questionTitle": "Agregar una pregunta",
       "questionChild": "¿Para qué niño es esta pregunta?",
       "vaccine": "Vacuna (opcional)",
@@ -580,23 +580,36 @@
     "recordVaccine": "Agregar registro",
     "addQuestion": "Agregar una pregunta"
   },
+  "appointments": {
+    "type": {
+      "checkup": "Consulta de control",
+      "seasonal": "Vacunación de temporada"
+    },
+    "typeLegend": "Tipo de cita",
+    "title": "Citas",
+    "none": "No hay citas próximas.",
+    "add": "Agregar una cita",
+    "remove": "Quitar",
+    "removeLabel": "Quitar cita: {type}, {date}",
+    "option": "{date} · {type}",
+    "selectLabel": "Cita",
+    "errors": {
+      "typeRequired": "Elija el tipo de cita."
+    }
+  },
   "visitPrep": {
     "title": "Preparar consulta",
     "noChild": "Agregue un niño para preparar una consulta.",
     "addChild": "Agregar un niño",
     "print": "Imprimir",
     "printHeading": "Preparar consulta de {name}",
-    "appointmentTitle": "Próxima cita",
-    "noAppointment": "Todavía no se ha fijado",
-    "setDate": "Fijar fecha",
-    "change": "Cambiar",
-    "appointmentDate": "Fecha de la cita",
+    "appointmentTitle": "Cita",
+    "noAppointment": "No hay citas próximas, así que se muestra lo que le toca ahora.",
     "errors": {
       "dateRequired": "Escriba el mes, el día y el año.",
       "dateInvalid": "Escriba una fecha válida.",
       "inPast": "Elija hoy o una fecha posterior."
     },
-    "dueAtVisit": "Probablemente le tocarán en esta visita",
     "dueNow": "Le tocan ahora",
     "nothingDue": "No le toca nada para esa fecha.",
     "questionsTitle": "Preguntas y notas",
@@ -628,7 +641,10 @@
     "noPediatrician": "Todavía no ha agregado un pediatra.",
     "addPediatrician": "Agregar uno",
     "cancel": "Cancelar",
-    "save": "Guardar"
+    "save": "Guardar",
+    "dueAtCheckup": "Probablemente le tocarán en esta consulta de control",
+    "dueAtSeasonal": "Vacunas de temporada en esta visita",
+    "nothingSeasonal": "No le toca ninguna vacuna de temporada para esa fecha."
   },
   "editChild": {
     "title": "Editar el perfil de {name}",

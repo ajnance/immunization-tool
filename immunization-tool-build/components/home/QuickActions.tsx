@@ -1,5 +1,6 @@
 'use client';
 // Home quick actions: Record, Appointment and Question, each opening a popup.
+// Appointment adds a checkup or seasonal vaccination appointment (not a single "next appointment").
 // Record picks the child, then goes to Add to record (4a) for that child.
 // Appointment and Question are saved right in the popup (no redirect) to the
 // child's account data, so they show on that child's schedule page (2) and in
@@ -15,9 +16,9 @@ import { Dialog as Modal } from '@/components/design-system/organisms/Dialog';
 import { Toast } from '@/components/design-system/molecules/Toast';
 import { ApiError } from '@/lib/api/client';
 import { useCreateQuestion, useUpdateChild } from '@/lib/api/hooks';
-import type { SetUpChild } from '@/lib/api/schemas';
+import type { AppointmentType, SetUpChild } from '@/lib/api/schemas';
 import { catalog } from '@/lib/data';
-import { checkDateInput, compareISO, emptyDateInput, isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
+import { checkDateInput, compareISO, emptyDateInput, todayISO, type DateInput } from '@/lib/dates';
 import s from './home.module.css';
 import { Button } from '@/components/design-system/atoms/Button';
 import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
@@ -200,11 +201,22 @@ function Buttons({ busy, onCancel }: { busy: boolean; onCancel(): void }) {
   );
 }
 
-const upcoming = (iso?: string) => (iso && compareISO(iso, todayISO()) >= 0 ? iso : undefined);
-
-/** Appointment: one or more children (or all) + month / day / year of the next appointment, saved to each child in place. */
-function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onClose(): void; onSaved(child: SetUpChild | undefined, text: string): void }) {
+/**
+ * Appointment: one or more children (or all), the type (checkup or seasonal vaccination) and month / day / year;
+ * added to each picked child's appointments in place. Also opened from the child page (2) and Visit Prep (5) with
+ * just that child.
+ */
+export function AppointmentDialog({
+  kids,
+  onClose,
+  onSaved,
+}: {
+  kids: SetUpChild[];
+  onClose(): void;
+  onSaved(child: SetUpChild | undefined, text: string): void;
+}) {
   const t = useTranslations('home.quick');
+  const tAppt = useTranslations('appointments');
   const tVisit = useTranslations('visitPrep');
   const tErr = useTranslations('errors');
   const text = useScheduleText();
@@ -213,27 +225,17 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
   const uid = useId();
   const [childIds, setChildIds] = useState<string[]>(kids.length === 1 ? [kids[0].id] : []);
   const chosen = kids.filter((c) => childIds.includes(c.id));
-  const [date, setDate] = useState<DateInput>(() => {
-    const iso = upcoming(kids.length === 1 ? kids[0].nextAppointment : undefined);
-    return iso ? isoToDateInput(iso) : emptyDateInput;
-  });
-  const [errors, setErrors] = useState<{ child?: string; date?: string }>({});
+  const [type, setType] = useState<AppointmentType | ''>('');
+  const [date, setDate] = useState<DateInput>(emptyDateInput);
+  const [errors, setErrors] = useState<{ child?: string; type?: string; date?: string }>({});
   const childRef = useRef<HTMLInputElement>(null);
+  const typeRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLSelectElement | HTMLInputElement>(null);
-
-  function pick(ids: string[]) {
-    setChildIds(ids);
-    setErrors((e) => ({ ...e, child: undefined }));
-    // With just one child picked and no date typed yet, start from their next appointment.
-    if (ids.length === 1 && checkDateInput(date).kind === 'empty') {
-      const iso = upcoming(kids.find((c) => c.id === ids[0])?.nextAppointment);
-      if (iso) setDate(isoToDateInput(iso));
-    }
-  }
 
   function submit() {
     const next: typeof errors = {};
     if (!chosen.length) next.child = t('errors.childrenRequired');
+    if (!type) next.type = tAppt('errors.typeRequired');
     const c = checkDateInput(date);
     let iso: string | undefined;
     if (c.kind === 'empty' || c.kind === 'incomplete') next.date = tVisit('errors.dateRequired');
@@ -241,15 +243,19 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
     else if (compareISO(c.iso, todayISO()) < 0) next.date = tVisit('errors.inPast');
     else iso = c.iso;
     setErrors(next);
-    if (!chosen.length || !iso) {
-      (next.child ? childRef : dateRef).current?.focus();
+    if (!chosen.length || !type || !iso) {
+      (next.child ? childRef : next.type ? typeRef : dateRef).current?.focus();
       return;
     }
     const when = iso;
+    const kind = type;
     // One save per child (each has its own version); stops at the first failure.
     (async () => {
       try {
-        for (const c of chosen) await update.mutateAsync({ id: c.id, patch: { nextAppointment: when, updatedAt: c.updatedAt } });
+        for (const c of chosen) {
+          const appointments = [...(c.appointments ?? []), { id: crypto.randomUUID(), date: when, type: kind }];
+          await update.mutateAsync({ id: c.id, patch: { appointments, updatedAt: c.updatedAt } });
+        }
       } catch {
         return; // update.isError shows the message
       }
@@ -257,7 +263,7 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
         chosen.map((c) => c.name),
         { type: 'conjunction' },
       );
-      onSaved(chosen.length === 1 ? chosen[0] : undefined, t('appointmentSaved', { name: names, date: text.date(when) }));
+      onSaved(chosen.length === 1 ? chosen[0] : undefined, t('appointmentSaved', { type: tAppt(`type.${kind}`), name: names, date: text.date(when) }));
     })();
   }
 
@@ -273,7 +279,41 @@ function AppointmentDialog({ kids, onClose, onSaved }: { kids: SetUpChild[]; onC
       }}
       footer={<Buttons busy={update.isPending} onCancel={onClose} />}
     >
-      <ChildrenChoice legend={t('appointmentChildren')} kids={kids} value={childIds} onChange={pick} error={errors.child} firstRef={childRef} />
+      <ChildrenChoice
+        legend={t('appointmentChildren')}
+        kids={kids}
+        value={childIds}
+        onChange={(ids) => {
+          setChildIds(ids);
+          setErrors((e) => ({ ...e, child: undefined }));
+        }}
+        error={errors.child}
+        firstRef={childRef}
+      />
+      <ChoiceGroup
+        legend={tAppt('typeLegend')}
+        layout="wrap"
+        error={errors.type}
+        errorId={`${uid}-type-err`}
+        aria-describedby={errors.type ? `${uid}-type-err` : undefined}
+      >
+        {(['checkup', 'seasonal'] as const).map((k, i) => (
+          <Choice
+            key={k}
+            ref={i === 0 ? typeRef : undefined}
+            type="radio"
+            shape="pill"
+            name={`${uid}-type`}
+            value={k}
+            label={tAppt(`type.${k}`)}
+            checked={type === k}
+            onChange={() => {
+              setType(k);
+              setErrors((e) => ({ ...e, type: undefined }));
+            }}
+          />
+        ))}
+      </ChoiceGroup>
       <div>
         <DateFields
           legend={t('appointmentDate')}

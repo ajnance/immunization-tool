@@ -4,7 +4,17 @@ import { describe, expect, it } from 'vitest';
 import type { CustomVaccineEntry, DoseRecord, DoseStatus, Exemption } from '@/lib/api/schemas';
 import { schedule } from '@/lib/data';
 import { addAge, addDays } from '@/lib/dates';
-import { blockingIssues, canBeNotNeeded, checkDoseDate, computeChildSchedule, dosesDueAt, type ChildSchedule, type ScheduleInput } from '@/lib/schedule';
+import {
+  appointmentTypesFor,
+  blockingIssues,
+  canBeNotNeeded,
+  checkDoseDate,
+  computeChildSchedule,
+  dosesDueAt,
+  type ChildSchedule,
+  type ScheduleInput,
+  vaccinesForAppointment,
+} from '@/lib/schedule';
 import { seedDb } from '@/mocks/db';
 
 const stamp = '2026-01-01T00:00:00.000Z';
@@ -544,6 +554,39 @@ describe('due soon and due at a date', () => {
     const ids = due.map((d) => `${d.vaccineId}${d.doseNumber}`);
     expect(ids).toEqual(expect.arrayContaining(['dtap1', 'hib1', 'pcv1', 'ipv1', 'rotavirus1']));
     expect(ids).not.toContain('hepb3');
+  });
+});
+
+describe('vaccines for an appointment type (Visit Prep)', () => {
+  // 16 months during flu season: 12–15 month doses due; flu and COVID-19 due this season.
+  const input = { child: { dateOfBirth: '2025-06-15', createdAt: stamp }, doses: [], exemptions: [], schedule };
+  const date = '2026-10-20';
+  const ids = (r: { doses: { vaccineId: string }[]; seasonal: { vaccineId: string }[] }) => [
+    ...new Set([...r.doses.map((d) => d.vaccineId), ...r.seasonal.map((x) => x.vaccineId)]),
+  ];
+
+  it('a checkup shows schedule doses and any-time vaccines (COVID-19), not flu', () => {
+    const r = vaccinesForAppointment(input, date, 'checkup');
+    expect(r.doses.length).toBeGreaterThan(0);
+    expect(ids(r)).toContain('covid19');
+    expect(ids(r)).not.toContain('influenza');
+  });
+
+  it('a seasonal vaccination visit shows only seasonal vaccines (flu, COVID-19)', () => {
+    const r = vaccinesForAppointment(input, date, 'seasonal');
+    expect(r.doses).toEqual([]);
+    expect(ids(r).sort()).toEqual(['covid19', 'influenza']);
+  });
+
+  it('with no type, shows everything due then', () => {
+    const r = vaccinesForAppointment(input, date);
+    expect(ids(r)).toEqual(expect.arrayContaining(['influenza', 'covid19', 'mmr']));
+  });
+
+  it('reads appointment types from the schedule data (series are checkups)', () => {
+    expect(appointmentTypesFor(schedule, 'mmr')).toEqual(['checkup']);
+    expect(appointmentTypesFor(schedule, 'influenza')).toEqual(['seasonal']);
+    expect(appointmentTypesFor(schedule, 'covid19')).toEqual(['checkup', 'seasonal']);
   });
 });
 

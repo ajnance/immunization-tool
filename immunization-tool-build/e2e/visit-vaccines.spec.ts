@@ -208,23 +208,34 @@ test('About the child (with past reactions) is on Visit Prep just above Pediatri
   expect(headings.slice(-2)).toEqual(['About Ava', 'Pediatrician']);
 });
 
-test('Visit Prep: set the appointment, see what is likely due, add / edit / resolve questions', async ({ page }) => {
+test('Visit Prep: pick an appointment, see the vaccines for its type, add / edit / resolve questions', async ({ page }) => {
   await logIn(page, 'one-child');
   await page.getByRole('link', { name: 'Visit Prep', exact: true }).click();
 
-  // Maya's fixture appointment is in 9 days; change it.
-  const appt = page.getByRole('region', { name: 'Next appointment' });
-  await expect(appt).toContainText(short(inDays(9)));
-  await appt.getByRole('button', { name: 'Change' }).click();
+  // Maya's fixture appointments: a checkup in 9 days (picked first) and a seasonal vaccination visit in 23 days.
+  const appt = page.getByRole('region', { name: 'Appointment', exact: true });
+  const picker = appt.getByRole('combobox', { name: 'Appointment' });
+  await expect(picker.locator('option')).toHaveText([`${short(inDays(9))} · Checkup`, `${short(inDays(23))} · Seasonal vaccination`]);
+  const checkup = page.getByRole('region', { name: 'Likely due at this checkup' });
+  await expect(checkup).toContainText('Hepatitis B');
+  await expect(checkup).not.toContainText('Influenza (flu)'); // flu is for seasonal visits
+
+  await picker.selectOption({ index: 1 });
+  const seasonal = page.getByRole('region', { name: 'Seasonal vaccines at this visit' });
+  await expect(seasonal).toContainText('Influenza (flu)');
+  await expect(seasonal).not.toContainText('Hepatitis B');
+
+  // Add one from here: Home's popup with just Maya; it joins the dropdown.
+  await appt.getByRole('button', { name: 'Add appointment' }).click();
+  const apptDialog = page.getByTestId('appointment-dialog');
+  await apptDialog.getByRole('radio', { name: 'Checkup' }).check();
   await fillDate(page, 'Appointment date', parts(inDays(-1)));
-  await appt.getByRole('button', { name: 'Save' }).click();
-  await expect(appt.getByText('Choose today or a later date.')).toBeVisible();
-  await fillDate(page, 'Appointment date', parts(inDays(20)));
-  await appt.getByRole('button', { name: 'Save' }).click();
-  await expect(appt).toContainText(short(inDays(20)));
-  const due = page.getByRole('region', { name: 'Likely due at this visit' });
-  await expect(due).toContainText('Hepatitis B');
-  await expect(due).toContainText('Influenza (flu)');
+  await apptDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(apptDialog.getByText('Choose today or a later date.')).toBeVisible();
+  await fillDate(page, 'Appointment date', parts(inDays(40)));
+  await apptDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(apptDialog).toHaveCount(0);
+  await expect(picker.locator('option')).toHaveCount(3);
 
   // Pediatrician: the number is the call link; no Call button. Print just says "Print".
   const ped = page.getByRole('region', { name: 'Pediatrician' });

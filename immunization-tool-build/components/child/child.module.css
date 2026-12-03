@@ -118,3 +118,12 @@
 .backLink {
   align-self: flex-start;
 }
+
+/* Appointments: the date over its type chip. */
+.apptMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}

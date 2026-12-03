@@ -195,9 +195,10 @@
           "answerEs": "Sí. Llévela para que el consultorio anote cada dosis nueva."
         }
       ],
-      "nextAppointment": {
-        "daysFromToday": 9
-      }
+      "appointments": [
+        { "daysFromToday": 9, "type": "checkup" },
+        { "daysFromToday": 23, "type": "seasonal" }
+      ]
     },
     {
       "key": "leo",

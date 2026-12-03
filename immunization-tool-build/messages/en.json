@@ -280,11 +280,11 @@
       "saving": "Saving…",
       "recordTitle": "Add to a record",
       "recordPrompt": "Which child is this record for?",
-      "appointmentTitle": "Next appointment",
+      "appointmentTitle": "Add an appointment",
       "appointmentChildren": "Which children is the appointment for?",
       "allChildren": "All children",
       "appointmentDate": "Appointment date",
-      "appointmentSaved": "Next appointment for {name}: {date}.",
+      "appointmentSaved": "{type} appointment for {name}: {date}.",
       "questionTitle": "Add a question",
       "questionChild": "Which child is this question for?",
       "vaccine": "Vaccine (optional)",
@@ -580,23 +580,36 @@
     "recordVaccine": "Add Record",
     "addQuestion": "Add a question"
   },
+  "appointments": {
+    "type": {
+      "checkup": "Checkup",
+      "seasonal": "Seasonal vaccination"
+    },
+    "typeLegend": "Type of appointment",
+    "title": "Appointments",
+    "none": "No upcoming appointments.",
+    "add": "Add appointment",
+    "remove": "Remove",
+    "removeLabel": "Remove appointment: {type}, {date}",
+    "option": "{date} · {type}",
+    "selectLabel": "Appointment",
+    "errors": {
+      "typeRequired": "Choose the type of appointment."
+    }
+  },
   "visitPrep": {
     "title": "Visit Prep",
     "noChild": "Add a child to prepare for a visit.",
     "addChild": "Add a child",
     "print": "Print",
     "printHeading": "Visit Prep for {name}",
-    "appointmentTitle": "Next appointment",
-    "noAppointment": "Not set yet",
-    "setDate": "Set date",
-    "change": "Change",
-    "appointmentDate": "Appointment date",
+    "appointmentTitle": "Appointment",
+    "noAppointment": "No upcoming appointments, so this shows what’s due now.",
     "errors": {
       "dateRequired": "Enter the month, day and year.",
       "dateInvalid": "Enter a real date.",
       "inPast": "Choose today or a later date."
     },
-    "dueAtVisit": "Likely due at this visit",
     "dueNow": "Due now",
     "nothingDue": "Nothing is due by then.",
     "questionsTitle": "Questions and notes",
@@ -628,7 +641,10 @@
     "noPediatrician": "No pediatrician added yet.",
     "addPediatrician": "Add one",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "dueAtCheckup": "Likely due at this checkup",
+    "dueAtSeasonal": "Seasonal vaccines at this visit",
+    "nothingSeasonal": "No seasonal vaccines are due by then."
   },
   "editChild": {
     "title": "Edit {name}'s profile",

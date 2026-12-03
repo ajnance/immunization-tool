@@ -1,33 +1,35 @@
 'use client';
 // Screen 5 · Visit Prep (SPEC.md §6.5), one child at a time (the selector
-// switches child; SPEC.md §13 default). Shows the caregiver-entered next
-// appointment, vaccines likely due then, open questions grouped by vaccine
+// switches child; SPEC.md §13 default). A dropdown at the top picks one of the
+// caregiver-entered appointments; the vaccines shown are those offered at that
+// kind of appointment (checkup: schedule doses + any-time vaccines such as
+// COVID-19; seasonal vaccination: flu, COVID-19…), open questions grouped by vaccine
 // then general, doses marked not sure, About the child (delayed schedule, lived
 // outside the US, medical conditions, past reactions; moved here from the child
 // page), and the pediatrician's contact.
 // Actions: add a question (Home's popup, this child picked), edit / resolve one,
-// set the appointment, print.
+// add an appointment, print.
 import { useGate } from '@/components/states/States';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { DateFields } from '@/components/design-system/molecules/DateFields';
 import { DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
-import { QuestionDialog } from '@/components/home/QuickActions';
+import { AppointmentDialog, QuestionDialog } from '@/components/home/QuickActions';
 import { PlusIcon } from '@/components/shell/icons';
 import { Toast } from '@/components/design-system/molecules/Toast';
 import { useSelectedChild } from '@/components/shell/SelectedChild';
-import { useChildRecord, useQuestions, useUpdateChild, useUpdateQuestion } from '@/lib/api/hooks';
-import type { ChildRecord, Question, SetUpChild } from '@/lib/api/schemas';
+import { useChildRecord, useQuestions, useUpdateQuestion } from '@/lib/api/hooks';
+import type { Appointment, ChildRecord, Question, SetUpChild } from '@/lib/api/schemas';
+import { upcomingAppointments } from '@/lib/appointments';
 import { schedule } from '@/lib/data';
-import { checkDateInput, compareISO, emptyDateInput, isoToDateInput, todayISO } from '@/lib/dates';
-import { dosesDueAt } from '@/lib/schedule';
+import { todayISO } from '@/lib/dates';
+import { vaccinesForAppointment } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './visitPrep.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
-import { TextArea } from '@/components/design-system/atoms/FormControl';
-import { FieldMessage } from '@/components/design-system/atoms/FieldText';
+import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
+import { FormField } from '@/components/design-system/molecules/FormField';
 import { LinkButton, TextLink } from '@/components/design-system/atoms/TextLink';
 import { PageHeader, ScreenTemplate, SectionHeader } from '@/components/design-system/templates/ScreenTemplate';
 
@@ -61,6 +63,9 @@ function VisitPrep({ child }: { child: SetUpChild }) {
   const { children } = useSelectedChild();
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState<{ text: string; n: number } | null>(null);
+  const [addingAppt, setAddingAppt] = useState(false);
+  const appointments = upcomingAppointments(child);
+  const [apptId, setApptId] = useState<string | undefined>(appointments[0]?.id);
   const gate = useGate([recordQ, questionsQ], !record || !questions || !sched);
   if (gate || !record || !questions || !sched) return gate;
 
@@ -73,17 +78,21 @@ function VisitPrep({ child }: { child: SetUpChild }) {
     [t('about.reactions'), child.priorReactions],
   ].filter(([, v]) => v?.trim()) as Array<[string, string]>;
 
-  const appointment = child.nextAppointment && compareISO(child.nextAppointment, todayISO()) >= 0 ? child.nextAppointment : undefined;
-  const likelyDue = dosesDueAt(
+  // The appointment picked at the top (soonest by default). With none, what's due today, checkup and seasonal alike.
+  const appointment = appointments.find((a) => a.id === apptId) ?? appointments[0];
+  const forVisit = vaccinesForAppointment(
     {
       child: { dateOfBirth: child.dateOfBirth, createdAt: child.createdAt },
       doses: record.doses,
       exemptions: record.exemptions,
       schedule,
     },
-    appointment ?? todayISO(),
+    appointment?.date ?? todayISO(),
+    appointment?.type,
   );
-  const seasonalDue = sched.seasonal.filter((x) => x.state === 'dueThisSeason');
+  const likelyDue = forVisit.doses;
+  const seasonalDue = forVisit.seasonal;
+  const dueTitle = !appointment ? t('dueNow') : appointment.type === 'seasonal' ? t('dueAtSeasonal') : t('dueAtCheckup');
   const notSure = sched.series.flatMap((x) => x.doses).filter((d) => d.state === 'needsInfo');
   const open = questions.filter((q) => !q.resolved);
   const resolved = questions.filter((q) => q.resolved);
@@ -100,10 +109,18 @@ function VisitPrep({ child }: { child: SetUpChild }) {
       />
       <p className={`${s.muted} print-only`}>{t('printHeading', { name: child.name })}</p>
 
-      <Appointment child={child} appointment={appointment} />
+      <AppointmentPicker
+        appointments={appointments}
+        value={appointment?.id}
+        onChange={setApptId}
+        onAdd={() => {
+          setSaved(null);
+          setAddingAppt(true);
+        }}
+      />
 
       <section className={s.section} aria-labelledby="vp-due">
-        <h2 id="vp-due">{appointment ? t('dueAtVisit') : t('dueNow')}</h2>
+        <h2 id="vp-due">{dueTitle}</h2>
         {likelyDue.length || seasonalDue.length ? (
           <ul className={s.list}>
             {likelyDue.map((d) => (
@@ -127,7 +144,7 @@ function VisitPrep({ child }: { child: SetUpChild }) {
             ))}
           </ul>
         ) : (
-          <p className={s.muted}>{t('nothingDue')}</p>
+          <p className={s.muted}>{appointment?.type === 'seasonal' ? t('nothingSeasonal') : t('nothingDue')}</p>
         )}
       </section>
 
@@ -164,6 +181,16 @@ function VisitPrep({ child }: { child: SetUpChild }) {
           onClose={() => setAsking(false)}
           onSaved={(_, msg) => {
             setAsking(false);
+            setSaved((p) => ({ text: msg, n: (p?.n ?? 0) + 1 }));
+          }}
+        />
+      )}
+      {addingAppt && (
+        <AppointmentDialog
+          kids={[child]}
+          onClose={() => setAddingAppt(false)}
+          onSaved={(_, msg) => {
+            setAddingAppt(false);
             setSaved((p) => ({ text: msg, n: (p?.n ?? 0) + 1 }));
           }}
         />
@@ -234,79 +261,42 @@ function VisitPrep({ child }: { child: SetUpChild }) {
   );
 }
 
-/** Next appointment: shown, set, changed or cleared (caregiver-entered, SPEC.md §13 default). */
-function Appointment({ child, appointment }: { child: SetUpChild; appointment?: string }) {
+/**
+ * The appointment Visit Prep is for: a dropdown of upcoming appointments (date · Checkup / Seasonal vaccination),
+ * soonest first, and "Add appointment +" (Home's popup, this child only). Appointments are removed on the child page.
+ */
+function AppointmentPicker(props: { appointments: Appointment[]; value?: string; onChange(id: string): void; onAdd(): void }) {
+  const { appointments, value, onChange, onAdd } = props;
   const t = useTranslations('visitPrep');
+  const tAppt = useTranslations('appointments');
   const text = useScheduleText();
-  const update = useUpdateChild();
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(() => (appointment ? isoToDateInput(appointment) : emptyDateInput));
-  const [error, setError] = useState<'dateRequired' | 'dateInvalid' | 'inPast' | null>(null);
   const uid = useId();
-
-  function save() {
-    const c = checkDateInput(value);
-    if (c.kind === 'empty' || c.kind === 'incomplete') return setError('dateRequired');
-    if (c.kind === 'invalid') return setError('dateInvalid');
-    if (compareISO(c.iso, todayISO()) < 0) return setError('inPast');
-    update.mutate(
-      {
-        id: child.id,
-        patch: { nextAppointment: c.iso, updatedAt: child.updatedAt },
-      },
-      { onSuccess: () => setEditing(false) },
-    );
-  }
-
   return (
     <section className={s.appointment} aria-labelledby={`${uid}-title`}>
-      <h2 id={`${uid}-title`} className={s.h3}>
-        {t('appointmentTitle')}
-      </h2>
-      {!editing ? (
-        <div className={s.apptRow}>
-          <p className={s.apptDate}>{appointment ? text.date(appointment) : t('noAppointment')}</p>
-          <Button
-            type="button"
-            className="no-print"
-            onClick={() => {
-              setValue(appointment ? isoToDateInput(appointment) : emptyDateInput);
-              setError(null);
-              setEditing(true);
-            }}
-          >
-            {appointment ? t('change') : t('setDate')}
+      <SectionHeader
+        title={t('appointmentTitle')}
+        titleId={`${uid}-title`}
+        actions={
+          <Button type="button" className="no-print" icon={PlusIcon} aria-haspopup="dialog" onClick={onAdd}>
+            {tAppt('add')}
           </Button>
-        </div>
+        }
+      />
+      {appointments.length ? (
+        <FormField>
+          <label htmlFor={`${uid}-select`} className="visually-hidden">
+            {tAppt('selectLabel')}
+          </label>
+          <Select id={`${uid}-select`} value={value} onChange={(e) => onChange(e.target.value)}>
+            {appointments.map((a) => (
+              <option key={a.id} value={a.id}>
+                {tAppt('option', { date: text.date(a.date), type: tAppt(`type.${a.type}`) })}
+              </option>
+            ))}
+          </Select>
+        </FormField>
       ) : (
-        <form
-          className={s.apptForm}
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            save();
-          }}
-        >
-          <DateFields
-            legend={t('appointmentDate')}
-            value={value}
-            onChange={(v) => {
-              setValue(v);
-              setError(null);
-            }}
-            invalid={!!error}
-            describedBy={error ? `${uid}-err` : undefined}
-          />
-          {error && <FieldMessage id={`${uid}-err`}>{t(`errors.${error}`)}</FieldMessage>}
-          <div className={s.buttons}>
-            <Button type="button" onClick={() => setEditing(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" variant="primary" disabled={update.isPending}>
-              {t('save')}
-            </Button>
-          </div>
-        </form>
+        <p className={s.muted}>{t('noAppointment')}</p>
       )}
     </section>
   );
