@@ -589,6 +589,58 @@
       }
     },
     {
+      "id": "td",
+      "sample": true,
+      "abbreviation": "Td",
+      "name": {
+        "en": "Tetanus and diphtheria (Td)",
+        "es": "Tétanos y difteria (Td)"
+      },
+      "searchAliases": {
+        "en": [
+          "td",
+          "tetanus",
+          "tenivac",
+          "tdvax",
+          "tetanus diphtheria"
+        ],
+        "es": [
+          "td",
+          "tétanos",
+          "tetanos",
+          "tétanos y difteria"
+        ]
+      },
+      "protectsAgainst": {
+        "en": "Tetanus and diphtheria. Unlike Tdap, it doesn't protect against whooping cough.",
+        "es": "El tétanos y la difteria. A diferencia de la Tdap, no protege contra la tos ferina."
+      },
+      "dosesSummary": {
+        "en": "For children 7 and older catching up on DTaP: after a first dose of Tdap, the rest of the catch-up doses can be Td or Tdap. It doesn't count as the 11–12 year Tdap booster.",
+        "es": "Para niños de 7 años o más que se están poniendo al día con la DTaP: después de una primera dosis de Tdap, las demás dosis de puesta al día pueden ser Td o Tdap. No cuenta como el refuerzo de Tdap de los 11 a 12 años."
+      },
+      "commonSideEffects": {
+        "en": "Soreness, redness or swelling where the shot was given; mild fever; headache; tiredness.",
+        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; dolor de cabeza; cansancio."
+      },
+      "reasonsToPostpone": {
+        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
+        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
+      },
+      "givenWith": {
+        "en": "Can be given at the same visit as other vaccines.",
+        "es": "Se puede poner en la misma consulta que otras vacunas."
+      },
+      "productNames": [
+        "Tenivac",
+        "TdVax"
+      ],
+      "links": {
+        "healthyChildren": null,
+        "aapFactSheet": "https://www.aap.org/IZFactSheets"
+      }
+    },
+    {
       "id": "hpv",
       "sample": true,
       "abbreviation": "HPV",
@@ -776,6 +828,100 @@
       "productNames": [
         "Beyfortus",
         "Enflonsia"
+      ],
+      "links": {
+        "healthyChildren": null,
+        "aapFactSheet": "https://www.aap.org/IZFactSheets"
+      }
+    },
+    {
+      "id": "dengue",
+      "sample": true,
+      "abbreviation": "Dengue",
+      "name": {
+        "en": "Dengue",
+        "es": "Dengue"
+      },
+      "searchAliases": {
+        "en": [
+          "dengue",
+          "dengvaxia",
+          "dengue fever"
+        ],
+        "es": [
+          "dengue"
+        ]
+      },
+      "protectsAgainst": {
+        "en": "Dengue, a virus spread by mosquitoes.",
+        "es": "El dengue, un virus que transmiten los mosquitos."
+      },
+      "dosesSummary": {
+        "en": "3 doses (at 0, 6 and 12 months) for ages 9–16 who live where dengue is common and had a lab-confirmed dengue infection before.",
+        "es": "3 dosis (a los 0, 6 y 12 meses) entre los 9 y 16 años para quienes viven donde el dengue es común y tuvieron antes una infección de dengue confirmada por laboratorio."
+      },
+      "commonSideEffects": {
+        "en": "Headache; soreness where the shot was given; tiredness; mild fever.",
+        "es": "Dolor de cabeza; dolor donde se puso la vacuna; cansancio; fiebre leve."
+      },
+      "reasonsToPostpone": {
+        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
+        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
+      },
+      "givenWith": {
+        "en": "Can be given at the same visit as other vaccines.",
+        "es": "Se puede poner en la misma consulta que otras vacunas."
+      },
+      "productNames": [
+        "Dengvaxia"
+      ],
+      "links": {
+        "healthyChildren": null,
+        "aapFactSheet": "https://www.aap.org/IZFactSheets"
+      }
+    },
+    {
+      "id": "mpox",
+      "sample": true,
+      "abbreviation": "Mpox",
+      "name": {
+        "en": "Mpox",
+        "es": "Mpox (viruela símica)"
+      },
+      "searchAliases": {
+        "en": [
+          "mpox",
+          "monkeypox",
+          "jynneos"
+        ],
+        "es": [
+          "mpox",
+          "viruela símica",
+          "viruela del mono"
+        ]
+      },
+      "protectsAgainst": {
+        "en": "Mpox, a virus that causes a rash and fever.",
+        "es": "El mpox, un virus que causa sarpullido y fiebre."
+      },
+      "dosesSummary": {
+        "en": "2 doses, 4 weeks apart, for some adolescents 18 years old at higher risk.",
+        "es": "2 dosis, con 4 semanas de diferencia, para algunos adolescentes de 18 años con mayor riesgo."
+      },
+      "commonSideEffects": {
+        "en": "Soreness, redness or swelling where the shot was given; tiredness; headache.",
+        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; cansancio; dolor de cabeza."
+      },
+      "reasonsToPostpone": {
+        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
+        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
+      },
+      "givenWith": {
+        "en": "Can be given at the same visit as other vaccines.",
+        "es": "Se puede poner en la misma consulta que otras vacunas."
+      },
+      "productNames": [
+        "Jynneos"
       ],
       "links": {
         "healthyChildren": null,

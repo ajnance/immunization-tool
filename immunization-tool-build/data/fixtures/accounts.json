@@ -749,7 +749,7 @@
         "plusDays": 20
       },
       "source": "manual",
-      "scenario": "Older child behind on DTaP (Table 2 catch-up): DTaP 1–2 given at 2 and 4 months, so 4 doses are needed in all and DTaP 3–4 are Tdap/Td catch-up doses (Overdue · Tdap or Td); DTaP 5 is Not needed. Hib 3 was given at 16 months, so Hib 4 is Not needed. IPV 3 was given at 4 years, so IPV 4 is Not needed. HPV dose 1 is Due now (9–12 years); Tdap and MenACWY are upcoming.",
+      "scenario": "Older child behind on DTaP (Table 2's Td/Tdap row): DTaP 1–2 given at 2 and 4 months, so 4 doses are needed in all. DTaP 3–4 are now given as Td or Tdap, and DTaP 5 is Not needed. The 2 catch-up doses are on Tdap (Overdue · Tdap or Td), then the 11–12 booster. A Td or Tdap he gets fills the first catch-up dose by its date. Hib 3 was given at 16 months, so Hib 4 is Not needed. IPV 3 was given at 4 years, so IPV 4 is Not needed. HPV dose 1 is Due now (9–12 years); Tdap and MenACWY are upcoming.",
       "pediatrician": {
         "name": "Dr. Marcus Lee",
         "practice": "Northside Family Clinic",

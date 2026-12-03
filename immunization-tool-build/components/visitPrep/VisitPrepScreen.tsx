@@ -24,7 +24,7 @@ import type { Appointment, ChildRecord, Question, SetUpChild } from '@/lib/api/s
 import { upcomingAppointments } from '@/lib/appointments';
 import { schedule } from '@/lib/data';
 import { todayISO } from '@/lib/dates';
-import { vaccinesForAppointment } from '@/lib/schedule';
+import { doseTarget, vaccinesForAppointment } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './visitPrep.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
@@ -144,7 +144,7 @@ function VisitPrep({ child }: { child: SetUpChild }) {
                 <TextLink href={`/vaccines/${x.vaccineId}`} standalone className={s.strong}>
                   {text.vaccineName(x.vaccineId)}
                 </TextLink>
-                <DoseChip state={x.state} label={text.seasonalLabel(x.state)} />
+                <DoseChip state={x.state} label={text.seasonalLabel(x)} />
               </li>
             ))}
           </ul>
@@ -215,7 +215,7 @@ function VisitPrep({ child }: { child: SetUpChild }) {
           <ul className={s.list}>
             {notSure.map((d) => (
               <li key={`${d.vaccineId}-${d.doseNumber}`}>
-                <Link href={`/child/${child.id}/dose/${d.vaccineId}/${d.doseNumber}`} className={s.item}>
+                <Link href={`/child/${child.id}/dose/${doseTarget(d).vaccineId}/${doseTarget(d).doseNumber}`} className={s.item}>
                   <span className={`${s.strong} target-link`}>
                     {text.vaccineName(d.vaccineId)} · {text.doseLabel(d.doseNumber)}
                   </span>

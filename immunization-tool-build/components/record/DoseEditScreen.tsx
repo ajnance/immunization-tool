@@ -22,7 +22,7 @@ import type { ChildRecord, CustomVaccineEntry, DoseStatus, Question, SetUpChild 
 import { schedule } from '@/lib/data';
 import { isoToDateInput, todayISO, type DateInput } from '@/lib/dates';
 import { formatMonthYear } from '@/lib/i18n';
-import { canBeNotNeeded, type DoseState } from '@/lib/schedule';
+import { canBeNotNeeded, doseTarget, type DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import { validateDoseForm, type DoseFormValues } from '@/lib/validation/dose';
 import s from './record.module.css';
@@ -59,7 +59,8 @@ export function DoseEditScreen({ params }: { params: Params }) {
     return <NotFoundState title={t('doseNotFound')} href={`/child/${childId}`} linkLabel={t('backToChild')} />;
   }
   if (gate || !child || !sched || !record || !questions) return gate;
-  const doseState = sched.series.find((x) => x.vaccineId === vaccineId)?.doses.find((d) => d.doseNumber === n);
+  // The dose this record stands for: usually this vaccine's dose n; for Td and Tdap, the dose the app matched it to by date.
+  const doseState = sched.series.flatMap((x) => x.doses).find((d) => doseTarget(d).vaccineId === vaccineId && doseTarget(d).doseNumber === n);
   // Remount when the saved record changes (e.g. after a reload on conflict).
   const rec = doseState?.record ?? record.doses.find((r) => r.vaccineId === vaccineId && r.doseNumber === n);
   return <DoseForm key={rec?.updatedAt ?? 'new'} child={child} record={record} questions={questions} vaccineId={vaccineId} n={n} doseState={doseState} />;
@@ -97,7 +98,9 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
 
   const rec = doseState?.record ?? record.doses.find((r) => r.vaccineId === vaccineId && r.doseNumber === n);
   const exemptionHere = record.exemptions.find((e) => e.vaccineId === vaccineId && e.fromDoseNumber === n);
-  const scheduleDose = schedule.series.find((x) => x.vaccineId === vaccineId)?.doses.find((d) => d.dose === n);
+  // The rule this dose follows for this child (a late start's timing, doses after ones that don't count), else the data's.
+  const seriesData = schedule.series.find((x) => x.vaccineId === vaccineId);
+  const scheduleDose = doseState?.rule ?? seriesData?.doses.find((d) => d.dose === n);
   // Previous received dose of this vaccine (for the minimum interval).
   const previousDate = record.doses
     .filter((r) => r.vaccineId === vaccineId && r.doseNumber < n && r.status === 'received' && r.dateGiven)
@@ -157,6 +160,7 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
     today: todayISO(),
     dose: scheduleDose,
     previousDate,
+    countsFromAge: seriesData?.countsFromAge,
   });
   const errors = submitted ? result.errors : {};
   const set = <K extends keyof DoseFormValues>(k: K, v: DoseFormValues[K]) => setValues((x) => ({ ...x, [k]: v }));
@@ -304,7 +308,11 @@ function DoseForm(props: { child: SetUpChild; record: ChildRecord; questions: Qu
 
       <ChoiceGroup legend={t('statusLegend')} disabled={busy}>
         {CHOICES.filter(
-          (st) => st !== 'notNeeded' || canBeNotNeeded(schedule, vaccineId, n) || rec?.status === 'notNeeded' || doseState?.state === 'notNeeded',
+          (st) =>
+            st !== 'notNeeded' ||
+            (canBeNotNeeded(schedule, vaccineId, n) && !doseState?.olderCatchUp) ||
+            rec?.status === 'notNeeded' ||
+            doseState?.state === 'notNeeded',
         ).map((st) => (
           <Choice
             key={st}

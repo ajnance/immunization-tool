@@ -17,7 +17,7 @@ import { useChildRecord, useUpdateChild } from '@/lib/api/hooks';
 import type { CustomVaccineEntry, SetUpChild } from '@/lib/api/schemas';
 import { ageBetween, todayISO } from '@/lib/dates';
 import { formatMonthYear } from '@/lib/i18n';
-import type { ChildSchedule, DoseState } from '@/lib/schedule';
+import { doseTarget, type ChildSchedule, type DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './child.module.css';
 import { ButtonLink } from '@/components/design-system/atoms/Button';
@@ -219,7 +219,7 @@ function ChildPage({ child, sched }: { child: SetUpChild; sched: ChildSchedule }
                     <TextLink href={`/vaccines/${x.vaccineId}`} standalone className={s.rowTitle}>
                       {text.vaccineName(x.vaccineId)}
                     </TextLink>
-                    <DoseChip state={x.state} label={text.seasonalLabel(x.state)} />
+                    <DoseChip state={x.state} label={text.seasonalLabel(x)} />
                   </li>
                 ))}
               </ul>
@@ -317,7 +317,10 @@ function DoseList({ doses, base, childName }: { doses: DoseState[]; base: string
             // Coming next has no link (no "Customize timing"); due doses can be recorded, needs-info ones updated.
             action={
               d.state !== 'upcoming'
-                ? { href: `${base}/dose/${d.vaccineId}/${d.doseNumber}`, label: d.state === 'needsInfo' ? t('updateDose') : t('recordDose') }
+                ? {
+                    href: `${base}/dose/${doseTarget(d).vaccineId}/${doseTarget(d).doseNumber}`,
+                    label: d.state === 'needsInfo' ? t('updateDose') : t('recordDose'),
+                  }
                 : undefined
             }
           />

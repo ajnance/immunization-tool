@@ -84,7 +84,7 @@ test('Vaccines & Guides: Vaccines tab (default) has search and A–Z; Guides tab
   await expect(tabs.getByRole('tab', { name: 'Vaccines' })).toHaveAttribute('aria-selected', 'true');
 
   const list = page.getByRole('region', { name: 'All vaccines, A–Z' }).getByRole('link');
-  await expect(list).toHaveCount(16);
+  await expect(list).toHaveCount(19);
   await expect(list.first()).toContainText('Chickenpox (varicella)');
   await expect(page.getByRole('link', { name: /BCG/ })).toHaveCount(0);
   await page.getByRole('searchbox', { name: 'Search vaccines' }).fill('polio');

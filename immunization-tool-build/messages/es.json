@@ -225,7 +225,7 @@
   "schedule": {
     "dose": "Dosis {n}",
     "olderCatchUpWindow": "Puesta al día desde los 7 años (Tdap o Td)",
-    "olderCatchUpNote": "{name} tiene 7 años o más, así que esta dosis se pone como Tdap o Td en lugar de DTaP. Pregunte a su pediatra cuál."
+    "olderCatchUpNote": "{name} tiene 7 años o más y le faltan dosis de DTaP, así que esta dosis de puesta al día es Tdap o Td. Pregunte a su pediatra cuál. Si fue Td, regístrela como Td: la aplicación sabe a qué dosis corresponde una Td o Tdap por su fecha."
   },
   "doseState": {
     "received": "Puesta",
@@ -246,14 +246,18 @@
     "noLongerRecommended": "Ya no se recomienda a esta edad",
     "pastAgeLimitStart": "{name} ya pasó la edad límite para empezar esta vacuna",
     "pastAgeLimitRemaining": "{name} ya pasó la edad límite para las dosis que faltan de esta serie",
-    "asTdapTd": "{state} · Tdap o Td"
+    "asTdapTd": "{state} · Tdap o Td",
+    "replacedByTdTdap": "Ahora se pone como Td o Tdap"
   },
   "seasonal": {
     "dueThisSeason": "Le toca esta temporada",
     "received": "Puesta esta temporada",
     "outOfSeason": "Próxima temporada",
     "notYetEligible": "Todavía no",
-    "askPediatrician": "Hable con su pediatra"
+    "askPediatrician": "Hable con su pediatra",
+    "upcoming": "Dosis 2 desde {date}",
+    "dueTwoDoses": "Le toca esta temporada · 2 dosis",
+    "dueDose": "Le toca la dosis {n} de {of}"
   },
   "home": {
     "title": "Estado de los niños",
@@ -426,7 +430,8 @@
     "warnings": {
       "beforeMinimumAge": "Es antes de la edad mínima en que se suele poner esta dosis. Revise la fecha.",
       "intervalTooShort": "Es más pronto de lo habitual después de la dosis anterior. Revise la fecha.",
-      "afterMaximumAge": "Es después de la edad máxima en que se suele poner esta dosis. Revise la fecha."
+      "afterMaximumAge": "Es después de la edad máxima en que se suele poner esta dosis. Revise la fecha.",
+      "doesNotCount": "Una dosis puesta a esta edad no cuenta para la serie de esta vacuna, así que todavía le tocan las siguientes. Revise la fecha."
     },
     "conflict": "Esta dosis se modificó en otro dispositivo. Cargamos la versión más reciente.",
     "delete": "Eliminar registro",
@@ -667,7 +672,8 @@
       "inFuture": "en el futuro",
       "beforeMinimumAge": "antes de lo habitual",
       "intervalTooShort": "muy pronto después de la dosis anterior",
-      "afterMaximumAge": "después de lo habitual"
+      "afterMaximumAge": "después de lo habitual",
+      "doesNotCount": "a una edad en que no cuenta"
     },
     "conflict": "Este perfil se modificó en otro dispositivo. Cargamos la versión más reciente.",
     "remove": "Quitar a {name}",

@@ -7,7 +7,8 @@ import type { Locale } from '@/lib/api/schemas';
 import { getVaccine, schedule } from '@/lib/data';
 import type { Age } from '@/lib/dates';
 import { formatDate, formatMonthYear } from '@/lib/i18n';
-import type { DoseState, SeasonalStateKind } from '@/lib/schedule';
+import type { ScheduleDose } from '@/lib/data/schemas';
+import type { DoseState, SeasonalState } from '@/lib/schedule';
 
 function doseData(vaccineId: string, doseNumber: number) {
   return schedule.series.find((s) => s.vaccineId === vaccineId)?.doses.find((d) => d.dose === doseNumber);
@@ -31,6 +32,8 @@ export function useScheduleText() {
   const stateText = (d: DoseState, childName?: string): string => {
     switch (d.state) {
       case 'noLongerRecommended':
+        // DTaP from 7 years: the dose is now Td or Tdap (the Tdap series' catch-up doses).
+        if (d.ageLimit === 'replaced') return t('doseState.replacedByTdTdap');
         if (!childName) return t('doseState.noLongerRecommended');
         return d.ageLimit === 'remaining' ? t('doseState.pastAgeLimitRemaining', { name: childName }) : t('doseState.pastAgeLimitStart', { name: childName });
       case 'received':
@@ -51,9 +54,9 @@ export function useScheduleText() {
     }
   };
 
-  /** "6–18 months", "2 months", "Birth", "6–12 months after dose 1". */
-  const windowLabel = (vaccineId: string, doseNumber: number) => {
-    const d = doseData(vaccineId, doseNumber);
+  /** "6–18 months", "2 months", "Birth", "6–12 months after dose 1" (from the data, or a dose's own rule). */
+  const windowLabel = (vaccineId: string, doseNumber: number, rule?: ScheduleDose) => {
+    const d = rule ?? doseData(vaccineId, doseNumber);
     if (!d) return '';
     if (d.window) return range(d.window.start, d.window.end);
     if (d.windowRelativeToPrevious) {
@@ -70,9 +73,12 @@ export function useScheduleText() {
     vaccineWhy: (id: string) => getVaccine(id)?.protectsAgainst[locale] ?? '',
     windowLabel,
     /** For a dose timed from the previous dose: how long after it the window opens (from data/schedule). */
-    relativeStart: (vaccineId: string, doseNumber: number): Age | undefined => doseData(vaccineId, doseNumber)?.windowRelativeToPrevious?.start,
-    /** A dose's age window; an older child's catch-up dose (DTaP → Tdap or Td) says so instead of its regular age. */
-    doseWindowLabel: (d: DoseState) => (d.olderCatchUp ? t('schedule.olderCatchUpWindow') : windowLabel(d.vaccineId, d.doseNumber)),
+    relativeStart: (d: DoseState): Age | undefined => d.rule.windowRelativeToPrevious?.start,
+    /**
+     * A dose's age window, from the rule it follows for this child (a late start's timing; doses after ones that don't
+     * count); an older child's catch-up dose (DTaP → Tdap or Td) says so instead of its regular age.
+     */
+    doseWindowLabel: (d: DoseState) => (d.olderCatchUp ? t('schedule.olderCatchUpWindow') : windowLabel(d.vaccineId, d.doseNumber, d.rule)),
     doseLabel: (doseNumber: number) => t('schedule.dose', { n: doseNumber }),
     /** Short label for a dose's state (see stateText). */
     stateLabel: (d: DoseState, childName?: string): string => {
@@ -84,7 +90,13 @@ export function useScheduleText() {
     delayedDate: (d: DoseState) => (d.state === 'postponed' ? d.plannedDate : d.delayedByEarlier && d.state === 'upcoming' ? d.windowStart : undefined),
     /** The chip style for a dose: one moved back by an earlier delay looks Delayed. */
     chipState: (d: DoseState) => (d.delayedByEarlier && d.state === 'upcoming' ? ('postponed' as const) : d.state),
-    seasonalLabel: (state: SeasonalStateKind) => t(`seasonal.${state}`),
+    /** A seasonal vaccine's state; with 2 doses this season, which one ("Dose 2 from May 2027", "Dose 2 of 2 due"). */
+    seasonalLabel: (x: SeasonalState) => {
+      if (x.state === 'upcoming') return t('seasonal.upcoming', { date: formatMonthYear(x.nextDoseFrom!, locale) });
+      if (x.state === 'dueThisSeason' && x.dose)
+        return x.dose.number === 1 ? t('seasonal.dueTwoDoses') : t('seasonal.dueDose', { n: x.dose.number, of: x.dose.of });
+      return t(`seasonal.${x.state}`);
+    },
     /** A full date (appointments and other dates with a day). Given and Delayed dates use monthYear. */
     date: (iso: string) => formatDate(iso, locale),
     /** A date computed from the birth date: month and year only. */

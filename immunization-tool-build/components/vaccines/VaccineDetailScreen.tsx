@@ -19,6 +19,7 @@ import { useChildRecord } from '@/lib/api/hooks';
 import type { SetUpChild } from '@/lib/api/schemas';
 import { getVaccine, schedule } from '@/lib/data';
 import type { Age } from '@/lib/dates';
+import { doseTarget } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import s from './vaccines.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
@@ -81,7 +82,8 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
         <p>{vaccine.dosesSummary[locale]}</p>
         {series && (
           <ol className={s.doseTable}>
-            {series.doses.map((d) => (
+            {/* The routine series; doses only some children need (HPV 3, IPV 5) are in the child's own schedule. */}
+            {series.doses.slice(0, series.routineDoses ?? series.doses.length).map((d) => (
               <li key={d.dose}>
                 <span className={s.rowTitle}>{text.doseLabel(d.dose)}</span>
                 <span>{text.windowLabel(vaccineId, d.dose)}</span>
@@ -167,7 +169,7 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
         <ul className={s.childDoses}>
           {doses.map((d) => (
             <li key={d.doseNumber}>
-              <Link href={`${base}/dose/${vaccineId}/${d.doseNumber}`} className={s.doseRow}>
+              <Link href={`${base}/dose/${doseTarget(d).vaccineId}/${doseTarget(d).doseNumber}`} className={s.doseRow}>
                 <span>{text.doseLabel(d.doseNumber)}</span>
                 <DoseChip state={text.chipState(d)} label={text.stateLabel(d, child.name)} />
               </Link>
@@ -176,7 +178,7 @@ function ChildModule({ child, vaccineId }: { child: SetUpChild; vaccineId: strin
         </ul>
       ) : (
         <>
-          {seasonal && <DoseChip state={seasonal.state} label={text.seasonalLabel(seasonal.state)} />}
+          {seasonal && <DoseChip state={seasonal.state} label={text.seasonalLabel(seasonal)} />}
           {recorded.length > 0 && (
             <ul className={s.childDoses}>
               {recorded.map((r) => (

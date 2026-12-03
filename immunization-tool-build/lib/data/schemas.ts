@@ -40,6 +40,19 @@ export const scheduleDoseSchema = z
         previousDoseAfterDose: z.object({ dose: z.number().int().positive(), interval: ageSchema }).optional(),
       })
       .optional(),
+    /**
+     * A dose given sooner than minimumIntervalFromPrevious still counts if at least this long after the previous dose
+     * (it's only flagged below this). Table 2: DTaP 4 given early by mistake (4 months), varicella 2 (4 weeks).
+     */
+    countsIfIntervalAtLeast: ageSchema.optional(),
+    /** From this age the minimum interval from the previous dose is shorter (varicella 2: 4 weeks from 13 years). */
+    minimumIntervalFromAge: z.object({ fromAge: ageSchema, interval: ageSchema }).optional(),
+    /**
+     * Given at or after `age` (or still missing once the child is that age, with history entered), this dose is the
+     * series' last one: later doses aren't needed, and it's spaced `minimumIntervalFromPrevious` from the previous dose.
+     * Hib 3 (12 months, 8 weeks), IPV 3 (4 years, 6 months).
+     */
+    finalFromAge: z.object({ age: ageSchema, minimumIntervalFromPrevious: ageSchema }).optional(),
     note: z.string().optional(),
   })
   .refine((d) => d.window || d.windowRelativeToPrevious, {
@@ -49,10 +62,46 @@ export const scheduleDoseSchema = z
     message: 'A dose needs an overdue threshold matching its window type',
   });
 
+/** Timing that replaces a dose's own when a series rule applies (lateStart). */
+const doseOverrideSchema = z.object({
+  dose: z.number().int().positive(),
+  window: ageWindowSchema.optional(),
+  overdueFrom: ageSchema.optional(),
+  windowRelativeToPrevious: ageWindowSchema.optional(),
+  overdueRelativeToPrevious: ageSchema.optional(),
+  minimumAge: ageSchema.optional(),
+  minimumIntervalFromPrevious: ageSchema.optional(),
+  minimumIntervalFromDose: z.array(z.object({ dose: z.number().int().positive(), interval: ageSchema })).optional(),
+});
+
 export const scheduleSeriesSchema = z.object({
   vaccineId: z.string(),
   catchUpThrough: ageSchema.nullable().optional(),
   seriesVariants: z.record(z.string(), z.number()).optional(),
+  /** Doses most children get. Later entries in `doses` are only for the rules below (HPV 3, IPV 5). Default: all. */
+  routineDoses: z.number().int().positive().optional(),
+  /**
+   * A different series by the age at dose 1 (Notes): from `firstDoseFrom` (and before `firstDoseBefore`), `totalDoses`
+   * in all, with these doses' timing replaced. Hib from 7 and 12 months, PCV from 12 months, HPV from 15 years.
+   */
+  lateStart: z
+    .array(
+      z.object({
+        firstDoseFrom: ageSchema,
+        firstDoseBefore: ageSchema.optional(),
+        totalDoses: z.number().int().positive(),
+        doses: z.array(doseOverrideSchema).default([]),
+        note: z.string().optional(),
+      }),
+    )
+    .optional(),
+  /** The last dose must be at or after this age: when every routine dose was given before it, one more dose is needed (IPV: 4 years). */
+  lastDoseFromAge: ageSchema.optional(),
+  /**
+   * Doses given before this age don't count for this series (MenACWY: 10 years). They stay on the record,
+   * flagged, and the series' doses follow them.
+   */
+  countsFromAge: ageSchema.optional(),
   maximumAgeForFinalDose: ageSchema.optional(),
   /** Hib (15 months), PCV (24 months): a dose given at or after this age is the last one; a child this age or older needs only one more. */
   finalDoseFromAge: ageSchema.optional(),
@@ -63,17 +112,24 @@ export const scheduleSeriesSchema = z.object({
    */
   notNeededByPediatrician: z.object({ doses: z.array(z.number().int().positive()).optional(), reason: z.string() }).optional(),
   note: z.string().optional(),
-  /** Catch-up for older children with a different product (DTaP → Tdap/Td from 7 years; Table 2). */
-  olderChildren: z
+  /**
+   * Td/Tdap catch-up for older children behind on another vaccine (Table 2's Td/Tdap row, 7–18 years; on the tdap
+   * series, for DTaP). From `fromAge` the other vaccine's missing doses are given as this one instead. Doses needed in
+   * all (the other vaccine's doses given + catch-up): `ifBefore` when its first dose was before `firstDoseBefore`.
+   * Each catch-up dose follows the previous dose by `interval`, the last by `finalInterval`. Doses recorded as this
+   * vaccine or `alsoRecordedAs` (Td) at `fromAge` or older fill the catch-up doses in date order; `boosterFromAge`:
+   * the first one of this vaccine at that age or older is also this series' own dose (the 11–12 booster).
+   */
+  catchUpFor: z
     .object({
+      vaccineId: z.string(),
+      alsoRecordedAs: z.array(z.string()).default([]),
       fromAge: ageSchema,
       through: ageSchema,
-      givenAs: z.string(),
-      /** Doses needed in all (already given + catch-up): `ifBefore` when the first dose was before `firstDoseBefore`. */
       totalDoses: z.object({ firstDoseBefore: ageSchema, ifBefore: z.number().int().positive(), otherwise: z.number().int().positive() }),
-      /** Each catch-up dose after the previous dose; the last one uses `finalInterval`. */
       interval: ageSchema,
       finalInterval: ageSchema,
+      boosterFromAge: ageSchema,
       note: z.string().optional(),
     })
     .optional(),
@@ -92,6 +148,19 @@ export const scheduleDataSchema = z.object({
       startAge: ageSchema,
       routineThrough: ageSchema.optional(),
       season: z.object({ startMonth: z.number().int().min(1).max(12), endMonth: z.number().int().min(1).max(12) }).optional(),
+      /**
+       * Two doses this season, `interval` apart, for children under `underAge` (at this season's first dose) with
+       * fewer than `fewerThanPriorDoses` doses before the 1st of `priorBeforeMonth` (in the season's first year;
+       * none recorded counts as none). Flu: under 9 years, fewer than 2 before July 1. COVID-19: under 24 months, none before.
+       */
+      twoDoses: z
+        .object({
+          underAge: ageSchema,
+          fewerThanPriorDoses: z.number().int().positive(),
+          priorBeforeMonth: z.number().int().min(1).max(12),
+          interval: ageSchema,
+        })
+        .optional(),
       rule: z.string(),
       overdue: z.string(),
       /** Appointment types this vaccine is offered at (series are always checkups). */
@@ -219,6 +288,7 @@ export const scanFixtureSchema = z.object({
 export type ScheduleData = z.infer<typeof scheduleDataSchema>;
 export type ScheduleSeries = z.infer<typeof scheduleSeriesSchema>;
 export type ScheduleDose = z.infer<typeof scheduleDoseSchema>;
+export type DoseOverride = z.infer<typeof doseOverrideSchema>;
 export type Vaccine = z.infer<typeof vaccineSchema>;
 export type Catalog = z.infer<typeof catalogSchema>;
 export type Fixtures = z.infer<typeof fixturesSchema>;

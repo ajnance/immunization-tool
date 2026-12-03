@@ -446,32 +446,56 @@ test('Add to record: Cancel goes back where it was opened from (Home or the chil
   await expect(page.getByRole('heading', { level: 1, name: 'Ava' })).toBeVisible();
 });
 
-test('Noah (9, behind on DTaP): Tdap/Td catch-up doses, Not needed doses, and "Not needed" offered only where a rule could apply', async ({ page }) => {
+test('Noah (9, behind on DTaP): Td/Tdap catch-up on the Tdap series, recorded as Td or Tdap by date; Not needed only where a rule could apply', async ({
+  page,
+}) => {
   await logIn(page);
   await openChild(page, 'Noah');
   await showSchedule(page);
-  // DTaP 1–2 given in infancy: 4 doses in all, so DTaP 3–4 are Tdap/Td catch-up doses and DTaP 5 isn't needed.
-  await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 3 Overdue · Tdap or Td' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 4 Overdue · Tdap or Td' })).toBeVisible();
+  // DTaP 1–2 given in infancy: 4 doses in all. From 7, DTaP 3–4 are now Td or Tdap, and DTaP 5 isn't needed.
+  await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 3 Now given as Td or Tdap' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 4 Now given as Td or Tdap' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 5 Not needed' })).toBeVisible();
+  // The catch-up doses are on Tdap, then the 11–12 booster.
+  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 1 Overdue · Tdap or Td/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 2 Overdue · Tdap or Td/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 3 From/ })).toBeVisible();
   // Hib 3 at 16 months, IPV 3 at 4 years: the next dose isn't needed.
   await expect(page.getByRole('link', { name: /Haemophilus.*Dose 4 Not needed/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Polio.*Dose 4 Not needed/ })).toBeVisible();
 
-  // Dose Edit for a catch-up dose: its window, a note, and "Not needed" isn't offered for DTaP 3 (it's always needed).
-  await page.getByRole('link', { name: /DTaP\) Dose 3 Overdue/ }).click();
+  // Dose Edit for a catch-up dose: its window, a note, and no "Not needed" (it's always needed).
+  await page.getByRole('link', { name: /\(Tdap\) Dose 1 Overdue/ }).click();
   await expect(page.getByText('Catch-up from 7 years (Tdap or Td)').filter({ visible: true })).toBeVisible();
   await expect(
-    page.getByText('Noah is 7 or older, so this dose is given as Tdap or Td instead of DTaP.', { exact: false }).filter({ visible: true }),
+    page.getByText('Noah is 7 or older and behind on DTaP, so this catch-up dose is Tdap or Td.', { exact: false }).filter({ visible: true }),
   ).toBeVisible();
-  const choices = page.getByRole('group', { name: 'What happened with this dose?' }).getByRole('radio');
-  await expect(choices).toHaveCount(6);
   await expect(page.getByRole('radio', { name: /^Not needed/ })).toHaveCount(0);
   await page
     .getByRole('link', { name: 'Cancel' })
     .or(page.getByRole('button', { name: 'Cancel' }))
     .filter({ visible: true })
     .click();
+
+  // A Td recorded from Add to record (search "Td") fills the first catch-up dose: the app works it out from the date.
+  await page.getByRole('link', { name: 'Add Record' }).filter({ visible: true }).first().click();
+  await page.getByRole('searchbox').fill('Td');
+  await page
+    .getByRole('link', { name: /Tetanus and diphtheria \(Td\)/ })
+    .or(page.getByRole('button', { name: /Tetanus and diphtheria \(Td\)/ }))
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/dose\/td\/1$/);
+  const lastMonth = new Date();
+  lastMonth.setUTCDate(1);
+  lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
+  const month = lastMonth.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+  await fillDate(page, 'Date given', { month, year: String(lastMonth.getUTCFullYear()) });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await showSchedule(page);
+  await expect(page.getByRole('link', { name: new RegExp(`\\(Tdap\\) Dose 1 Given ${month} ${lastMonth.getUTCFullYear()}`) })).toBeVisible();
+  // The last catch-up dose is 6 months after it, so it isn't overdue any more.
+  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 2 From .* · Tdap or Td/ })).toBeVisible();
 
   // DTaP 5 can be not needed: the choice is there.
   await page.getByRole('link', { name: /DTaP\) Dose 5 Not needed/ }).click();

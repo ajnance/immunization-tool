@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { addAge } from '@/lib/dates';
-import type { ChildSchedule, DoseState } from '@/lib/schedule';
+import { doseTarget, type ChildSchedule, type DoseState } from '@/lib/schedule';
 import { ListIcon, TimelineIcon } from '@/components/shell/icons';
 import { Chip, DoseChip } from '@/components/design-system/atoms/Chip';
 import { useScheduleText } from '@/components/schedule/useScheduleText';
@@ -88,7 +88,10 @@ function DoseLink({
   return (
     // Accessible name = the visible text, with the vaccine name hidden in front
     // where it isn't shown (WCAG 2.5.3): "Hepatitis B Dose 1 Given Mar 20, 2025".
-    <Link href={`/child/${childId}/dose/${dose.vaccineId}/${dose.doseNumber}?back=schedule${showVaccine ? '' : '&view=list'}`} className={s.dose}>
+    <Link
+      href={`/child/${childId}/dose/${doseTarget(dose).vaccineId}/${doseTarget(dose).doseNumber}?back=schedule${showVaccine ? '' : '&view=list'}`}
+      className={s.dose}
+    >
       <span className={s.doseName}>
         {showVaccine ? `${text.vaccineShort(dose.vaccineId)} · ` : <span className="visually-hidden">{text.vaccineName(dose.vaccineId)} </span>}
         {text.doseLabel(dose.doseNumber)}
@@ -150,7 +153,7 @@ export function ScheduleTimeline({ schedule, childId, childName }: { schedule: C
   for (const series of schedule.series) {
     let previous: string | undefined; // when the previous dose was (or is expected to be) given
     for (const d of series.doses) {
-      const gap = text.relativeStart(d.vaccineId, d.doseNumber);
+      const gap = text.relativeStart(d);
       const at = (text.delayedDate(d) ? d.scheduledStart : d.windowStart) ?? (gap && previous ? addAge(previous, gap) : undefined);
       if (at) placed.set(d, at);
       previous = d.record?.dateGiven ?? text.delayedDate(d) ?? d.windowStart ?? at;

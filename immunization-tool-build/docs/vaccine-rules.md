@@ -105,9 +105,9 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 
 - **Catch-up through 6 years** as DTaP. **In app.**
 - **Dose 4 early:** may be given from 12 months if at least 6 months after dose 3. **In app.**
-- **Dose 4 given early by mistake:** counts if at least 4 months after dose 3. **Differs:** the app flags anything under 6 months as too soon.
+- **Dose 4 given early by mistake:** counts if at least 4 months after dose 3. **In app** (`countsIfIntervalAtLeast`: flagged only under 4 months).
 - **Dose 5 not needed** if dose 4 was given at 4 years or older and at least 6 months after dose 3. **In app** (`notNeededIf`).
-- **From 7 years, catch-up switches to Tdap or Td.** See [DTaP catch-up from 7 years](#dtap-catch-up-from-7-years-tdap-or-td).
+- **From 7 years, catch-up switches to Td or Tdap.** See [Td/Tdap catch-up from 7 years](#tdtdap-catch-up-from-7-years).
 
 ### Haemophilus influenzae type b (Hib)
 
@@ -119,13 +119,13 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 | Booster (4) | 12–15 months | 16 months    | 12 months   | 8 weeks          |
 
 - **Catch-up through 59 months.** Unvaccinated healthy children 60 months or older don't need it. **In app.**
-- **Booster minimum age 12 months** (Table 2: "age 12 through 59 months, as final dose"). **Differs:** the data has no minimum age on the booster, so one given before 12 months isn't flagged.
+- **Booster minimum age 12 months** (Table 2: "age 12 through 59 months, as final dose"). **In app:** one given before 12 months is flagged.
 - **Different series by brand:** ActHIB, Hiberix, Pentacel and Vaxelis are 4 doses. PedvaxHIB is 3 doses (2, 4 months + booster), so dose 3 isn't given. Vaxelis isn't used for the booster. **Not modeled yet:** the app doesn't track brand. The caregiver can record dose 3 as Not needed.
 - **Fewer doses when started late:**
   - Any dose at 15 months or older is the last one needed; a child 15–59 months who is behind needs only one more dose. **In app** (`finalDoseFromAge`).
-  - Dose 1 at 7–11 months: dose 2 at least 4 weeks later, dose 3 (final) at 12–15 months or 8 weeks after dose 2, whichever is later. **Not modeled yet.**
-  - Dose 1 at 12–14 months: dose 2 (final) at least 8 weeks later. **Not modeled yet.**
-  - Dose 1 before 12 months and dose 2 before 15 months: dose 3 (final) at least 8 weeks after dose 2. **Not modeled yet.**
+  - Dose 1 at 7–11 months: dose 2 at least 4 weeks later, dose 3 (final) at 12–15 months or 8 weeks after dose 2, whichever is later. **In app** (`lateStart`).
+  - Dose 1 at 12–14 months: dose 2 (final) at least 8 weeks later. **In app** (`lateStart`).
+  - Dose 1 before 12 months and dose 2 before 15 months: dose 3 (final) at least 8 weeks after dose 2. **In app** (`finalFromAge` on dose 3: given at 12 months or older, or still missing once the child is 12 months with Hib history, dose 3 is the last one).
   - 2 doses of PedvaxHIB before 12 months: dose 3 (final) at 12–59 months, at least 8 weeks after dose 2. **Not modeled yet.**
 
 ### Pneumococcal conjugate (PCV15, PCV20)
@@ -138,10 +138,10 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 | 4    | 12–15 months | 16 months    | 12 months   | 8 weeks          |
 
 - **Catch-up through 59 months** for healthy children. **In app.**
-- **Dose 4 minimum age 12 months** (Table 2: "wait until at least 12 months old"). **Differs:** the data has no minimum age on dose 4.
+- **Dose 4 minimum age 12 months** (Table 2: "wait until at least 12 months old"). **In app.**
 - **Fewer doses when started late:**
   - Any dose at 24 months or older is the last one needed; a healthy child 2–4 years with an incomplete series needs 1 dose. **In app** (`finalDoseFromAge`).
-  - Dose 1 at 12–23 months: dose 2 (final) 8 weeks later. **Not modeled yet.**
+  - Dose 1 at 12–23 months: dose 2 (final) 8 weeks later. **In app** (`lateStart`).
   - A dose at 7–11 months: the next is 8 weeks later and not before 12 months. **Not modeled yet.**
 - Healthy children who completed a series of PCV13 or PCV15 don't need PCV20. **Not modeled** (the app doesn't track product).
 
@@ -157,8 +157,8 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 - **Catch-up through 18 years.** **In app.**
 - **Final dose** on or after 4 years and at least 6 months after the previous dose. **In app.**
 - **Dose 4 not needed** if dose 3 was given at 4 years or older and at least 6 months after dose 2. **In app** (`notNeededIf`).
-- **Dose 3 for a child 4 or older:** 6 months after dose 2 (as the final dose), not 4 weeks. **Differs:** the app always uses 4 weeks.
-- **4 or more doses before 4 years** (with a combination vaccine): a dose on or after 4 years is still needed. **Not modeled yet:** the series has 4 doses.
+- **Dose 3 for a child 4 or older:** 6 months after dose 2 (as the final dose), not 4 weeks, and dose 4 isn't needed. **In app** (`finalFromAge` on dose 3).
+- **4 or more doses before 4 years** (with a combination vaccine): a dose on or after 4 years is still needed. **In app** (`lastDoseFromAge`): dose 5, 6 months after dose 4 and not before 4 years, and dose 4 isn't flagged as too young.
 - **Oral polio vaccine (OPV) from abroad:** only trivalent OPV given before April 1, 2016 counts. **Not modeled** (custom vaccines never change AAP dose states).
 
 ### Measles, mumps and rubella (MMR)
@@ -182,8 +182,8 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 - **Catch-up through 18 years** for children without evidence of immunity. **In app.**
 - **Evidence of immunity** (e.g. chickenpox diagnosed or confirmed by a health care provider): the series isn't needed. **In app:** recording one dose as Not needed (pediatrician said so) covers the rest.
 - **Dose 2 may be given 3 months after dose 1.** **In app.**
-- **Dose 2 given early by mistake:** counts if at least 4 weeks after dose 1. **Differs:** the app flags anything under 3 months as too soon.
-- **Age 13 and older:** minimum interval is 4 weeks (routine 4–8 weeks). **Differs:** the app always uses 3 months.
+- **Dose 2 given early by mistake:** counts if at least 4 weeks after dose 1. **In app** (`countsIfIntervalAtLeast`).
+- **Age 13 and older:** minimum interval is 4 weeks (routine 4–8 weeks). **In app** (`minimumIntervalFromAge`).
 
 ### Hepatitis A (HepA)
 
@@ -202,19 +202,20 @@ Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the
 | Adolescent booster | 11–12 years | 13 years     | 7 years (catch-up only) |
 
 - **Catch-up 13–18 years:** 1 dose if not received. **In app.**
-- **Tdap given at 7–9 years** (as DTaP catch-up): the 11–12 booster is still needed. **Not modeled yet.**
-- **Tdap given at 10 years:** counts as the 11–12 booster. **Not modeled yet.**
-- **DTaP given by mistake at 7 or older:** at 7–9 it counts toward catch-up and the 11–12 booster is still needed; at 10–18 it counts as the booster. **Not modeled yet.**
+- **Tdap given at 7–9 years** (as catch-up): counts toward Td/Tdap catch-up, and the 11–12 booster is still needed. **In app.** A Tdap at 7–9 beyond the catch-up shows as given, flagged "too young to count".
+- **Tdap given at 10 years or older:** counts as the 11–12 booster, whether or not it was also a catch-up dose. **In app.** A Td doesn't (it has no pertussis).
+- **DTaP given by mistake at 7 or older:** at 7–9 it counts toward catch-up and the 11–12 booster is still needed; at 10–18 it counts as the booster. **In app:** it counts as a DTaP dose given (one fewer catch-up dose), and at 10 or older the booster is Not needed.
 
-### DTaP catch-up from 7 years (Tdap or Td)
+### Td/Tdap catch-up from 7 years
 
-From 7 through 18 years, a child behind on DTaP isn't given DTaP. Catch-up doses are Tdap (preferably the first one) and then Td or Tdap. **In app** (`olderChildren` on the DTaP series):
+Table 2 has a separate Td/Tdap row for 7–18 years: from 7, a child behind on DTaP isn't given DTaP. Catch-up doses are Tdap (preferably the first one) and then Td or Tdap. **In app** (`catchUpFor` on the Tdap series):
 
 - **Fully vaccinated** = 5 valid DTaP doses, or 4 if dose 4 was given at 4 years or older.
 - **Doses needed in all** (DTaP already given + catch-up): 4 if the first DTaP dose was before the 1st birthday, otherwise 3.
 - **Spacing:** each catch-up dose 4 weeks after the previous one; the final one 6 months after.
-- Catch-up doses take the place of the first missing DTaP doses. They're due for 1 month from their start, then overdue (or Not entered with no DTaP history). Any further missing DTaP doses are Not needed.
-- They're recorded as DTaP doses. The chip reads "Overdue · Tdap or Td" and the window reads "Catch-up from 7 years (Tdap or Td)".
+- **DTaP from 7:** its missing doses read "Now given as Td or Tdap" (as many as the catch-up needs; the rest are Not needed). They stay on the list so DTaP history can still be entered.
+- **On the Tdap series:** the catch-up doses come first, then the 11–12 booster. The chips read "Overdue · Tdap or Td" and the window reads "Catch-up from 7 years (Tdap or Td)". They're due for 1 month from their start, then overdue (or Not entered with no DTaP, Td or Tdap history).
+- **Recording:** a caregiver records a Td (Td is in the vaccine catalog) or a Tdap, and the app works out which dose it is: Td and Tdap given at 7 or older fill the catch-up doses in date order, and the first Tdap at 10 or older is also the booster. A record's dose number doesn't matter. Other entries (Not sure, Delayed, Declined) apply to the missing doses in order. **App rule** for that last part.
 
 ### Human papillomavirus (HPV)
 
@@ -226,7 +227,7 @@ From 7 through 18 years, a child behind on DTaP isn't given DTaP. Catch-up doses
 - **AAP recommends starting at 9–12 years.** **In app.**
 - **Dose 2 is timed from dose 1**, not from the birth date. Until dose 1 is given, dose 2 is upcoming with no date. **In app.**
 - **Catch-up through 18 years.** **In app.**
-- **Started at 15 or older:** 3 doses at 0, 1–2 and 6 months (minimum intervals: dose 1→2 4 weeks, dose 2→3 12 weeks, dose 1→3 5 months). **Not modeled yet:** the series is always 2 doses.
+- **Started at 15 or older:** 3 doses at 0, 1–2 and 6 months (minimum intervals: dose 1→2 4 weeks, dose 2→3 12 weeks, dose 1→3 5 months). **In app** (`lateStart`; dose 3 is in the data but only used then). Dose 3's window, 4–5 months after dose 2, is an **App rule.**
 - A dose given too soon must be repeated. **In app** (flagged as given too soon).
 
 ### Meningococcal ACWY (MenACWY)
@@ -238,7 +239,7 @@ From 7 through 18 years, a child behind on DTaP isn't given DTaP. Catch-up doses
 
 - **Catch-up through 18 years:** at 13–15, 1 dose now and the booster at 16–18; at 16–18, 1 dose. **In app.**
 - **Booster not needed** if dose 1 was given at 16 or older. **In app** (`notNeededIf`).
-- **A dose given before 10 years** (e.g. for travel) to a healthy child doesn't replace the adolescent doses: they still need dose 1 at 11–12 and dose 2 at 16. **Not modeled yet:** the app counts the early dose as dose 1.
+- **A dose given before 10 years** (e.g. for travel) to a healthy child doesn't replace the adolescent doses: they still need dose 1 at 11–12 and dose 2 at 16. **In app** (`countsFromAge`): the early dose shows as given, flagged "too young to count", and the two adolescent doses follow as doses 2 and 3.
 
 ---
 
@@ -249,15 +250,15 @@ From 7 through 18 years, a child behind on DTaP isn't given DTaP. Catch-up doses
 - **Every year from 6 months.** Never overdue. **In app.**
 - **Season:** the app treats August through May as flu season ("Due this season"), and June–July as "Next season". **App rule:** AAP gives no months.
 - **A dose received since the season started** (August 1) shows as received. **In app.**
-- **Two doses for young children:** ages 6 months–8 years with fewer than 2 flu doses before July 1 (or unknown history) need 2 doses this season, at least 4 weeks apart. Dose 2 is still given if the child turns 9 in between. **Not modeled yet:** the app shows received after the first dose.
+- **Two doses for young children:** ages 6 months–8 years with fewer than 2 flu doses before July 1 (or unknown history) need 2 doses this season, at least 4 weeks apart. Dose 2 is still given if the child turns 9 in between. **In app** (`twoDoses`): "Due this season · 2 doses", then "Dose 2 from {month}" until 4 weeks have passed, then "Dose 2 of 2 due". No flu doses recorded counts as unknown history.
 - Everyone else: 1 dose. **In app.**
 
 ### COVID-19
 
 - **Ages 6–23 months:** 1 or more doses of the 2026–2027 vaccine. **In app** (shown as due).
-- **Never vaccinated, 6–23 months:** 2 doses (Spikevax) 4–8 weeks apart. **Not modeled yet:** the app counts 1 dose as done.
+- **Never vaccinated, 6–23 months:** 2 doses (Spikevax) 4–8 weeks apart. **In app** (`twoDoses`), shown like flu's. No COVID-19 doses recorded before this vaccine year counts as never vaccinated (**App rule**, needs clinical review).
 - **Ages 2–18:** for children at high risk, and for any child whose parent wants it. **In app:** "Talk with your pediatrician".
-- **Season:** AAP gives COVID-19 no season. **Differs:** the app uses the flu season, so a child 6–23 months shows "Next season" in June and July.
+- **Season:** AAP gives COVID-19 no season. **In app:** it's due any month. Its year runs August through July, so a dose since August 1 counts as this year's (the August start is an **App rule**).
 
 ---
 
@@ -272,7 +273,7 @@ These are never due or overdue in the app. **In app.**
 | Dengue                                 | Ages 9–16 in areas with endemic dengue and lab-confirmed past infection (3 doses at 0, 6, 12 months).                                                             | Nothing unless a dose is recorded               |
 | Mpox                                   | Age 18 for some adolescents (2 doses, 28 days apart).                                                                                                             | Nothing unless a dose is recorded               |
 
-- **Dengue and mpox** are in the schedule data but not in the vaccine catalog, so they can't be found in search or added. **Differs.**
+- **Dengue and mpox** are in the vaccine catalog, so they can be found in search and recorded. **In app.**
 
 ---
 
@@ -280,24 +281,17 @@ These are never due or overdue in the app. **In app.**
 
 ### The app differs from AAP
 
-1. Hib booster and PCV dose 4 have no 12-month minimum age.
-2. Varicella dose 2: always 3 months; AAP allows 4 weeks from 13 years, and counts an early dose given at least 4 weeks after dose 1.
-3. DTaP dose 4: AAP counts one given early by mistake if at least 4 months after dose 3.
-4. COVID-19 uses the flu season; AAP gives it none.
-5. Dengue and mpox aren't in the vaccine catalog.
+None left. The earlier differences (Hib and PCV minimum ages, varicella and DTaP spacing, the COVID-19 season, dengue and mpox in the catalog) are in the app now.
 
 ### AAP rules not modeled yet
 
-6. Hib: fewer doses when dose 1 is at 7–14 months; PedvaxHIB's 3-dose series.
-7. PCV: 2 doses when dose 1 is at 12–23 months.
-8. HPV: 3 doses when started at 15 or older.
-9. Flu: 2 doses for children 6 months–8 years with fewer than 2 past doses.
-10. COVID-19: 2 doses for never-vaccinated children 6–23 months.
-11. Tdap: which doses at 7–10 years count as the 11–12 booster.
-12. MenACWY: a dose before 10 years doesn't replace the adolescent doses.
-13. IPV: dose 3 interval from age 4; a dose at 4+ years after 4 early doses.
+These need to know which brand or product was given, and the app doesn't ask (SPEC.md §6.4b: no combination product picker):
+
+6. Hib: PedvaxHIB's 3-dose series (2 doses before 12 months, then the final dose).
 14. HepB: 4 doses with a combination vaccine.
 15. Combination vaccines counting toward several vaccines.
+
+Also not modeled: PCV at 12–23 months when the earlier doses were before 12 months, and the next dose after one at 7–11 months; HepB's 2-dose adolescent schedule; MMRV spacing.
 
 ### App rules that need clinical review
 
@@ -305,3 +299,6 @@ These are never due or overdue in the app. **In app.**
 17. HepA dose 1 and dose 2 windows.
 18. Flu season months (August–May).
 18a. Which vaccines go with checkups and which with seasonal vaccination visits (`appointmentTypes`).
+18b. Flu and COVID-19: no earlier doses recorded counts as none, so a young child is shown as needing 2.
+18c. COVID-19's vaccine year starts August 1.
+18d. HPV dose 3 (started at 15 or older) is due 4–5 months after dose 2, overdue from 6.

@@ -21,7 +21,7 @@ import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { useChildRecord } from '@/lib/api/hooks';
 import type { DoseRecord } from '@/lib/api/schemas';
 import { catalog, getVaccine } from '@/lib/data';
-import type { ChildSchedule, DoseState } from '@/lib/schedule';
+import { doseTarget, type ChildSchedule, type DoseState } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
 import { searchVaccines } from '@/lib/search/vaccines';
 import s from './record.module.css';
@@ -36,18 +36,23 @@ import { ScreenTemplate, PageHeader } from '@/components/design-system/templates
 
 const QUICK = 4;
 
-/** Doses to offer for a vaccine: its series, or (flu, COVID…) recorded doses plus the next one. */
-function dosesFor(vaccineId: string, sched: ChildSchedule, records: DoseRecord[]): Array<{ n: number; state?: DoseState }> {
+type DoseOption = { n: number; state?: DoseState; to: { vaccineId: string; doseNumber: number } };
+
+/**
+ * Doses to offer for a vaccine: its series, or (flu, COVID, Td…) recorded doses plus the next one. Each opens its own
+ * record (`to`): for Tdap, the Td or Tdap record the app matched to it, or a new Tdap record.
+ */
+function dosesFor(vaccineId: string, sched: ChildSchedule, records: DoseRecord[]): DoseOption[] {
   const series = sched.series.find((x) => x.vaccineId === vaccineId);
-  if (series) return series.doses.map((d) => ({ n: d.doseNumber, state: d }));
+  if (series) return series.doses.map((d) => ({ n: d.doseNumber, state: d, to: doseTarget(d) }));
   const recorded = [...new Set(records.filter((r) => r.vaccineId === vaccineId).map((r) => r.doseNumber))].sort((a, b) => a - b);
-  return [...recorded, (recorded.at(-1) ?? 0) + 1].map((n) => ({ n }));
+  return [...recorded, (recorded.at(-1) ?? 0) + 1].map((n) => ({ n, to: { vaccineId, doseNumber: n } }));
 }
 
 /** Default dose: the first one with nothing recorded. */
-function nextUnrecorded(doses: Array<{ n: number; state?: DoseState }>, vaccineId: string, records: DoseRecord[]): number {
-  const has = (n: number) => records.some((r) => r.vaccineId === vaccineId && r.doseNumber === n);
-  return (doses.find((d) => !has(d.n)) ?? doses.at(-1))!.n;
+function nextUnrecorded(doses: DoseOption[], records: DoseRecord[]): number {
+  const has = (d: DoseOption) => records.some((r) => r.vaccineId === d.to.vaccineId && r.doseNumber === d.to.doseNumber);
+  return (doses.find((d) => !has(d)) ?? doses.at(-1))!.n;
 }
 
 export function AddToRecordScreen({ params }: { params: Promise<{ childId: string }> }) {
@@ -84,19 +89,19 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
   const customHref = `${base}/add/custom${query.trim() ? `?name=${encodeURIComponent(query.trim())}` : ''}`;
 
   const pickedDoses = picked ? dosesFor(picked, sched, records) : [];
-  const selectedDose = doseN ?? (picked ? nextUnrecorded(pickedDoses, picked, records) : null);
-  const doseHref = (vaccineId: string, n: number) => `${base}/dose/${vaccineId}/${n}`;
+  const selectedDose = doseN ?? (picked ? nextUnrecorded(pickedDoses, records) : null);
+  const doseHref = (to: { vaccineId: string; doseNumber: number }) => `${base}/dose/${to.vaccineId}/${to.doseNumber}`;
   /** The one dose to offer, when there's nothing to choose between. */
   const onlyDose = (vaccineId: string) => {
     const doses = dosesFor(vaccineId, sched, records);
-    return doses.length === 1 ? doses[0].n : null;
+    return doses.length === 1 ? doses[0].to : null;
   };
 
   // Opened for a vaccine (?vaccine=, e.g. from its page) with a single dose: skip
   // this page. Replace, so Back doesn't land here and bounce forward again.
   const prefillOnly = prefill ? onlyDose(prefill) : null;
   useEffect(() => {
-    if (prefill && prefillOnly !== null) router.replace(doseHref(prefill, prefillOnly));
+    if (prefill && prefillOnly !== null) router.replace(doseHref(prefillOnly));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit (the page is keyed by its URL)
   }, [prefill, prefillOnly]);
   if (prefillOnly !== null) return null; // on the way to Dose Edit
@@ -145,7 +150,7 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
           />
         ))}
       </ChoiceGroup>
-      <Button type="button" variant="primary" block onClick={() => router.push(doseHref(vaccineId, selectedDose!))}>
+      <Button type="button" variant="primary" block onClick={() => router.push(doseHref(pickedDoses.find((d) => d.n === selectedDose)!.to))}>
         {t('continue')}
       </Button>
     </div>
@@ -212,7 +217,7 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
               <ul className={s.list}>
                 {dueNext.map((d) => (
                   <li key={`${d.vaccineId}-${d.doseNumber}`}>
-                    <Link href={`${base}/dose/${d.vaccineId}/${d.doseNumber}`} className={s.row}>
+                    <Link href={doseHref(doseTarget(d))} className={s.row}>
                       <span className={s.rowText}>
                         <span className={s.rowTitle}>{text.vaccineName(d.vaccineId)}</span>
                         <span className={s.rowSub}>{text.doseLabel(d.doseNumber)}</span>
@@ -246,7 +251,7 @@ function AddToRecord({ childId, childName, sched, records }: { childId: string; 
                     aria-expanded={onlyDose(v.id) === null ? picked === v.id : undefined}
                     onClick={() => {
                       const only = onlyDose(v.id);
-                      if (only !== null) return router.push(doseHref(v.id, only));
+                      if (only !== null) return router.push(doseHref(only));
                       setPicked(picked === v.id ? null : v.id);
                       setDoseN(null);
                     }}

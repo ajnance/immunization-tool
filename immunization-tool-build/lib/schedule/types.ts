@@ -1,5 +1,6 @@
 // Output types for the schedule engine (SPEC.md §7). Pure data, no UI.
 import type { DoseRecord } from '@/lib/api/schemas';
+import type { ScheduleDose } from '@/lib/data/schemas';
 
 export type DoseStateKind =
   | 'received'
@@ -15,8 +16,11 @@ export type DoseStateKind =
   | 'notNeeded' // a catch-up rule makes it unnecessary (data/schedule `notNeeded`), or the caregiver recorded it so
   | 'noLongerRecommended'; // past the series' catch-up age (or rotavirus's maximum age)
 
-/** Problems with a recorded date (rule 3). Errors block saving; warnings ask the caregiver to check. */
-export type DoseIssue = 'beforeBirth' | 'inFuture' | 'beforeMinimumAge' | 'intervalTooShort' | 'afterMaximumAge';
+/**
+ * Problems with a recorded date (rule 3). Errors block saving; warnings ask the caregiver to check.
+ * doesNotCount: given before the age the series counts from (MenACWY, Tdap: 10 years), so the series' doses follow it.
+ */
+export type DoseIssue = 'beforeBirth' | 'inFuture' | 'beforeMinimumAge' | 'intervalTooShort' | 'afterMaximumAge' | 'doesNotCount';
 export const blockingIssues: ReadonlySet<DoseIssue> = new Set(['beforeBirth', 'inFuture']);
 
 export interface DoseState {
@@ -24,6 +28,11 @@ export interface DoseState {
   doseNumber: number;
   label: string;
   state: DoseStateKind;
+  /**
+   * The schedule data this dose follows, with any rule for this child applied (a late start's timing, a final dose's
+   * spacing). Its `dose` is the data's dose number, which differs from doseNumber after doses that don't count.
+   */
+  rule: ScheduleDose;
   /** First day the dose is due (shifted later by a postponed or late previous dose). */
   windowStart?: string;
   /** Last day before it counts as overdue. */
@@ -43,12 +52,20 @@ export interface DoseState {
   /** Problems with the recorded date of a received dose. */
   issues: DoseIssue[];
   /**
-   * A catch-up dose for an older child, given as another product (DTaP → Tdap or Td from 7 years, Table 2).
-   * Its window is the catch-up timing, not the regular age (that stays in `scheduledStart`).
+   * A Td/Tdap catch-up dose for a child 7 or older behind on DTaP (Table 2's Td/Tdap row), on the Tdap series before
+   * the booster. Its window is the catch-up timing.
    */
   olderCatchUp?: boolean;
-  /** For `noLongerRecommended`: past the age limit for starting the series, or for the doses left in it. */
-  ageLimit?: 'start' | 'remaining';
+  /**
+   * For `noLongerRecommended`: past the age limit for starting the series, or for the doses left in it; `replaced`:
+   * a DTaP dose missing at 7 or older, now given as Td or Tdap (the Tdap series' catch-up doses).
+   */
+  ageLimit?: 'start' | 'remaining' | 'replaced';
+  /**
+   * The record this dose opens in Dose Edit, when it isn't this vaccine and dose number: a Tdap series dose filled by a
+   * Td record or another Tdap record (the app matches them by date), or the next new Tdap record for a missing one.
+   */
+  link?: { vaccineId: string; doseNumber: number };
 }
 
 export interface SeriesState {
@@ -56,13 +73,18 @@ export interface SeriesState {
   doses: DoseState[];
 }
 
-export type SeasonalStateKind = 'dueThisSeason' | 'received' | 'outOfSeason' | 'notYetEligible' | 'askPediatrician';
+/** upcoming: dose 2 of 2 this season, before its interval after dose 1 has passed. */
+export type SeasonalStateKind = 'dueThisSeason' | 'received' | 'outOfSeason' | 'notYetEligible' | 'askPediatrician' | 'upcoming';
 
 /** Influenza, COVID-19 and conditional vaccines (RSV antibody, MenB…): never due or overdue in the AAP sense. */
 export interface SeasonalState {
   vaccineId: string;
   kind: 'annual' | 'conditional';
   state: SeasonalStateKind;
+  /** When the child needs 2 doses this season (twoDoses in the data): the dose that's next. */
+  dose?: { number: number; of: number };
+  /** For `upcoming`: the first day dose 2 can be given. */
+  nextDoseFrom?: string;
 }
 
 export type ChildStatus = 'onTrack' | 'dueSoon' | 'overdue' | 'needsInfo';
@@ -72,8 +94,10 @@ export interface CatchUpItem {
   doseNumber: number;
   /** Earliest date it can be given: today, or later if a minimum age or interval requires. */
   earliestDate: string;
-  /** Given as another product (DTaP → Tdap or Td from 7 years). */
+  /** A Td/Tdap catch-up dose (7 years or older). */
   olderCatchUp?: boolean;
+  /** The record it opens in Dose Edit (DoseState.link). */
+  link?: { vaccineId: string; doseNumber: number };
 }
 
 export interface ChildSchedule {

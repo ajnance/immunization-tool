@@ -15,8 +15,11 @@
     "noRestart": "A vaccine series does not need to be restarted, regardless of the time that has elapsed between doses (Table 2).",
     "catchUpThrough": "catchUpThrough is the last age for which Table 1 shows a catch-up (purple) bar. Past it, the dose is no longer recommended and is not shown as overdue.",
     "relativeDoses": "Some doses are timed from the previous dose (windowRelativeToPrevious). Compute the window from the actual date of the previous received dose; overdue starts at overdueRelativeToPrevious. If the previous dose isn't recorded, show the dose as upcoming with no date.",
-    "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. Past DTaP's Tdap/Td catch-up (olderChildren), missing DTaP doses beyond those needed are not needed. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity).",
-    "appointmentTypes": "Visit Prep: AAP schedule series are given at checkups. Annual and conditional vaccines list the appointment types they're offered at (appointmentTypes): flu and the RSV antibody at seasonal vaccination visits; COVID-19, MenB, dengue and mpox at either, since they can be given any time of year. CLINICAL REVIEW NEEDED."
+    "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity). finalFromAge on a dose (Hib 3 at 12 months, IPV 3 at 4 years): given at or after that age (or still missing once the child is that age, with history), it's the last dose. lateStart on a series: a shorter or longer series by the age at dose 1 (Hib, PCV, HPV).",
+    "appointmentTypes": "Visit Prep: AAP schedule series are given at checkups. Annual and conditional vaccines list the appointment types they're offered at (appointmentTypes): flu and the RSV antibody at seasonal vaccination visits; COVID-19, MenB, dengue and mpox at either, since they can be given any time of year. CLINICAL REVIEW NEEDED.",
+    "countsLater": "countsFromAge on a series (MenACWY: 10 years): doses given before that age don't count; they stay on the record, flagged, and the series' doses follow them. lastDoseFromAge (IPV: 4 years): when every routine dose was before that age, one more dose is needed. countsIfIntervalAtLeast on a dose: given early by mistake, it still counts from this interval (DTaP 4, varicella 2).",
+    "twoDoses": "twoDoses on an annual vaccine: some young children need 2 doses this season (flu: under 9 with fewer than 2 doses before July 1, or no history; COVID-19: 6–23 months never vaccinated). Dose 2 is due once the interval after dose 1 has passed. COVID-19 has no season: its season runs August through July (the whole year). CLINICAL REVIEW NEEDED for treating no recorded history as none.",
+    "catchUpFor": "catchUpFor on the tdap series (Table 2's Td/Tdap row): from 7 years a child's missing DTaP doses are shown as 'now given as Td or Tdap', and the catch-up doses are on the Tdap series, followed by the 11–12 booster. Td and Tdap records (and DTaP given by mistake at 7+) fill them by date; a Tdap at 10+ is also the booster."
   },
   "series": [
     {
@@ -299,7 +302,11 @@
             "value": 12,
             "unit": "months"
           },
-          "note": "May be given as early as 12 months if at least 6 months after dose 3."
+          "note": "May be given as early as 12 months if at least 6 months after dose 3. One given early by mistake counts if at least 4 months after dose 3.",
+          "countsIfIntervalAtLeast": {
+            "value": 4,
+            "unit": "months"
+          }
         },
         {
           "dose": 5,
@@ -337,35 +344,7 @@
             }
           }
         }
-      ],
-      "olderChildren": {
-        "fromAge": {
-          "value": 7,
-          "unit": "years"
-        },
-        "through": {
-          "value": 18,
-          "unit": "years"
-        },
-        "givenAs": "Tdap or Td",
-        "totalDoses": {
-          "firstDoseBefore": {
-            "value": 1,
-            "unit": "years"
-          },
-          "ifBefore": 4,
-          "otherwise": 3
-        },
-        "interval": {
-          "value": 4,
-          "unit": "weeks"
-        },
-        "finalInterval": {
-          "value": 6,
-          "unit": "months"
-        },
-        "note": "Table 2 (ages 7–18): children behind on DTaP catch up with Tdap (preferably first) and Td or Tdap, not DTaP. Doses needed in all (DTaP given + catch-up): 4 if the first DTaP dose was before the 1st birthday, else 3. Each catch-up dose is 4 weeks after the previous dose; the final one 6 months. A catch-up Tdap dose doesn't replace the 11–12 year booster here (Table 2 counts one given at 10–18 as the booster: not modeled). CLINICAL REVIEW NEEDED."
-      }
+      ]
     },
     {
       "vaccineId": "hib",
@@ -439,7 +418,17 @@
             "value": 4,
             "unit": "weeks"
           },
-          "note": "Depends on the product: needed for ActHIB, Hiberix, Pentacel, Vaxelis; not needed for PedvaxHIB (3-dose series total)."
+          "note": "Depends on the product: needed for ActHIB, Hiberix, Pentacel, Vaxelis; not needed for PedvaxHIB (3-dose series total). Given at 12 months or older (at least 8 weeks after dose 2), it's the last dose.",
+          "finalFromAge": {
+            "age": {
+              "value": 12,
+              "unit": "months"
+            },
+            "minimumIntervalFromPrevious": {
+              "value": 8,
+              "unit": "weeks"
+            }
+          }
         },
         {
           "dose": 4,
@@ -462,13 +451,100 @@
             "value": 8,
             "unit": "weeks"
           },
-          "note": "Booster at 12–15 months; Vaxelis is not used as the booster."
+          "note": "Booster at 12–15 months; Vaxelis is not used as the booster.",
+          "minimumAge": {
+            "value": 12,
+            "unit": "months"
+          }
         }
       ],
       "finalDoseFromAge": {
         "value": 15,
         "unit": "months"
-      }
+      },
+      "lateStart": [
+        {
+          "firstDoseFrom": {
+            "value": 7,
+            "unit": "months"
+          },
+          "firstDoseBefore": {
+            "value": 12,
+            "unit": "months"
+          },
+          "totalDoses": 3,
+          "doses": [
+            {
+              "dose": 2,
+              "minimumIntervalFromPrevious": {
+                "value": 4,
+                "unit": "weeks"
+              }
+            },
+            {
+              "dose": 3,
+              "window": {
+                "start": {
+                  "value": 12,
+                  "unit": "months"
+                },
+                "end": {
+                  "value": 15,
+                  "unit": "months"
+                }
+              },
+              "overdueFrom": {
+                "value": 16,
+                "unit": "months"
+              },
+              "minimumAge": {
+                "value": 12,
+                "unit": "months"
+              },
+              "minimumIntervalFromPrevious": {
+                "value": 8,
+                "unit": "weeks"
+              }
+            }
+          ],
+          "note": "Dose 1 at 7–11 months: dose 2 at least 4 weeks later, dose 3 (final) at 12–15 months or 8 weeks after dose 2, whichever is later."
+        },
+        {
+          "firstDoseFrom": {
+            "value": 12,
+            "unit": "months"
+          },
+          "firstDoseBefore": {
+            "value": 15,
+            "unit": "months"
+          },
+          "totalDoses": 2,
+          "doses": [
+            {
+              "dose": 2,
+              "windowRelativeToPrevious": {
+                "start": {
+                  "value": 8,
+                  "unit": "weeks"
+                },
+                "end": {
+                  "value": 8,
+                  "unit": "weeks"
+                }
+              },
+              "overdueRelativeToPrevious": {
+                "value": 3,
+                "unit": "months"
+              },
+              "minimumIntervalFromPrevious": {
+                "value": 8,
+                "unit": "weeks"
+              }
+            }
+          ],
+          "note": "Dose 1 at 12–14 months: dose 2 (final) at least 8 weeks later."
+        }
+      ]
     },
     {
       "vaccineId": "pcv",
@@ -563,6 +639,10 @@
           "minimumIntervalFromPrevious": {
             "value": 8,
             "unit": "weeks"
+          },
+          "minimumAge": {
+            "value": 12,
+            "unit": "months"
           }
         }
       ],
@@ -570,7 +650,44 @@
       "finalDoseFromAge": {
         "value": 24,
         "unit": "months"
-      }
+      },
+      "lateStart": [
+        {
+          "firstDoseFrom": {
+            "value": 12,
+            "unit": "months"
+          },
+          "firstDoseBefore": {
+            "value": 24,
+            "unit": "months"
+          },
+          "totalDoses": 2,
+          "doses": [
+            {
+              "dose": 2,
+              "windowRelativeToPrevious": {
+                "start": {
+                  "value": 8,
+                  "unit": "weeks"
+                },
+                "end": {
+                  "value": 8,
+                  "unit": "weeks"
+                }
+              },
+              "overdueRelativeToPrevious": {
+                "value": 3,
+                "unit": "months"
+              },
+              "minimumIntervalFromPrevious": {
+                "value": 8,
+                "unit": "weeks"
+              }
+            }
+          ],
+          "note": "Dose 1 at 12–23 months: dose 2 (final) at least 8 weeks later."
+        }
+      ]
     },
     {
       "vaccineId": "ipv",
@@ -643,7 +760,18 @@
           "minimumIntervalFromPrevious": {
             "value": 4,
             "unit": "weeks"
-          }
+          },
+          "finalFromAge": {
+            "age": {
+              "value": 4,
+              "unit": "years"
+            },
+            "minimumIntervalFromPrevious": {
+              "value": 6,
+              "unit": "months"
+            }
+          },
+          "note": "Given at 4 years or older, it's the last dose and needs 6 months after dose 2."
         },
         {
           "dose": 4,
@@ -684,8 +812,42 @@
               }
             }
           }
+        },
+        {
+          "dose": 5,
+          "label": "Dose 5",
+          "window": null,
+          "overdueFrom": null,
+          "windowRelativeToPrevious": {
+            "start": {
+              "value": 6,
+              "unit": "months"
+            },
+            "end": {
+              "value": 6,
+              "unit": "months"
+            }
+          },
+          "overdueRelativeToPrevious": {
+            "value": 7,
+            "unit": "months"
+          },
+          "minimumAge": {
+            "value": 4,
+            "unit": "years"
+          },
+          "minimumIntervalFromPrevious": {
+            "value": 6,
+            "unit": "months"
+          },
+          "note": "Only when 4 or more doses were all given before 4 years (combination vaccines): one more dose at 4 years or older, 6 months after the previous one."
         }
-      ]
+      ],
+      "routineDoses": 4,
+      "lastDoseFromAge": {
+        "value": 4,
+        "unit": "years"
+      }
     },
     {
       "vaccineId": "mmr",
@@ -791,7 +953,21 @@
             "value": 3,
             "unit": "months"
           },
-          "note": "May be given as early as 3 months after dose 1."
+          "note": "May be given as early as 3 months after dose 1; from 13 years, 4 weeks. One given early by mistake counts if at least 4 weeks after dose 1.",
+          "countsIfIntervalAtLeast": {
+            "value": 4,
+            "unit": "weeks"
+          },
+          "minimumIntervalFromAge": {
+            "fromAge": {
+              "value": 13,
+              "unit": "years"
+            },
+            "interval": {
+              "value": 4,
+              "unit": "weeks"
+            }
+          }
         }
       ],
       "notNeededByPediatrician": {
@@ -881,7 +1057,41 @@
             "unit": "years"
           }
         }
-      ]
+      ],
+      "note": "The adolescent booster at 11–12 years. Td and Tdap records are shared with the catch-up (catchUpFor): the app works out which is which from the dates.",
+      "catchUpFor": {
+        "vaccineId": "dtap",
+        "alsoRecordedAs": ["td"],
+        "fromAge": {
+          "value": 7,
+          "unit": "years"
+        },
+        "through": {
+          "value": 18,
+          "unit": "years"
+        },
+        "totalDoses": {
+          "firstDoseBefore": {
+            "value": 1,
+            "unit": "years"
+          },
+          "ifBefore": 4,
+          "otherwise": 3
+        },
+        "interval": {
+          "value": 4,
+          "unit": "weeks"
+        },
+        "finalInterval": {
+          "value": 6,
+          "unit": "months"
+        },
+        "boosterFromAge": {
+          "value": 10,
+          "unit": "years"
+        },
+        "note": "Table 2's Td/Tdap row (7–18 years): a child behind on DTaP catches up with Tdap (preferably first) and Td or Tdap, not DTaP. Doses needed in all (DTaP given + catch-up): 4 if the first DTaP dose was before the 1st birthday, else 3. Each catch-up dose is 4 weeks after the previous dose; the final one 6 months. Td and Tdap doses at 7 or older fill the catch-up doses in date order. A Tdap at 10 or older (one of them or not) is also the 11–12 booster; one at 7–9 isn't, so the booster is still needed. A DTaP given by mistake at 7 or older counts as a catch-up dose (and at 10 or older as the booster). CLINICAL REVIEW NEEDED."
+      }
     },
     {
       "vaccineId": "hpv",
@@ -936,7 +1146,75 @@
             "value": 13,
             "unit": "months"
           },
-          "note": "6–12 months after dose 1 when started at 9–14 years. A 3-dose series is needed if started at 15 or older."
+          "note": "6–12 months after dose 1 when started at 9–14 years; 1–2 months after when started at 15 or older (lateStart)."
+        },
+        {
+          "dose": 3,
+          "label": "Dose 3",
+          "window": null,
+          "overdueFrom": null,
+          "windowRelativeToPrevious": {
+            "start": {
+              "value": 4,
+              "unit": "months"
+            },
+            "end": {
+              "value": 5,
+              "unit": "months"
+            }
+          },
+          "overdueRelativeToPrevious": {
+            "value": 6,
+            "unit": "months"
+          },
+          "minimumIntervalFromPrevious": {
+            "value": 12,
+            "unit": "weeks"
+          },
+          "minimumIntervalFromDose": [
+            {
+              "dose": 1,
+              "interval": {
+                "value": 5,
+                "unit": "months"
+              }
+            }
+          ],
+          "note": "Only when started at 15 years or older: about 6 months after dose 1."
+        }
+      ],
+      "routineDoses": 2,
+      "lateStart": [
+        {
+          "firstDoseFrom": {
+            "value": 15,
+            "unit": "years"
+          },
+          "totalDoses": 3,
+          "doses": [
+            {
+              "dose": 2,
+              "windowRelativeToPrevious": {
+                "start": {
+                  "value": 1,
+                  "unit": "months"
+                },
+                "end": {
+                  "value": 2,
+                  "unit": "months"
+                }
+              },
+              "overdueRelativeToPrevious": {
+                "value": 3,
+                "unit": "months"
+              },
+              "minimumIntervalFromPrevious": {
+                "value": 4,
+                "unit": "weeks"
+              }
+            }
+          ],
+          "note": "Started at 15 or older: 3 doses at 0, 1–2 and 6 months (minimum intervals: dose 1→2 4 weeks, dose 2→3 12 weeks, dose 1→3 5 months)."
         }
       ]
     },
@@ -997,7 +1275,12 @@
             }
           }
         }
-      ]
+      ],
+      "countsFromAge": {
+        "value": 10,
+        "unit": "years"
+      },
+      "note": "For healthy children, a dose given before 10 years (e.g. for travel) doesn't replace the adolescent doses."
     }
   ],
   "annual": [
@@ -1013,7 +1296,19 @@
       },
       "rule": "Every year from 6 months. Children 6 months–8 years who have had fewer than 2 flu doses before July 1 of the season (or unknown history) need 2 doses at least 4 weeks apart; everyone else needs 1 dose.",
       "overdue": "Never shown as overdue; shown as 'Due this season' during the season.",
-      "appointmentTypes": ["seasonal"]
+      "appointmentTypes": ["seasonal"],
+      "twoDoses": {
+        "underAge": {
+          "value": 9,
+          "unit": "years"
+        },
+        "fewerThanPriorDoses": 2,
+        "priorBeforeMonth": 7,
+        "interval": {
+          "value": 4,
+          "unit": "weeks"
+        }
+      }
     },
     {
       "vaccineId": "covid19",
@@ -1025,9 +1320,25 @@
         "value": 23,
         "unit": "months"
       },
-      "rule": "1 or more doses of the 2026–2027 vaccine for ages 6–23 months. Ages 2–18: for certain high-risk groups and for those who want protection (see Notes).",
+      "rule": "1 or more doses of the 2026–2027 vaccine for ages 6–23 months. Ages 2–18: for certain high-risk groups and for those who want protection (see Notes). Never vaccinated at 6–23 months: 2 doses at least 4 weeks apart. No season: due any month; the vaccine year starts in August.",
       "overdue": "Never shown as overdue.",
-      "appointmentTypes": ["checkup", "seasonal"]
+      "appointmentTypes": ["checkup", "seasonal"],
+      "season": {
+        "startMonth": 8,
+        "endMonth": 7
+      },
+      "twoDoses": {
+        "underAge": {
+          "value": 24,
+          "unit": "months"
+        },
+        "fewerThanPriorDoses": 1,
+        "priorBeforeMonth": 8,
+        "interval": {
+          "value": 4,
+          "unit": "weeks"
+        }
+      }
     }
   ],
   "conditional": [

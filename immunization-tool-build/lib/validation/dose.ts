@@ -3,7 +3,7 @@
 // the previous received dose: impossible dates block, unusual ones warn.
 import type { DoseStatus } from '@/lib/api/schemas';
 import type { ScheduleDose } from '@/lib/data/schemas';
-import { checkDateInput, compareISO, type DateInput } from '@/lib/dates';
+import { checkDateInput, compareISO, type Age, type DateInput } from '@/lib/dates';
 import { blockingIssues, checkDoseDate, type DoseIssue } from '@/lib/schedule';
 
 export interface DoseFormValues {
@@ -42,7 +42,10 @@ function futureMonth(input: DateInput, today: string): { iso?: string; error?: D
   return { iso: c.iso };
 }
 
-export function validateDoseForm(values: DoseFormValues, ctx: { dob: string; today: string; dose?: ScheduleDose; previousDate?: string }): DoseFormResult {
+export function validateDoseForm(
+  values: DoseFormValues,
+  ctx: { dob: string; today: string; dose?: ScheduleDose; previousDate?: string; countsFromAge?: Age },
+): DoseFormResult {
   const errors: DoseFormResult['errors'] = {};
   const dates: DoseFormResult['dates'] = {};
   let warnings: DoseIssue[] = [];
@@ -52,7 +55,7 @@ export function validateDoseForm(values: DoseFormValues, ctx: { dob: string; tod
     if (r.error) errors.dateGiven = r.error;
     else {
       const issues = ctx.dose
-        ? checkDoseDate({ dateGiven: r.iso!, dob: ctx.dob, today: ctx.today, dose: ctx.dose, previousDate: ctx.previousDate })
+        ? checkDoseDate({ dateGiven: r.iso!, dob: ctx.dob, today: ctx.today, dose: ctx.dose, previousDate: ctx.previousDate, countsFromAge: ctx.countsFromAge })
         : ([
             compareISO(r.iso!.slice(0, 7), ctx.dob.slice(0, 7)) < 0 && 'beforeBirth',
             compareISO(r.iso!.slice(0, 7), ctx.today.slice(0, 7)) > 0 && 'inFuture',

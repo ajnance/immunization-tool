@@ -6,6 +6,7 @@ export {
   checkDoseDate,
   computeChildSchedule,
   dosesDueAt,
+  doseTarget,
   DUE_SOON_DAYS,
   type ScheduleInput,
 } from './engine';

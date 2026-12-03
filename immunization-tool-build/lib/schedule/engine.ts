@@ -11,7 +11,7 @@
 // - Doses timed from the previous dose (HPV 2) use its received date; with
 //   no received previous dose they're upcoming with no date.
 import type { CustomVaccineEntry, DoseRecord, Exemption } from '@/lib/api/schemas';
-import type { ScheduleData, ScheduleDose, ScheduleSeries } from '@/lib/data/schemas';
+import type { DoseOverride, ScheduleData, ScheduleDose, ScheduleSeries } from '@/lib/data/schemas';
 import { addAge, addDays, compareISO, monthEnd, monthStart, type Age } from '@/lib/dates';
 import type { CatchUpItem, ChildSchedule, ChildStatus, DoseIssue, DoseState, SeasonalState, SeriesState } from './types';
 
@@ -47,9 +47,47 @@ function recordFor(records: DoseRecord[], doseNumber: number): DoseRecord | unde
   return received[0] ?? forDose[0];
 }
 
-/** Number of doses in the series (rotavirus: 2 or 3 by product; unknown → the data's default). */
+/** Number of doses in the series (rotavirus: 2 or 3 by product; unknown → the data's default; else routineDoses). */
 function seriesLength(series: ScheduleSeries): number {
-  return series.seriesVariants?.defaultIfUnknown ?? series.doses.length;
+  return series.seriesVariants?.defaultIfUnknown ?? series.routineDoses ?? series.doses.length;
+}
+
+/** Given (month and year, stored as the 1st) at or after an age: from that age's month. */
+const givenFromAge = (date: string, dob: string, age: Age) => !before(date, monthStart(addAge(dob, age)));
+
+/** A dose's timing with a rule's replacement (lateStart): a window of the other kind clears the dose's own. */
+function applyOverride(dose: ScheduleDose, o: DoseOverride | undefined): ScheduleDose {
+  if (!o) return dose;
+  return {
+    ...dose,
+    ...(o.window ? { windowRelativeToPrevious: undefined, overdueRelativeToPrevious: undefined } : {}),
+    ...(o.windowRelativeToPrevious ? { window: null, overdueFrom: null } : {}),
+    ...o,
+  };
+}
+
+/** The minimum interval from the previous dose for a dose given on `date` (shorter from an age: varicella 2 at 13+). */
+function intervalFor(dose: ScheduleDose, dob: string, date: string): Age | undefined {
+  if (dose.minimumIntervalFromAge && givenFromAge(date, dob, dose.minimumIntervalFromAge.fromAge)) return dose.minimumIntervalFromAge.interval;
+  return dose.minimumIntervalFromPrevious;
+}
+
+/** Earliest date after `anchor` (the previous dose) by the minimum interval, or the shorter one once the child reaches its age. */
+function earliestAfter(dose: ScheduleDose, dob: string, anchor: string): string | undefined {
+  if (!dose.minimumIntervalFromPrevious) return undefined;
+  const regular = addAge(anchor, dose.minimumIntervalFromPrevious);
+  const alt = dose.minimumIntervalFromAge;
+  if (!alt) return regular;
+  const shorter = max(addAge(anchor, alt.interval), addAge(dob, alt.fromAge));
+  return before(shorter, regular) ? shorter : regular;
+}
+
+/** The late-start rule (lateStart) that applies for a dose 1 given on `firstGiven`. */
+function lateStartFor(series: ScheduleSeries, dob: string, firstGiven: string | undefined) {
+  if (!firstGiven) return undefined;
+  return series.lateStart?.find(
+    (r) => givenFromAge(firstGiven, dob, r.firstDoseFrom) && (!r.firstDoseBefore || !givenFromAge(firstGiven, dob, r.firstDoseBefore)),
+  );
 }
 
 /** Past the last age Table 1 shows a catch-up bar (or rotavirus's maximum age). */
@@ -80,12 +118,29 @@ export function canBeNotNeeded(schedule: ScheduleData, vaccineId: string, doseNu
   const byPediatrician = series.notNeededByPediatrician;
   if (byPediatrician && (!byPediatrician.doses || byPediatrician.doses.includes(doseNumber))) return true;
   if (series.finalDoseFromAge && doseNumber > 1) return true;
-  return !!series.olderChildren && doseNumber > Math.min(series.olderChildren.totalDoses.ifBefore, series.olderChildren.totalDoses.otherwise);
+  // A late start's shorter series, a dose that can be the last one (Hib 3, IPV 3), Tdap (a DTaP by mistake at 10+ is the booster).
+  if (series.lateStart?.some((r) => doseNumber > r.totalDoses)) return true;
+  if (series.doses.some((d) => d.finalFromAge && d.dose < doseNumber)) return true;
+  if (series.catchUpFor) return true;
+  // DTaP doses beyond the fewest an older child's Td/Tdap catch-up can need (4 and 5).
+  const catchUp = catchUpSeriesFor(schedule, vaccineId)?.catchUpFor;
+  return !!catchUp && doseNumber > Math.min(catchUp.totalDoses.ifBefore, catchUp.totalDoses.otherwise);
 }
 
-/** Rule 3: problems with a recorded date. */
-export function checkDoseDate(args: { dateGiven: string; dob: string; today: string; dose: ScheduleDose; previousDate?: string }): DoseIssue[] {
-  const { dateGiven, dob, today, dose, previousDate } = args;
+/**
+ * Rule 3: problems with a recorded date. `countsFromAge` (the series', MenACWY and Tdap): a dose before it doesn't count.
+ * The interval is the dose's own, shorter from an age (varicella 2 at 13+), the final dose's when given at or after
+ * its age (finalFromAge), and only flagged below countsIfIntervalAtLeast (a dose given early by mistake that counts).
+ */
+export function checkDoseDate(args: {
+  dateGiven: string;
+  dob: string;
+  today: string;
+  dose: ScheduleDose;
+  previousDate?: string;
+  countsFromAge?: Age;
+}): DoseIssue[] {
+  const { dateGiven, dob, today, dose, previousDate, countsFromAge } = args;
   // Given dates are month and year only: flag a problem only when the whole month is wrong
   // (checked against the month's last day for "too early", its first day for "too late").
   const first = monthStart(dateGiven);
@@ -97,9 +152,15 @@ export function checkDoseDate(args: { dateGiven: string; dob: string; today: str
     issues.push('beforeMinimumAge');
   }
   if (dose.maximumAge && !before(first, addAge(dob, dose.maximumAge))) issues.push('afterMaximumAge');
-  if (previousDate && dose.minimumIntervalFromPrevious && before(last, addAge(monthStart(previousDate), dose.minimumIntervalFromPrevious))) {
-    issues.push('intervalTooShort');
+  const finalNow = dose.finalFromAge && givenFromAge(dateGiven, dob, dose.finalFromAge.age);
+  const interval = finalNow ? dose.finalFromAge!.minimumIntervalFromPrevious : intervalFor(dose, dob, dateGiven);
+  if (previousDate && interval) {
+    const from = monthStart(previousDate);
+    const needed = addAge(from, interval);
+    const counts = dose.countsIfIntervalAtLeast ? addAge(from, dose.countsIfIntervalAtLeast) : needed;
+    if (before(last, before(counts, needed) ? counts : needed)) issues.push('intervalTooShort');
   }
+  if (countsFromAge && !issues.includes('beforeBirth') && !givenFromAge(dateGiven, dob, countsFromAge)) issues.push('doesNotCount');
   return issues;
 }
 
@@ -112,10 +173,40 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
   // like) say nothing about earlier doses, so they don't turn "Not entered" into "Overdue".
   const historyEntered = records.some((r) => r.status === 'received');
   const exemptFrom = Math.min(...input.exemptions.filter((e) => e.vaccineId === series.vaccineId).map((e) => e.fromDoseNumber), Infinity);
-  const hasFirstDose = recordFor(records, 1)?.status === 'received';
-  const past = pastCatchUp(series, dob, today, hasFirstDose);
 
+  // countsFromAge (MenACWY, Tdap): leading doses given before that age don't count. They're shown first, flagged, and
+  // the series' doses follow them: record dose number = data dose number + shift.
   const out: DoseState[] = [];
+  let shift = 0;
+  if (series.countsFromAge) {
+    for (;;) {
+      const r = recordFor(records, shift + 1);
+      if (r?.status !== 'received' || !r.dateGiven || givenFromAge(r.dateGiven, dob, series.countsFromAge)) break;
+      shift += 1;
+      const rule = series.doses[0];
+      const issues = checkDoseDate({ dateGiven: r.dateGiven, dob, today, dose: rule, countsFromAge: series.countsFromAge });
+      out.push({ vaccineId: series.vaccineId, doseNumber: shift, label: rule.label, rule, record: r, issues, state: 'received' });
+    }
+  }
+  const recFor = (n: number) => recordFor(records, n + shift);
+
+  const first = recFor(1);
+  const hasFirstDose = first?.status === 'received';
+  const past = pastCatchUp(series, dob, today, hasFirstDose);
+  // lateStart (Hib, PCV, HPV): another series length and timing by the age at dose 1.
+  const late = lateStartFor(series, dob, hasFirstDose ? first?.dateGiven : undefined);
+  const routine = seriesLength(series);
+  let length = late?.totalDoses ?? routine;
+  // lastDoseFromAge (IPV): every routine dose given, all before that age → one more dose.
+  let extraDose = false;
+  if (series.lastDoseFromAge && series.doses.some((d) => d.dose === length + 1)) {
+    const given = Array.from({ length }, (_, i) => recFor(i + 1));
+    if (given.every((r) => r?.status === 'received' && r.dateGiven && !givenFromAge(r.dateGiven, dob, series.lastDoseFromAge!))) {
+      extraDose = true;
+      length += 1;
+    }
+  }
+
   // Anchor for minimum intervals: the previous dose's received date, its postponed target, or (when a delay
   // earlier in the series pushed it back) its new earliest date. So one delay moves every dose after it.
   let anchor: string | undefined;
@@ -125,21 +216,37 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
   const datesByDose = new Map<number, { date: string; delayed: boolean }>();
   // For doses timed from the previous dose: its received date only.
   let previousReceived: string | undefined;
-  // Received dates by dose number, for the not-needed rules.
+  // Received dates by (data) dose number, for the not-needed rules.
   const receivedByDose = new Map<number, string>();
   // finalDoseFromAge (Hib, PCV): once the child is that age, only one more missing dose is needed.
   const finalFrom = series.finalDoseFromAge ? addAge(dob, series.finalDoseFromAge) : undefined;
   let oneMoreTaken = false;
+  // finalFromAge on a dose (Hib 3, IPV 3): once it's the last dose, the later ones aren't needed.
+  let finalTaken = false;
   // Whole-series not needed by the pediatrician (varicella with evidence of immunity): once one dose is recorded so.
   const wholeSeriesByPediatrician = !!series.notNeededByPediatrician && !series.notNeededByPediatrician.doses;
   let seriesNotNeeded = false;
 
-  for (const dose of series.doses.slice(0, seriesLength(series))) {
-    const rec = recordFor(records, dose.dose);
-    const base: Pick<DoseState, 'vaccineId' | 'doseNumber' | 'label' | 'record' | 'issues'> = {
+  for (const dataDose of series.doses.filter((d) => d.dose <= Math.max(length, routine))) {
+    const doseNumber = dataDose.dose + shift;
+    const rec = recFor(dataDose.dose);
+    let dose = applyOverride(
+      dataDose,
+      late?.doses.find((o) => o.dose === dataDose.dose),
+    );
+    // finalFromAge: given at or after the age, or still to come once the child is that age (with history).
+    const finalAge = dose.finalFromAge && addAge(dob, dose.finalFromAge.age);
+    const finalCandidate =
+      !!finalAge &&
+      (rec?.status === 'received' && rec.dateGiven
+        ? givenFromAge(rec.dateGiven, dob, dose.finalFromAge!.age)
+        : historyEntered && !before(today, finalAge) && (!rec || rec.status === 'postponed' || rec.status === 'planned'));
+    if (finalCandidate) dose = { ...dose, minimumIntervalFromPrevious: dose.finalFromAge!.minimumIntervalFromPrevious };
+    const base: Pick<DoseState, 'vaccineId' | 'doseNumber' | 'label' | 'record' | 'issues' | 'rule'> = {
       vaccineId: series.vaccineId,
-      doseNumber: dose.dose,
+      doseNumber,
       label: dose.label,
+      rule: dose,
       record: rec,
       issues: [],
     };
@@ -167,7 +274,8 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
     // latest of: the minimum interval after the previous dose, the vaccine's spacing from other earlier doses
     // (e.g. HepB 3: 16 weeks after dose 1), and its minimum age.
     const limits: Array<{ date: string; delayed: boolean }> = [];
-    if (anchor && dose.minimumIntervalFromPrevious) limits.push({ date: addAge(anchor, dose.minimumIntervalFromPrevious), delayed: anchorDelayed });
+    const afterPrevious = anchor && earliestAfter(dose, dob, anchor);
+    if (afterPrevious) limits.push({ date: afterPrevious, delayed: anchorDelayed });
     for (const rule of dose.minimumIntervalFromDose ?? []) {
       const from = datesByDose.get(rule.dose);
       if (from) limits.push({ date: addAge(from.date, rule.interval), delayed: from.delayed });
@@ -189,12 +297,14 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
     };
 
     // Not needed by a rule from the doses given (Table 2): DTaP 5 / IPV 4 after a dose at 4 years (6 months after the
-    // one before), MenACWY 2 after a first dose at 16; Hib / PCV after any dose at 15 / 24 months.
+    // one before), MenACWY 2 after a first dose at 16; Hib / PCV after any dose at 15 / 24 months; after a dose that
+    // was the last one (finalFromAge); beyond a late start's shorter series.
     // Given dates are month and year only (the 1st), so "at or after" an age counts from that age's month.
     const notNeededByGiven = (() => {
+      if (finalTaken || dataDose.dose > length) return true;
       const prev = receivedByDose.get(dose.dose - 1);
       const r = dose.notNeededIf;
-      if (r && prev && !before(prev, monthStart(addAge(dob, r.previousDoseGivenFromAge)))) {
+      if (r && prev && givenFromAge(prev, dob, r.previousDoseGivenFromAge)) {
         const ref = r.previousDoseAfterDose && receivedByDose.get(r.previousDoseAfterDose.dose);
         if (!r.previousDoseAfterDose || (ref && !before(prev, monthStart(addAge(ref, r.previousDoseAfterDose.interval))))) return true;
       }
@@ -203,9 +313,11 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
 
     let state: DoseState;
     if (rec?.status === 'received') {
-      const issues = rec.dateGiven ? checkDoseDate({ dateGiven: rec.dateGiven, dob, today, dose, previousDate: previousReceived }) : [];
+      let issues = rec.dateGiven ? checkDoseDate({ dateGiven: rec.dateGiven, dob, today, dose, previousDate: previousReceived }) : [];
+      // IPV: with one more dose to come, this one isn't the final dose, so its minimum age (4 years, for the final dose) doesn't apply.
+      if (extraDose && dataDose.dose === routine) issues = issues.filter((i) => i !== 'beforeMinimumAge');
       state = { ...base, ...window, state: 'received', issues };
-    } else if (dose.dose >= exemptFrom || rec?.status === 'exemption') {
+    } else if (doseNumber >= exemptFrom || rec?.status === 'exemption') {
       state = { ...base, ...window, state: 'exempt' }; // rule 5
     } else if (rec?.status === 'notSure') {
       state = { ...base, ...window, state: 'needsInfo' }; // rule 6
@@ -239,6 +351,11 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
     if (finalFrom && !before(today, finalFrom) && ['upcoming', 'dueNow', 'overdue', 'notEntered', 'needsInfo', 'postponed'].includes(state.state)) {
       oneMoreTaken = true;
     }
+    if (finalCandidate) {
+      // Received: the last dose if spaced right. Still to come: it will be.
+      finalTaken =
+        state.state === 'received' ? !state.issues.includes('intervalTooShort') : ['upcoming', 'dueNow', 'overdue', 'postponed'].includes(state.state);
+    }
 
     // Carry anchors to the next dose.
     if (state.state === 'received' && rec?.dateGiven) {
@@ -253,49 +370,192 @@ function computeSeries(series: ScheduleSeries, input: ScheduleInput): SeriesStat
     }
     if (anchor) datesByDose.set(dose.dose, { date: anchor, delayed: anchorDelayed });
   }
-  return { vaccineId: series.vaccineId, doses: olderCatchUp(series, out, input, historyEntered) };
+  return { vaccineId: series.vaccineId, doses: markReplaced(series, out, input) };
+}
+
+/** The series whose `catchUpFor` covers this vaccine (Tdap for DTaP), if any. */
+function catchUpSeriesFor(schedule: ScheduleData, vaccineId: string): ScheduleSeries | undefined {
+  return schedule.series.find((s) => s.catchUpFor?.vaccineId === vaccineId);
 }
 
 /**
- * Catch-up with another product for older children (DTaP → Tdap or Td from 7 years; Table 2, `olderChildren` in the
- * data). Past the series' own catch-up age its missing doses are "no longer recommended"; this turns the first of them
- * into catch-up doses, as many as are still needed: the total (4 if the first dose was before the 1st birthday, else 3)
- * minus the doses already given. Each is 4 weeks after the previous dose, the last one 6 months. A catch-up dose is
- * due for 1 month from its start, then overdue (with history; rule 2 otherwise). The rest are not needed.
+ * From 7 years (Table 2's Td/Tdap row), DTaP's missing doses are given as Td or Tdap: say so on as many as the catch-up
+ * still needs (4 doses in all if the first DTaP dose was before the 1st birthday, else 3); the rest aren't needed.
  */
-function olderCatchUp(series: ScheduleSeries, doses: DoseState[], input: ScheduleInput, historyEntered: boolean): DoseState[] {
-  const rule = series.olderChildren;
-  if (!rule) return doses;
-  const { today } = input;
+function markReplaced(series: ScheduleSeries, doses: DoseState[], input: ScheduleInput): DoseState[] {
+  const rule = catchUpSeriesFor(input.schedule, series.vaccineId)?.catchUpFor;
   const dob = input.child.dateOfBirth;
-  const trackedFrom = input.child.createdAt.slice(0, 10);
-  const from = addAge(dob, rule.fromAge);
-  if (before(today, from) || !before(today, addAge(dob, { value: rule.through.value + 1, unit: rule.through.unit }))) return doses;
-
+  if (
+    !rule ||
+    before(input.today, addAge(dob, rule.fromAge)) ||
+    !before(input.today, addAge(dob, { value: rule.through.value + 1, unit: rule.through.unit }))
+  ) {
+    return doses;
+  }
   const given = doses
     .filter((d) => d.state === 'received' && d.record?.dateGiven)
     .map((d) => d.record!.dateGiven!)
     .sort(compareISO);
   const total = given[0] && before(given[0], addAge(dob, rule.totalDoses.firstDoseBefore)) ? rule.totalDoses.ifBefore : rule.totalDoses.otherwise;
-  let remaining = total - given.length;
-  let anchor = given.at(-1);
+  let needed = total - given.length;
   return doses.map((d) => {
     if (d.state !== 'noLongerRecommended') return d;
-    // Beyond the doses still needed: not needed (rather than past the age limit).
-    if (remaining <= 0) return { ...d, ageLimit: undefined, state: 'notNeeded' as const };
-    const start = anchor ? max(from, addAge(anchor, remaining === 1 ? rule.finalInterval : rule.interval)) : from;
-    const overdue = addAge(start, ONE_MONTH);
-    remaining -= 1;
-    anchor = start; // the next catch-up dose follows this one
-    const state = before(today, start)
-      ? 'upcoming'
-      : before(today, overdue)
-        ? 'dueNow'
-        : historyEntered || !before(start, trackedFrom)
-          ? 'overdue'
-          : 'notEntered';
-    return { ...d, ageLimit: undefined, state, windowStart: start, windowEnd: addDays(overdue, -1), overdueDate: overdue, olderCatchUp: true };
+    needed -= 1;
+    return needed >= 0 ? { ...d, ageLimit: 'replaced' as const } : { ...d, ageLimit: undefined, state: 'notNeeded' as const };
   });
+}
+
+const RECORD_STATE: Partial<Record<DoseRecord['status'], DoseState['state']>> = {
+  notSure: 'needsInfo',
+  postponed: 'postponed',
+  declined: 'declined',
+  notGiven: 'notGiven',
+  notNeeded: 'notNeeded',
+  exemption: 'exempt',
+};
+
+/**
+ * The Tdap series (`catchUpFor`, Table 2's Td/Tdap row): Td/Tdap catch-up doses for a child 7 or older behind on DTaP,
+ * then the 11–12 booster. Doses needed in all = 4 if the first DTaP dose was before the 1st birthday, else 3, minus
+ * the DTaP doses given (a DTaP by mistake at 7+ counts); at most one per DTaP dose that's now replaced. Td and Tdap
+ * records given at 7 or older fill the catch-up doses in date order; the first Tdap at 10 or older (one of them or
+ * not), or a DTaP by mistake then, is the booster. The app works this out from the dates, so a record's dose number
+ * doesn't matter. Other entries (Not sure, Delayed, Declined…) apply to the missing doses in order. A missing catch-up
+ * dose is due for 1 month from its start (4 weeks after the previous dose, the last 6 months), then overdue (Not
+ * entered with no DTaP, Td or Tdap history: rule 2). Td or Tdap given at 7–9 beyond the catch-up doesn't count.
+ */
+function computeTdFamily(series: ScheduleSeries, input: ScheduleInput, target: SeriesState | undefined): SeriesState {
+  const rule = series.catchUpFor!;
+  const { today } = input;
+  const dob = input.child.dateOfBirth;
+  const trackedFrom = input.child.createdAt.slice(0, 10);
+  const ids = [series.vaccineId, ...rule.alsoRecordedAs];
+  const records = input.doses.filter((d) => ids.includes(d.vaccineId));
+  const isGiven = (r: DoseRecord) => r.status === 'received' && !!r.dateGiven;
+  const received = records.filter(isGiven).sort((a, b) => compareISO(a.dateGiven!, b.dateGiven!) || a.doseNumber - b.doseNumber);
+  // Entries other than Received, in the order they were numbered: they apply to the missing doses in turn.
+  const others = records.filter((r) => !isGiven(r)).sort((a, b) => a.doseNumber - b.doseNumber || compareISO(a.createdAt, b.createdAt));
+  const nextNumber = Math.max(0, ...records.filter((r) => r.vaccineId === series.vaccineId).map((r) => r.doseNumber)) + 1;
+  const newLink = { vaccineId: series.vaccineId, doseNumber: nextNumber };
+  const linkOf = (r: DoseRecord) => ({ vaccineId: r.vaccineId, doseNumber: r.doseNumber });
+  const exempt = (vaccineId: string) => input.exemptions.some((e) => e.vaccineId === vaccineId);
+  const pastThrough = (through: Age) => !before(today, addAge(dob, { value: through.value + 1, unit: through.unit }));
+
+  const targetGiven = (target?.doses ?? []).filter((d) => d.state === 'received' && d.record?.dateGiven).map((d) => d.record!.dateGiven!);
+  const firstTarget = [...targetGiven].sort(compareISO)[0];
+  const historyEntered = received.length > 0 || targetGiven.length > 0;
+  const fromDate = addAge(dob, rule.fromAge);
+  const replaced = (target?.doses ?? []).filter((d) => d.state === 'noLongerRecommended' && !before(today, fromDate)).length;
+  const total = firstTarget && before(firstTarget, addAge(dob, rule.totalDoses.firstDoseBefore)) ? rule.totalDoses.ifBefore : rule.totalDoses.otherwise;
+  const slots = Math.min(replaced, Math.max(0, total - targetGiven.length));
+
+  const out: DoseState[] = [];
+  const pool = received.filter((r) => givenFromAge(r.dateGiven!, dob, rule.fromAge));
+  const used = new Set<DoseRecord>();
+  let anchor = [...targetGiven].sort(compareISO).at(-1);
+  const catchUpRule = (n: number, last: boolean): ScheduleDose => ({
+    dose: n,
+    label: series.doses[0].label,
+    window: { start: rule.fromAge, end: rule.through },
+    overdueFrom: { value: rule.through.value + 1, unit: rule.through.unit },
+    minimumAge: rule.fromAge,
+    minimumIntervalFromPrevious: last ? rule.finalInterval : rule.interval,
+  });
+
+  for (let i = 0; i < slots; i += 1) {
+    const dose = catchUpRule(i + 1, i === slots - 1);
+    const base = { vaccineId: series.vaccineId, doseNumber: out.length + 1, label: dose.label, rule: dose, olderCatchUp: true as const };
+    const rec = pool[i];
+    if (rec) {
+      used.add(rec);
+      const issues = checkDoseDate({ dateGiven: rec.dateGiven!, dob, today, dose, previousDate: anchor });
+      out.push({ ...base, record: rec, link: linkOf(rec), issues, state: 'received' });
+      anchor = rec.dateGiven;
+      continue;
+    }
+    const start = anchor ? max(fromDate, addAge(anchor, dose.minimumIntervalFromPrevious!)) : fromDate;
+    const overdue = addAge(start, ONE_MONTH);
+    const window = { windowStart: start, windowEnd: addDays(overdue, -1), overdueDate: overdue };
+    const other = others.shift();
+    let state: DoseState['state'];
+    if (exempt(rule.vaccineId) || exempt(series.vaccineId)) state = 'exempt';
+    else if (other && RECORD_STATE[other.status]) state = RECORD_STATE[other.status]!;
+    else if (pastThrough(rule.through)) state = 'noLongerRecommended';
+    else if (before(today, start)) state = 'upcoming';
+    else if (before(today, overdue)) state = 'dueNow';
+    else state = historyEntered || !before(start, trackedFrom) ? 'overdue' : 'notEntered';
+    const plannedDate = other?.status === 'postponed' ? other.postponedUntil : other?.customTargetDate;
+    out.push({
+      ...base,
+      ...window,
+      record: other,
+      link: other ? linkOf(other) : newLink,
+      issues: [],
+      state,
+      ...(plannedDate ? { plannedDate } : {}),
+      ...(state === 'noLongerRecommended' ? { ageLimit: 'remaining' as const } : {}),
+    });
+    anchor = state === 'postponed' && plannedDate ? plannedDate : start;
+  }
+
+  // The booster: the first Tdap at 10 or older (also a catch-up dose or not); a DTaP given by mistake then counts too.
+  const boosterRule = series.doses[0];
+  const booster = received.find((r) => r.vaccineId === series.vaccineId && givenFromAge(r.dateGiven!, dob, rule.boosterFromAge));
+  const boosterByTarget = targetGiven.some((d) => givenFromAge(d, dob, rule.boosterFromAge));
+
+  // Td or Tdap records that aren't a catch-up dose or the booster: shown as given; at 7–9 (or younger) they don't count.
+  for (const r of received) {
+    if (used.has(r) || r === booster) continue;
+    const issues = checkDoseDate({ dateGiven: r.dateGiven!, dob, today, dose: boosterRule });
+    if (!givenFromAge(r.dateGiven!, dob, rule.boosterFromAge) && !issues.includes('beforeMinimumAge')) issues.push('doesNotCount');
+    out.push({
+      vaccineId: series.vaccineId,
+      doseNumber: out.length + 1,
+      label: boosterRule.label,
+      rule: boosterRule,
+      record: r,
+      link: linkOf(r),
+      issues,
+      state: 'received',
+    });
+  }
+
+  const base = { vaccineId: series.vaccineId, doseNumber: out.length + 1, label: boosterRule.label, rule: boosterRule };
+  const start = addAge(dob, boosterRule.window!.start);
+  const overdue = addAge(dob, boosterRule.overdueFrom!);
+  const window = { windowStart: start, windowEnd: addDays(overdue, -1), overdueDate: overdue, scheduledStart: start };
+  if (booster) {
+    out.push({
+      ...base,
+      ...window,
+      record: booster,
+      link: linkOf(booster),
+      issues: checkDoseDate({ dateGiven: booster.dateGiven!, dob, today, dose: boosterRule }),
+      state: 'received',
+    });
+  } else {
+    const other = others.shift();
+    let state: DoseState['state'];
+    if (boosterByTarget) state = 'notNeeded';
+    else if (exempt(series.vaccineId)) state = 'exempt';
+    else if (other && RECORD_STATE[other.status]) state = RECORD_STATE[other.status]!;
+    else if (series.catchUpThrough && pastThrough(series.catchUpThrough)) state = 'noLongerRecommended';
+    else if (before(today, start)) state = 'upcoming';
+    else if (before(today, overdue)) state = 'dueNow';
+    else state = received.length > 0 || !before(start, trackedFrom) ? 'overdue' : 'notEntered';
+    const plannedDate = other?.status === 'postponed' ? other.postponedUntil : other?.customTargetDate;
+    out.push({
+      ...base,
+      ...window,
+      record: other,
+      link: other ? linkOf(other) : newLink,
+      issues: [],
+      state,
+      ...(plannedDate ? { plannedDate } : {}),
+      ...(state === 'noLongerRecommended' ? { ageLimit: received.length > 0 ? ('remaining' as const) : ('start' as const) } : {}),
+    });
+  }
+  return { vaccineId: series.vaccineId, doses: out };
 }
 
 // ---------------------------------------------------------------- seasonal
@@ -331,12 +591,32 @@ function computeSeasonal(input: ScheduleInput): SeasonalState[] {
     }
     const season = a.season ?? fluSeason;
     const since = seasonStart(today, season.startMonth);
-    const gotThisSeason = doses.some((d) => d.vaccineId === a.vaccineId && d.status === 'received' && d.dateGiven && !before(d.dateGiven, since));
-    out.push({
-      vaccineId: a.vaccineId,
-      kind: 'annual',
-      state: gotThisSeason ? 'received' : inSeason(today, season) ? 'dueThisSeason' : 'outOfSeason',
-    });
+    const given = doses
+      .filter((d) => d.vaccineId === a.vaccineId && d.status === 'received' && d.dateGiven)
+      .map((d) => d.dateGiven!)
+      .sort(compareISO);
+    const thisSeason = given.filter((d) => !before(d, since));
+    // twoDoses (flu, COVID-19): young children with too few earlier doses (none recorded counts as none) need 2.
+    let needed = 1;
+    if (a.twoDoses) {
+      const cut = `${since.slice(0, 4)}-${String(a.twoDoses.priorBeforeMonth).padStart(2, '0')}-01`;
+      const prior = given.filter((d) => before(d, cut)).length;
+      if (before(thisSeason[0] ?? today, addAge(dob, a.twoDoses.underAge)) && prior < a.twoDoses.fewerThanPriorDoses) needed = 2;
+    }
+    const dose = needed > 1 && thisSeason.length < needed ? { dose: { number: thisSeason.length + 1, of: needed } } : {};
+    if (thisSeason.length >= needed) {
+      out.push({ vaccineId: a.vaccineId, kind: 'annual', state: 'received' });
+    } else if (thisSeason.length === 0) {
+      out.push({ vaccineId: a.vaccineId, kind: 'annual', state: inSeason(today, season) ? 'dueThisSeason' : 'outOfSeason', ...dose });
+    } else {
+      // Dose 2: due once the interval after dose 1 has passed (even if the season has ended by then).
+      const next = addAge(thisSeason.at(-1)!, a.twoDoses!.interval);
+      out.push(
+        before(today, next)
+          ? { vaccineId: a.vaccineId, kind: 'annual', state: 'upcoming', nextDoseFrom: next, ...dose }
+          : { vaccineId: a.vaccineId, kind: 'annual', state: 'dueThisSeason', ...dose },
+      );
+    }
   }
 
   for (const c of schedule.conditional) {
@@ -361,10 +641,9 @@ function computeCatchUp(series: SeriesState[], input: ScheduleInput): CatchUpIte
   const dob = input.child.dateOfBirth;
   const items: CatchUpItem[] = [];
   for (const s of series) {
-    const data = input.schedule.series.find((x) => x.vaccineId === s.vaccineId)!;
     let anchor: string | undefined;
     for (const d of s.doses) {
-      const dose = data.doses.find((x) => x.dose === d.doseNumber)!;
+      const dose = d.rule;
       if (d.state === 'received' && d.record?.dateGiven) {
         anchor = d.record.dateGiven;
         continue;
@@ -373,13 +652,14 @@ function computeCatchUp(series: SeriesState[], input: ScheduleInput): CatchUpIte
       if (d.olderCatchUp) {
         // Its own catch-up timing (already spaced from the previous dose).
         const earliest = max(input.today, d.windowStart!);
-        items.push({ vaccineId: s.vaccineId, doseNumber: d.doseNumber, earliestDate: earliest, olderCatchUp: true });
+        items.push({ vaccineId: s.vaccineId, doseNumber: d.doseNumber, earliestDate: earliest, olderCatchUp: true, ...(d.link ? { link: d.link } : {}) });
         anchor = earliest;
         continue;
       }
       let earliest = input.today;
       if (dose.minimumAge) earliest = max(earliest, addAge(dob, dose.minimumAge));
-      if (anchor && dose.minimumIntervalFromPrevious) earliest = max(earliest, addAge(anchor, dose.minimumIntervalFromPrevious));
+      const afterPrevious = anchor && earliestAfter(dose, dob, anchor);
+      if (afterPrevious) earliest = max(earliest, afterPrevious);
       items.push({ vaccineId: s.vaccineId, doseNumber: d.doseNumber, earliestDate: earliest });
       anchor = earliest; // the next missed dose follows this one
     }
@@ -390,7 +670,17 @@ function computeCatchUp(series: SeriesState[], input: ScheduleInput): CatchUpIte
 // ---------------------------------------------------------------- public
 
 export function computeChildSchedule(input: ScheduleInput): ChildSchedule {
-  const series = input.schedule.series.map((s) => computeSeries(s, input));
+  // Td/Tdap (catchUpFor) after the vaccine it catches up (DTaP), whose doses it needs.
+  const own = input.schedule.series.map((s) => (s.catchUpFor ? undefined : computeSeries(s, input)));
+  const series = input.schedule.series.map(
+    (s, i) =>
+      own[i] ??
+      computeTdFamily(
+        s,
+        input,
+        own.find((x) => x?.vaccineId === s.catchUpFor!.vaccineId),
+      ),
+  );
   const all = series.flatMap((s) => s.doses);
   const soon = addDays(input.today, DUE_SOON_DAYS);
 
@@ -422,6 +712,14 @@ export function dosesDueAt(input: Omit<ScheduleInput, 'today'>, date: string): D
   return computeChildSchedule({ ...input, today: date })
     .series.flatMap((s) => s.doses)
     .filter((d) => d.state === 'dueNow' || d.state === 'overdue');
+}
+
+/**
+ * The record a dose opens in Dose Edit: its own vaccine and number, or (Tdap: catch-up and booster are matched to Td
+ * and Tdap records by date) the record it was matched to, or the next new Tdap record.
+ */
+export function doseTarget(d: Pick<DoseState, 'vaccineId' | 'doseNumber' | 'link'>): { vaccineId: string; doseNumber: number } {
+  return d.link ?? { vaccineId: d.vaccineId, doseNumber: d.doseNumber };
 }
 
 export type AppointmentType = 'checkup' | 'seasonal';

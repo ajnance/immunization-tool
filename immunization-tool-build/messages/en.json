@@ -225,7 +225,7 @@
   "schedule": {
     "dose": "Dose {n}",
     "olderCatchUpWindow": "Catch-up from 7 years (Tdap or Td)",
-    "olderCatchUpNote": "{name} is 7 or older, so this dose is given as Tdap or Td instead of DTaP. Ask your pediatrician which one."
+    "olderCatchUpNote": "{name} is 7 or older and behind on DTaP, so this catch-up dose is Tdap or Td. Ask your pediatrician which one. If it was Td, record it under Td: the app works out which dose a Td or Tdap is from its date."
   },
   "doseState": {
     "received": "Given",
@@ -246,14 +246,18 @@
     "noLongerRecommended": "No longer recommended at this age",
     "pastAgeLimitStart": "{name} is past the age limit for starting this vaccine",
     "pastAgeLimitRemaining": "{name} is past the age limit for the doses left in this series",
-    "asTdapTd": "{state} · Tdap or Td"
+    "asTdapTd": "{state} · Tdap or Td",
+    "replacedByTdTdap": "Now given as Td or Tdap"
   },
   "seasonal": {
     "dueThisSeason": "Due this season",
     "received": "Given this season",
     "outOfSeason": "Next season",
     "notYetEligible": "Not yet",
-    "askPediatrician": "Talk with your pediatrician"
+    "askPediatrician": "Talk with your pediatrician",
+    "upcoming": "Dose 2 from {date}",
+    "dueTwoDoses": "Due this season · 2 doses",
+    "dueDose": "Dose {n} of {of} due"
   },
   "home": {
     "title": "Child Status",
@@ -426,7 +430,8 @@
     "warnings": {
       "beforeMinimumAge": "This is earlier than the youngest age this dose is usually given. Check the date.",
       "intervalTooShort": "This is sooner after the previous dose than usual. Check the date.",
-      "afterMaximumAge": "This is later than the oldest age this dose is usually given. Check the date."
+      "afterMaximumAge": "This is later than the oldest age this dose is usually given. Check the date.",
+      "doesNotCount": "A dose given this young doesn't count toward this vaccine's series, so the doses after it are still needed. Check the date."
     },
     "conflict": "This dose was changed on another device. We've loaded the latest version.",
     "delete": "Delete entry",
@@ -667,7 +672,8 @@
       "inFuture": "in the future",
       "beforeMinimumAge": "earlier than usual",
       "intervalTooShort": "too soon after the previous dose",
-      "afterMaximumAge": "later than usual"
+      "afterMaximumAge": "later than usual",
+      "doesNotCount": "too young to count"
     },
     "conflict": "This profile was changed on another device. We've loaded the latest version.",
     "remove": "Remove {name}",
