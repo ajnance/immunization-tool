@@ -3,6 +3,7 @@
 // take a photo (camera) or upload from files; add or remove pages; Continue →
 // Review Scan (4c). Extraction goes through the OCR service (mock).
 import { useGate } from '@/components/states/States';
+import { isPreviousInAppPage } from '@/components/shell/inAppHistory';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useId, useRef, useState } from 'react';
@@ -162,7 +163,17 @@ function Scan({ childId }: { childId: string }) {
 
       <ActionBar>
         <ButtonGroup>
-          <ButtonLink href={`${base}/add`}>{t('cancel')}</ButtonLink>
+          {/* Back to Add to record: go back when it's the page just before, so its own Cancel (and where it was opened from) still works. */}
+          <ButtonLink
+            href={`${base}/add`}
+            onClick={(e) => {
+              if (!isPreviousInAppPage(`${base}/add`)) return;
+              e.preventDefault();
+              router.back();
+            }}
+          >
+            {t('cancel')}
+          </ButtonLink>
           <Button type="button" variant="primary" disabled={!pages.length || uploading} onClick={onContinue}>
             {uploading ? t('reading') : t('continue')}
           </Button>

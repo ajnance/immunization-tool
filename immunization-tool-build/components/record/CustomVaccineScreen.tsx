@@ -19,6 +19,7 @@ import { queryKeys, useChildRecord } from '@/lib/api/hooks';
 import type { CustomVaccineEntry, SetUpChild } from '@/lib/api/schemas';
 import { emptyDateInput, todayISO, type DateInput } from '@/lib/dates';
 import { safeNext } from '@/lib/guards';
+import { isPreviousInAppPage } from '@/components/shell/inAppHistory';
 import { validateCustomVaccine } from '@/lib/validation/dose';
 import s from './record.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
@@ -64,6 +65,7 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
   const base = `/child/${child.id}`;
   // Opened from Dose Edit's "Add a custom vaccine": go back there (with the new entry picked) on save or cancel.
   const returnTo = safeNext(search.get('return'));
+  const cancelTo = returnTo ?? (entry ? base : `${base}/add`);
   const withPicked = (href: string, id: string) => `${href}${href.includes('?') ? '&' : '?'}custom=${encodeURIComponent(id)}`;
 
   const [nameAsWritten, setName] = useState(entry?.nameAsWritten ?? search.get('name') ?? '');
@@ -233,7 +235,17 @@ function CustomForm({ child, entry }: { child: SetUpChild; entry?: CustomVaccine
 
       <ActionBar>
         <ButtonGroup>
-          <ButtonLink href={returnTo ?? (entry ? base : `${base}/add`)}>{t('cancel')}</ButtonLink>
+          {/* Back where it was opened from: go back when that's the page just before, so that page's own Cancel still works. */}
+          <ButtonLink
+            href={cancelTo}
+            onClick={(e) => {
+              if (!isPreviousInAppPage(cancelTo)) return;
+              e.preventDefault();
+              router.back();
+            }}
+          >
+            {t('cancel')}
+          </ButtonLink>
           <Button type="submit" variant="primary" disabled={busy}>
             {save.isPending ? t('saving') : t('save')}
           </Button>

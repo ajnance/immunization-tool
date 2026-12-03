@@ -446,6 +446,20 @@ test('Add to record: Cancel goes back where it was opened from (Home or the chil
   await expect(page.getByRole('heading', { level: 1, name: 'Ava' })).toBeVisible();
 });
 
+test('Scan → Cancel → Add to record → Cancel goes to the child page, not back to Scan', async ({ page }) => {
+  await logIn(page);
+  await openChild(page, 'Ava');
+  const avaUrl = page.url();
+  await page.getByRole('link', { name: 'Add Record' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Scan a record', exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/add\/scan$/);
+  await page.getByRole('link', { name: 'Cancel' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/add(\?|$)/);
+  await page.getByTestId('add-bar').filter({ visible: true }).getByRole('link', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(avaUrl);
+  await expect(page.getByRole('heading', { level: 1, name: 'Ava' })).toBeVisible();
+});
+
 test('Noah (9, behind on DTaP): Td/Tdap catch-up on the Tdap series, recorded as Td or Tdap by date; Not needed only where a rule could apply', async ({
   page,
 }) => {
