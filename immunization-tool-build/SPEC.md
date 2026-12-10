@@ -300,7 +300,7 @@ Two seed files ship with this spec. Both are built from the **AAP Recommended Ch
     - `minimumAge`, `minimumIntervalFromPrevious`, `maximumAge` and a `note`
   - Each series has `catchUpThrough`: the last age with a catch-up bar in Table 1. After that the dose is no longer recommended and is not shown as overdue.
   - `annual[]`: influenza and COVID-19. These are seasonal and never overdue.
-  - `conditional[]`: RSV antibody, MenB, dengue, mpox. These show "Talk with your pediatrician", never a due or overdue status.
+  - `conditional[]`: RSV antibody, MenB, mpox. These show "Talk with your pediatrician", never a due or overdue status.
   - Ages are `{ value, unit }` with units `days`, `weeks`, `months` or `years`, added to the DOB by calendar math.
   - Doses timed from the previous dose (HPV dose 2) use `windowRelativeToPrevious` and `overdueRelativeToPrevious`.
   - `rules` explains each convention in plain text.

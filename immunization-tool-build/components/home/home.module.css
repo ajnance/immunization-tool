@@ -51,8 +51,21 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--color-surface);
 }
+/* The checkbox and question text, with Edit at the right (as on Visit Prep). */
+.qTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+/* The 44px Edit target is centered on the question's first line (1lh = one line). */
+.qEdit {
+  flex: none;
+  margin-block: calc((1lh - var(--touch-target)) / 2);
+}
 /* The checkbox and question text: tapping anywhere on them checks it off. */
 .qLabel {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);

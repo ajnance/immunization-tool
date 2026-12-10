@@ -35,7 +35,7 @@ const ENGLISH = [
   'Checkup',
   'Log out',
   'Reminders',
-  'Protects against',
+  'protects your child from',
   'Catching up',
   'Dose ',
   'Given ',
@@ -74,7 +74,7 @@ test('scenario 12: switch to Spanish in Settings → every screen, vaccine page 
     [`/visit-prep?child=${maya.id}`, 'Probablemente le tocarán en esta consulta de control'],
     ['/settings/notifications', 'Qué incluyen los recordatorios'],
     ['/vaccines', 'Todas las vacunas, de la A a la Z'],
-    ['/vaccines/hepb', 'Protege contra:'],
+    ['/vaccines/hepb', 'La vacuna contra la hepatitis B protege a su hijo de lo siguiente:'],
     ['/vaccines/guides/catch-up', 'Ponerse al día con las dosis que faltan'],
   ];
   for (const [path, text] of visits) {

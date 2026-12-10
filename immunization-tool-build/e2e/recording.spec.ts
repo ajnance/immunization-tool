@@ -19,6 +19,11 @@ const inDays = (n: number) => {
   d.setDate(d.getDate() + n);
   return d;
 };
+/** The 1st of the month n months from now: always a later calendar month than today, whatever today is. */
+const monthsAhead = (n: number) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth() + n, 1);
+};
 
 async function openChild(page: Page, name: string) {
   await page.getByRole('link', { name, exact: true }).click();
@@ -286,7 +291,9 @@ test('a delayed dose flags the child Overview and lists the vaccine on the delay
   await showSchedule(page);
   await page.getByRole('link', { name: /Diphtheria.*Dose 3 Due now/ }).click();
   await page.getByRole('radio', { name: 'Delayed (illness or other reason)' }).check();
-  await fillDate(page, 'New target date', monthOnly(inDays(21)));
+  // A later month than the one it's recommended in (this month or earlier, since it's due now), so the delay has a length.
+  const delayedTo = monthsAhead(2);
+  await fillDate(page, 'New target date', monthOnly(delayedTo));
   await page.getByRole('button', { name: 'Save' }).click();
   await showOverview(page);
 
@@ -299,7 +306,7 @@ test('a delayed dose flags the child Overview and lists the vaccine on the delay
   await expect(page.getByRole('heading', { level: 1, name: 'Delayed vaccines for Maya' })).toBeVisible();
   const row = page.getByRole('link', { name: /Diphtheria, tetanus and whooping cough \(DTaP\)/ });
   // When the AAP schedule recommends it (month and year, from the birth date) and the new date, with how long.
-  await expect(row).toContainText(new RegExp(`Dose 3 · Delayed \\d+ (days?|weeks?|months?) from [A-Z][a-z]+ \\d{4} to ${monthYear(inDays(21))}`));
+  await expect(row).toContainText(new RegExp(`Dose 3 · Delayed \\d+ (days?|weeks?|months?) from [A-Z][a-z]+ \\d{4} to ${monthYear(delayedTo)}`));
   await row.click();
   await expect(page).toHaveURL(/\/vaccines\/dtap$/);
 });
@@ -343,7 +350,10 @@ test('Dose Edit: no "plan a date" choice; Declined then Not sure are last; Delay
   await logIn(page);
   await openChild(page, 'Maya');
   await showSchedule(page);
-  await expect(page.getByRole('link', { name: /Haemophilus.*Dose 4 From May 2027/ })).toBeVisible();
+  // Dose 4's date follows Maya's birth date (fixture ages are relative to today), so read it from the page.
+  const dose4 = page.getByRole('link', { name: /Haemophilus.*Dose 4 From / });
+  await expect(dose4).toBeVisible();
+  const dose4From = (await dose4.textContent())!.match(/From ([A-Z][a-z]+ \d{4})/)![1];
   await page.getByRole('link', { name: /Haemophilus.*Dose 3 Due now/ }).click();
   const choices = page.getByRole('group', { name: 'What happened with this dose?' }).getByRole('radio');
   // No "Not given"; Received as a custom vaccine is second. Hib 3 can be not needed (a dose at 15 months or older is the
@@ -362,7 +372,7 @@ test('Dose Edit: no "plan a date" choice; Declined then Not sure are last; Delay
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\?tab=schedule&view=list$/);
   await expect(page.getByRole('link', { name: `Haemophilus influenzae type b (Hib) Dose 3 ${delayedChips(later)}` })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Haemophilus.*Dose 4 From May 2027/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: new RegExp(`Haemophilus.*Dose 4 From ${dose4From}`) })).toHaveCount(0);
   // The moved dose says it's delayed too (month and year), and counts on the child's delayed list.
   const moved = new Date(later.getFullYear(), later.getMonth(), 1); // the Delayed month, from its 1st
   moved.setDate(moved.getDate() + 56); // 8 weeks after the new dose 3 date

@@ -26,7 +26,8 @@ test('scenario 3: child page → vaccine detail (with the child’s doses) → b
   await page.getByRole('region', { name: 'Due now' }).getByRole('link', { name: 'Hepatitis B' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Hepatitis B' })).toBeVisible();
-  await expect(page.getByText('Protects against:')).toBeVisible();
+  // The page follows AAP's fact sheet headings.
+  await expect(page.getByRole('heading', { level: 2, name: /protects your child from/ })).toBeVisible();
   const mine = page.getByRole('region', { name: "Maya's doses" });
   await expect(mine.getByRole('link', { name: /Dose 3/ })).toContainText('Due now');
   await expect(mine.getByRole('link', { name: /Dose 1/ })).toContainText('Given');
@@ -84,7 +85,7 @@ test('Vaccines & Guides: Vaccines tab (default) has search and A–Z; Guides tab
   await expect(tabs.getByRole('tab', { name: 'Vaccines' })).toHaveAttribute('aria-selected', 'true');
 
   const list = page.getByRole('region', { name: 'All vaccines, A–Z' }).getByRole('link');
-  await expect(list).toHaveCount(19);
+  await expect(list).toHaveCount(18); // every vaccine on the AAP 2026 schedule except dengue (no longer available in the US)
   await expect(list.first()).toContainText('Chickenpox (varicella)');
   await expect(page.getByRole('link', { name: /BCG/ })).toHaveCount(0);
   await page.getByRole('searchbox', { name: 'Search vaccines' }).fill('polio');
@@ -129,7 +130,7 @@ test('Vaccine detail: doses and spacing, links, Add Record prefiltered, Add a qu
     .click();
 
   await expect(page.getByText('At least 4 weeks after dose 1').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /AAP vaccine fact sheet/ })).toHaveAttribute('href', 'https://www.aap.org/IZFactSheets');
+  await expect(page.getByRole('link', { name: /AAP fact sheet for families/ })).toHaveAttribute('href', 'https://downloads.aap.org/AAP/PDF/DTaP-Immunization-Fact-Sheet.pdf');
   await expect(page.getByText(/will be linked here/)).toHaveCount(0);
 
   // Add a question: Home's question popup, with this page's child and vaccine preselected (6a → 5).

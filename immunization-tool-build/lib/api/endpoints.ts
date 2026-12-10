@@ -82,6 +82,7 @@ export const questions = {
     apiRequest(`${c(childId)}/questions`, { method: 'POST', body: q, schema: questionSchema }),
   patch: (childId: string, id: string, patch: Patch<Question>) =>
     apiRequest(`${c(childId)}/questions/${id}`, { method: 'PATCH', body: patch, schema: questionSchema }),
+  remove: (childId: string, id: string) => apiRequest(`${c(childId)}/questions/${id}`, { method: 'DELETE' }),
 };
 
 export const scans = {

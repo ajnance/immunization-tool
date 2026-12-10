@@ -1,8 +1,8 @@
 'use client';
-// Screen 6a · Vaccine Detail (SPEC.md §6.6): what it protects against, doses
-// and spacing with age windows, combination forms, side effects, reasons to
-// postpone, external links, and a module for the selected child (their doses
-// → Dose Edit; Add to record prefiltered; Add a question).
+// Screen 6a · Vaccine Detail (SPEC.md §6.6, changed by AAP feedback): the content follows AAP's
+// "Immunization Facts for Families" fact sheet for the vaccine (its headings, in its order; HealthyChildren.org
+// where there's no sheet yet), with the schedule's dose table after "Who should receive…", then brand names,
+// links, and a module for the selected child (their doses → Dose Edit; Add to record prefiltered; Add a question).
 import { useGate } from '@/components/states/States';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,6 +18,7 @@ import { useSelectedChild } from '@/components/shell/SelectedChild';
 import { useChildRecord } from '@/lib/api/hooks';
 import type { SetUpChild } from '@/lib/api/schemas';
 import { getVaccine, schedule } from '@/lib/data';
+import type { FactSheetText } from '@/lib/data/schemas';
 import type { Age } from '@/lib/dates';
 import { doseTarget } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
@@ -48,11 +49,31 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
   }
 
   const age = (a: Age) => tAge(a.unit, { count: a.value });
-  const facts: Array<[string, string]> = [
-    [t('sideEffects'), vaccine.commonSideEffects[locale]],
-    [t('reasonsToPostpone'), vaccine.reasonsToPostpone[locale]],
-    [t('combinations'), vaccine.givenWith[locale]],
-  ];
+  const sheet = vaccine.factSheet[locale];
+  const source = vaccine.factSheet.source;
+  const sourceUrl = source.url[locale] ?? source.url.en;
+  const healthyChildrenUrl = vaccine.links.healthyChildren ?? (source.kind === 'healthyChildren' ? sourceUrl : null);
+  const factSheetUrl = source.kind === 'aapFactSheet' ? sourceUrl : null;
+
+  // The schedule's routine doses; doses only some children need (HPV 3, IPV 5) are in the child's own schedule.
+  const doseTable = series && (
+    <ol className={s.doseTable} aria-label={t('doseTiming')}>
+      {series.doses.slice(0, series.routineDoses ?? series.doses.length).map((d) => (
+        <li key={d.dose}>
+          <span className={s.rowTitle}>{text.doseLabel(d.dose)}</span>
+          <span>{text.windowLabel(vaccineId, d.dose)}</span>
+          {d.minimumIntervalFromPrevious && (
+            <span className={s.rowSub}>
+              {t('minInterval', {
+                interval: age(d.minimumIntervalFromPrevious),
+                dose: d.dose - 1,
+              })}
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <ScreenTemplate as="article">
@@ -70,73 +91,87 @@ export function VaccineDetailScreen({ params }: { params: Promise<{ vaccineId: s
           ← {t('back')}
         </Link>
         <h1>{vaccine.name[locale]}</h1>
-        <p className={s.lede}>
-          <strong>{t('protectsAgainst')}</strong> {vaccine.protectsAgainst[locale]}
-        </p>
+        <p className={s.lede}>{sheet.intro}</p>
       </header>
 
       {selected && <ChildModule child={selected} vaccineId={vaccineId} />}
 
-      <section className={s.section}>
-        <h2 className={s.h2}>{t('dosesTitle')}</h2>
-        <p>{vaccine.dosesSummary[locale]}</p>
-        {series && (
-          <ol className={s.doseTable}>
-            {/* The routine series; doses only some children need (HPV 3, IPV 5) are in the child's own schedule. */}
-            {series.doses.slice(0, series.routineDoses ?? series.doses.length).map((d) => (
-              <li key={d.dose}>
-                <span className={s.rowTitle}>{text.doseLabel(d.dose)}</span>
-                <span>{text.windowLabel(vaccineId, d.dose)}</span>
-                {d.minimumIntervalFromPrevious && (
-                  <span className={s.rowSub}>
-                    {t('minInterval', {
-                      interval: age(d.minimumIntervalFromPrevious),
-                      dose: d.dose - 1,
-                    })}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      {facts.map(([title, body]) => (
-        <section key={title} className={s.section}>
-          <h2 className={s.h2}>{title}</h2>
-          <p>{body}</p>
+      {sheet.sections.map((sec, i) => (
+        <section key={i} className={s.section} aria-labelledby={`fact-${i}`}>
+          <h2 id={`fact-${i}`} className={s.h2}>
+            {sec.heading}
+          </h2>
+          <FactBody body={sec.body} />
+          {sec.kind === 'who' && doseTable}
+          {/* The sheet's statistic callout sits after its first section. */}
+          {i === 0 && sheet.keyFact && (
+            <p className={s.keyFact}>
+              <strong className={s.keyFigure}>{sheet.keyFact.figure}</strong> <span>{sheet.keyFact.text}</span>
+            </p>
+          )}
         </section>
       ))}
 
       {vaccine.productNames.length > 0 && (
-        <section className={s.section}>
-          <h2 className={s.h2}>{t('brands')}</h2>
+        <section className={s.section} aria-labelledby="fact-brands">
+          <h2 id="fact-brands" className={s.h2}>
+            {t('brands')}
+          </h2>
           <p>{vaccine.productNames.join(', ')}</p>
         </section>
       )}
 
-      <section className={s.section}>
-        <h2 className={s.h2}>{t('learnMore')}</h2>
+      <section className={s.section} aria-labelledby="fact-learn-more">
+        <h2 id="fact-learn-more" className={s.h2}>
+          {t('learnMore')}
+        </h2>
         <ul className={s.links}>
-          {vaccine.links.healthyChildren && (
+          {factSheetUrl && (
             <li>
-              <a href={vaccine.links.healthyChildren} target="_blank" rel="noopener noreferrer">
-                {t('healthyChildren')}
-                <span className="visually-hidden"> ({t('newTab')})</span>
-              </a>
-            </li>
-          )}
-          {vaccine.links.aapFactSheet && (
-            <li>
-              <a href={vaccine.links.aapFactSheet} target="_blank" rel="noopener noreferrer">
+              <a href={factSheetUrl} target="_blank" rel="noopener noreferrer">
                 {t('factSheet')}
                 <span className="visually-hidden"> ({t('newTab')})</span>
               </a>
             </li>
           )}
+          {healthyChildrenUrl && (
+            <li>
+              <a href={healthyChildrenUrl} target="_blank" rel="noopener noreferrer">
+                {t('healthyChildren')}
+                <span className="visually-hidden"> ({t('newTab')})</span>
+              </a>
+            </li>
+          )}
         </ul>
+        <p className={s.muted}>
+          {source.kind === 'aapFactSheet'
+            ? source.updated
+              ? t('sourceFactSheetUpdated', { date: text.date(source.updated) })
+              : t('sourceFactSheet')
+            : t('sourceHealthyChildren')}{' '}
+          {t('askPediatrician')}
+        </p>
       </section>
     </ScreenTemplate>
+  );
+}
+
+/** A fact-sheet section's body: paragraphs and bullet lists, in order. */
+function FactBody({ body }: { body: FactSheetText['sections'][number]['body'] }) {
+  return (
+    <div className={s.factBody}>
+      {body.map((block, i) =>
+        typeof block === 'string' ? (
+          <p key={i}>{block}</p>
+        ) : (
+          <ul key={i} className={s.factList}>
+            {block.map((item, j) => (
+              <li key={j}>{item}</li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
   );
 }
 

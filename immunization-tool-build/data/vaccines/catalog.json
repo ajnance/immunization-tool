@@ -7,7 +7,7 @@
     "url": "https://downloads.aap.org/AAP/PDF/AAP-Immunization-Schedule.pdf",
     "tables": "Table 1 (routine ages), Table 2 (catch-up minimum ages and intervals), Notes (routine vaccination)"
   },
-  "note": "Plain-language copy (English and Spanish) is SAMPLE, written from the AAP 2026 schedule for prototyping. Needs AAP clinical and editorial review, including review of the Spanish by a medical translator. HealthyChildren.org links to be supplied by AAP.",
+  "note": "Vaccine page content (factSheet) follows AAP's Immunization Facts for Families sheets (www.aap.org/IZFactSheets), English and Spanish, reworded from them; vaccines with no sheet yet use HealthyChildren.org content (source.kind). Needs AAP editorial and clinical review, including the Spanish. Other plain-language copy is SAMPLE, written from the AAP 2026 schedule. HealthyChildren.org links to be supplied by AAP.",
   "vaccines": [
     {
       "id": "hepb",
@@ -30,21 +30,131 @@
         "en": "Hepatitis B, a virus that infects the liver and can cause lifelong liver disease.",
         "es": "La hepatitis B, un virus que infecta el hígado y puede causar enfermedad hepática de por vida."
       },
-      "dosesSummary": {
-        "en": "3 doses: at birth, 1–2 months, and 6–18 months.",
-        "es": "3 dosis: al nacer, a los 1–2 meses y a los 6–18 meses."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Also given as part of Pediarix (DTaP-HepB-IPV) or Vaxelis (DTaP-IPV-Hib-HepB).",
-        "es": "También forma parte de Pediarix (DTaP-HepB-IPV) o Vaxelis (DTaP-IPV-Hib-HepB)."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-08",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Hepatitis-B-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Hepatitis-B-Datos%20sobre%20vacunacio%CC%81n%20para%20las%20familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "The hepatitis B vaccine is a routine recommendation for every newborn and infant. It protects against serious liver disease.",
+          "keyFact": {
+            "figure": "95%",
+            "text": "Of children who finish the hepatitis B vaccine series, 95% are protected from the virus for life."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The hepatitis B vaccine protects your child from:",
+              "body": [
+                [
+                  "Acute (short-term) infection, which brings fever, tiredness, loss of appetite, nausea, vomiting, jaundice (yellow skin and eyes), and aching muscles, joints and stomach.",
+                  "Chronic (long-term) infection, which can lead to liver damage, liver cancer and death."
+                ]
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the hepatitis B vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the hepatitis B vaccine for:",
+                [
+                  "Every newborn in the first 24 hours of life, whether or not the mother has hepatitis B.",
+                  "All infants again at 1 to 2 months, with a third dose at 6 to 18 months.",
+                  "Some infants get 4 doses, depending on which type of vaccine is used."
+                ],
+                "Children who missed these doses can catch up with a 2-dose or 3-dose series, depending on their age. Ask your child's pediatrician which catch-up schedule is right.",
+                "Hepatitis B can be one of the first germs a baby's immune system meets, because a mother can pass it to her baby during delivery without knowing she has it. That's why it's the first vaccine most babies get. Young children can also catch the virus in other ways, such as from a family member who has it or at child care. Many people with hepatitis B don't find out until they have serious liver problems later in life.",
+                "About 90% of babies infected with hepatitis B go on to have chronic disease, and 1 in 4 of those infected will die early from liver cancer or cirrhosis (scarring of the liver).",
+                "The vaccine helps the immune system fight off the infection and prevents serious problems such as chronic liver disease and cancer."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does hepatitis B spread?",
+              "body": [
+                "Hepatitis B spreads very easily through body fluids. A person can get infected through:",
+                [
+                  "Birth, since a baby can be infected at or after birth.",
+                  "Sharing everyday household items, like toothbrushes, with someone who has the virus.",
+                  "Touching the blood or open sores of someone who has the virus.",
+                  "Sex with a partner who has the virus.",
+                  "Sharing needles, syringes or other equipment used to inject drugs.",
+                  "Contact with blood from needlesticks or other sharp objects."
+                ],
+                "The virus can survive on surfaces for as long as a week. Keeping hepatitis B vaccination rates high keeps children and child care settings safe from it. Giving the vaccine at birth has lowered infections in U.S. children and teens by 99%."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Most children have no side effects from the hepatitis B vaccine. When side effects do happen, they're usually mild and short-lived, such as pain where the shot was given, fever, headache or feeling tired. These are normal signs that the body is building protection."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La vacuna contra la hepatitis B se recomienda de rutina para todos los recién nacidos y bebés. Protege contra enfermedades graves del hígado.",
+          "keyFact": {
+            "figure": "95%",
+            "text": "El 95 % de los niños que terminan la serie de vacunas contra la hepatitis B quedan protegidos contra el virus de por vida."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra la hepatitis B protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Infecciones agudas, que provocan fiebre, cansancio, falta de apetito, náuseas, vómitos, ictericia (piel y ojos amarillos) y dolor en los músculos, las articulaciones y el estómago.",
+                  "Infecciones crónicas, que con el tiempo pueden causar daño al hígado, cáncer de hígado y hasta la muerte."
+                ]
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra la hepatitis B y cuándo deben vacunarse?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra la hepatitis B para:",
+                [
+                  "Todos los recién nacidos en sus primeras 24 horas de vida, tenga o no hepatitis B la madre.",
+                  "Todos los bebés reciben una segunda dosis entre el primer y el segundo mes de vida, y una tercera dosis entre los 6 y los 18 meses.",
+                  "Algunos bebés reciben 4 dosis, según la marca de vacuna que se use."
+                ],
+                "Los niños que no recibieron estas dosis a esas edades pueden ponerse al día con una serie de 2 o de 3 dosis, según su edad. Pregúntele al pediatra cuál es el esquema adecuado para su hijo.",
+                "La hepatitis B puede ser una de las primeras amenazas para el sistema inmunitario de un bebé, porque la madre puede transmitírsela durante el parto sin saber que la tiene. Por eso es la primera vacuna que recibe la mayoría de los bebés. Los niños pequeños también pueden contagiarse de otras formas, como en la guardería o por un familiar infectado. Muchas personas con hepatitis B no se enteran de que la tienen hasta que, años después, aparecen problemas graves en el hígado.",
+                "El 90 % de los bebés que se infectan con hepatitis B desarrollan una enfermedad crónica, y una de cada cuatro personas infectadas muere antes de tiempo por cáncer de hígado o cirrosis.",
+                "La vacuna ayuda al sistema inmunitario a defenderse de la infección y evita complicaciones graves, como la enfermedad crónica del hígado y el cáncer."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga la hepatitis B?",
+              "body": [
+                "La hepatitis B se contagia con mucha facilidad a través de los fluidos del cuerpo. Una persona puede infectarse:",
+                [
+                  "Durante el parto, ya que un bebé puede infectarse al nacer o después.",
+                  "Al compartir objetos de uso diario, como cepillos de dientes, con una persona infectada.",
+                  "Al tocar la sangre o las llagas abiertas de una persona infectada.",
+                  "Al tener relaciones sexuales con una pareja infectada.",
+                  "Al compartir agujas, jeringas u otros equipos para inyectarse drogas.",
+                  "Al tener contacto con sangre por pinchazos con agujas u otros objetos cortantes."
+                ],
+                "El virus puede sobrevivir hasta una semana sobre las superficies. Mantener altas las tasas de vacunación ayuda a proteger a los niños y a evitar que el virus se propague en los lugares de cuidado infantil. Gracias a la dosis que se aplica al nacer, las infecciones en niños y adolescentes de los Estados Unidos han bajado un 99 %."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La mayoría de los niños no tienen efectos secundarios con la vacuna contra la hepatitis B. Si los tienen, suelen ser leves y pasajeros, como dolor donde se puso la inyección, fiebre, dolor de cabeza o cansancio. Son señales normales de que el cuerpo está creando defensas."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Engerix-B",
@@ -79,21 +189,131 @@
         "en": "Rotavirus, a common cause of severe diarrhea and vomiting in babies.",
         "es": "El rotavirus, una causa común de diarrea y vómitos graves en los bebés."
       },
-      "dosesSummary": {
-        "en": "Given by mouth: 2 doses (Rotarix) at 2 and 4 months, or 3 doses (RotaTeq) at 2, 4 and 6 months. Not given after 8 months.",
-        "es": "Se da por la boca: 2 dosis (Rotarix) a los 2 y 4 meses, o 3 dosis (RotaTeq) a los 2, 4 y 6 meses. No se da después de los 8 meses."
-      },
-      "commonSideEffects": {
-        "en": "Mild, temporary fussiness, diarrhea or vomiting.",
-        "es": "Irritabilidad, diarrea o vómitos leves y pasajeros."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Given by mouth at the same visits as other infant shots.",
-        "es": "Se da por la boca en las mismas visitas que otras vacunas del bebé."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-08",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Rotavirus-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Rotavirus-Datos%20sobre%20vacunacio%CC%81n%20para%20las%20familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Your baby's immune system never stops learning. By 2 months old, it's ready to learn how to recognize and fight rotavirus. The vaccine helps keep babies protected as they grow, develop and explore the world in their own way.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The rotavirus vaccine protects your baby from:",
+              "body": [
+                "Severe diarrhea, vomiting, fever and stomach pain, which can cause dehydration that needs hospital care and IV fluids."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my baby receive the rotavirus vaccine?",
+              "body": [
+                "Before there was a vaccine, more than 50,000 children younger than 5 were hospitalized with rotavirus every year. Now that most babies are vaccinated, hospital stays are rare. The vaccine prevents an estimated 40,000 to 50,000 hospital stays among babies and young children in the U.S. each year."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the rotavirus vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the rotavirus vaccine for every infant.",
+                "Babies get 2 or 3 doses, depending on the vaccine brand:",
+                [
+                  "1st dose at 6 to 8 weeks.",
+                  "2nd dose at 4 months.",
+                  "3rd dose at 6 months, if the vaccine brand needs one."
+                ],
+                "The vaccine is swallowed, not given as a shot.",
+                "Babies who haven't had their first dose by 15 weeks of age shouldn't start the series later. All doses should be finished by 8 months of age."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does rotavirus spread?",
+              "body": [
+                "Rotavirus lives in human poop (feces). It spreads when tiny traces of poop from someone who is infected get into another person's mouth. This can happen:",
+                [
+                  "Through food, when someone uses the bathroom or changes a diaper and then makes food without washing their hands well.",
+                  "When children touch toys or other objects or surfaces that have the virus on them, then put the object or their hands in their mouths.",
+                  "By touching infected drops of saliva, snot or other body fluids."
+                ],
+                "Rotavirus spreads easily in child care. Along with vaccination, careful handwashing and cleaning help cut down its spread."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Side effects are usually mild and go away on their own. Some babies may be fussy or have mild diarrhea or vomiting for a short time.",
+                [
+                  "There is a very small risk of intussusception, a kind of bowel blockage, after the rotavirus vaccine. This rare side effect usually happens within a week of the first or second dose. If your baby shows signs of stomach pain or irritation after the vaccine, see a doctor. Babies who have had intussusception before shouldn't get the rotavirus vaccine."
+                ]
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "El sistema inmunitario de su bebé está siempre aprendiendo. A los 2 meses de vida ya puede aprender a reconocer y combatir el rotavirus. Esta vacuna ayuda a proteger a los bebés mientras crecen, se desarrollan y descubren el mundo a su manera.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra el rotavirus protege a su bebé de lo siguiente:",
+              "body": [
+                "Diarrea grave, vómitos, fiebre y dolor de estómago, que pueden causar deshidratación y hacer necesaria una hospitalización con líquidos por vía intravenosa."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué debería vacunar a mi hijo contra el rotavirus?",
+              "body": [
+                "Antes de que existiera la vacuna, cada año se hospitalizaban más de 50,000 niños menores de 5 años por rotavirus. Hoy, gracias a que la mayoría de los bebés están vacunados, las hospitalizaciones son poco comunes. Se calcula que la vacuna evita entre 40,000 y 50,000 hospitalizaciones de bebés y niños pequeños al año en los Estados Unidos."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra el rotavirus y cuándo deben vacunarse?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra el rotavirus para todos los bebés.",
+                "Los bebés reciben 2 o 3 dosis, según la marca de la vacuna:",
+                [
+                  "Primera dosis: entre las 6 y las 8 semanas de vida.",
+                  "Segunda dosis: a los 4 meses.",
+                  "Tercera dosis: a los 6 meses, si la marca de la vacuna la requiere."
+                ],
+                "La vacuna se da por la boca; no es una inyección.",
+                "Si su bebé no recibe la primera dosis antes de las 15 semanas de vida, no debe empezar la serie más tarde. Todas las dosis deben completarse antes de los 8 meses de edad."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga el rotavirus?",
+              "body": [
+                "El rotavirus vive en las heces (popó) de las personas. Se contagia cuando restos de heces de una persona infectada llegan a la boca de otra persona. Esto puede pasar:",
+                [
+                  "Al comer alimentos contaminados, por ejemplo, si alguien va al baño o cambia un pañal y luego prepara la comida sin lavarse bien las manos.",
+                  "Cuando los niños tocan superficies contaminadas y después se llevan las manos a la boca, o se meten a la boca objetos contaminados, como juguetes.",
+                  "Al tener contacto directo con gotas de saliva, mocos u otros líquidos del cuerpo infectados."
+                ],
+                "El rotavirus se contagia fácilmente en los lugares de cuidado infantil. Además de vacunar, lavarse bien las manos y limpiar ayuda a reducir su propagación."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Los efectos secundarios suelen ser leves y se quitan solos. Algunos bebés pueden estar irritables o tener diarrea o vómitos leves por poco tiempo.",
+                [
+                  "Hay un riesgo muy pequeño de invaginación intestinal, un tipo de bloqueo del intestino, después de la vacuna contra el rotavirus. Este efecto poco frecuente suele aparecer en la semana después de la primera o la segunda dosis. Llame al médico si su hijo muestra señales de dolor de estómago o irritación después de la vacuna. Los bebés que ya han tenido una invaginación intestinal no deben recibir la vacuna contra el rotavirus."
+                ]
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Rotarix",
@@ -130,21 +350,137 @@
         "en": "Diphtheria, tetanus (lockjaw) and pertussis (whooping cough).",
         "es": "La difteria, el tétanos y la tos ferina (pertussis)."
       },
-      "dosesSummary": {
-        "en": "5 doses: 2, 4, 6 months, 15–18 months, and 4–6 years.",
-        "es": "5 dosis: a los 2, 4 y 6 meses, a los 15–18 meses y a los 4–6 años."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness. Swelling of the arm or leg after later doses.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad. Hinchazón del brazo o la pierna después de las últimas dosis."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Often given as part of a combination shot such as Pediarix, Pentacel, Vaxelis, Kinrix or Quadracel. Log each vaccine it covered.",
-        "es": "A menudo se da como parte de una vacuna combinada, como Pediarix, Pentacel, Vaxelis, Kinrix o Quadracel. Registre cada vacuna que incluyó."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-11-09",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/DTaP-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/DTaP-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "A vaccine is like a first reading book that teaches the immune system to recognize a disease and fight it off. A combination vaccine is like a book with several stories inside, so one shot teaches your child's body about more than one disease. The DTaP vaccine teaches it to resist diphtheria, tetanus and pertussis at the same time. Vaccinated babies are far less likely to get these diseases and can get on with growing, playing and learning.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The DTaP vaccine protects your child from:",
+              "body": [
+                [
+                  "Diphtheria: a serious throat infection that can lead to trouble breathing, paralysis, heart failure and death.",
+                  "Tetanus (also called lockjaw): a disease that makes muscles so stiff it can be hard or impossible to open the mouth, swallow or breathe.",
+                  "Pertussis (also called whooping cough): an infection that can cause severe coughing, trouble breathing, hospital stays and death, especially in young babies."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the DTaP vaccine?",
+              "body": [
+                [
+                  "About 1 in 3 babies under 1 year old who catch whooping cough need hospital care.",
+                  "Before the vaccine, diphtheria caused 100,000 to 200,000 cases and 13,000 to 15,000 deaths in the United States every year. Thanks to vaccination, it's now extremely rare.",
+                  "Tetanus can cause severe muscle spasms, trouble swallowing and breathing, and other life-threatening problems. Reported cases have fallen by more than 95% since the 1940s, when the vaccine became part of the routine childhood schedule."
+                ]
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the DTaP vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the DTaP vaccine for all babies and children.",
+                "To keep their protection strong, children need 5 doses of DTaP, one at each of these ages:",
+                [
+                  "2 months",
+                  "4 months",
+                  "6 months",
+                  "15 to 18 months",
+                  "4 to 6 years"
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How do diphtheria, tetanus, and pertussis spread?",
+              "body": [
+                [
+                  "Diphtheria and pertussis spread through droplets from the nose and mouth, like when someone coughs or sneezes, or through close contact with someone who is infected.",
+                  "Tetanus germs get into the body through open cuts or wounds, especially deep or dirty ones."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Side effects are usually mild and go away on their own. There may be redness, swelling or soreness where the shot was given, and some children have a mild fever, fussiness or tiredness.",
+                "Serious side effects from DTaP are rare. Once in a while a child gets a fever, and in rare cases this can bring on a febrile seizure (a seizure caused by fever), especially when DTaP is given at the same visit as a flu shot. Very rarely, older children have swelling where the shot was given after a booster dose."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Las vacunas son como libros que le enseñan al sistema inmunitario a reconocer una enfermedad y defenderse de ella. Las vacunas combinadas son como libros con varias historias: con una sola vacuna, el cuerpo de su hijo aprende a reconocer varias enfermedades. Por ejemplo, con la vacuna DTaP aprende a protegerse de la difteria, el tétanos y la tosferina a la vez. Los bebés vacunados tienen mucho menos riesgo de contraer estas enfermedades y pueden dedicarse a crecer, jugar y aprender.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna DTaP protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Difteria: una infección grave de la garganta que puede causar problemas para respirar, parálisis, insuficiencia cardíaca y la muerte.",
+                  "Tétanos (también conocido como trismo): una enfermedad que pone los músculos tan rígidos que puede ser difícil o imposible abrir la boca, tragar o respirar.",
+                  "Tosferina (también conocida como tos convulsa): una infección que puede causar tos fuerte, dificultad para respirar, hospitalización y la muerte, sobre todo en niños pequeños."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna DTaP?",
+              "body": [
+                [
+                  "Cerca de 1 de cada 3 bebés menores de 1 año que contraen tos convulsa necesitan atención en el hospital.",
+                  "Antes de la vacuna, la difteria afectaba cada año a entre 100,000 y 200,000 personas en los Estados Unidos y causaba entre 13,000 y 15,000 muertes. Gracias a la vacuna, hoy es extremadamente rara.",
+                  "El tétanos puede causar espasmos musculares fuertes, dificultad para tragar y respirar, y otras complicaciones que ponen en riesgo la vida. Desde la década de 1940, cuando la vacuna pasó a formar parte del calendario infantil de rutina, los casos informados han bajado un 95 %."
+                ]
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna DTaP y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna DTaP para todos los bebés y niños.",
+                "Para mantener fuerte su protección, los niños necesitan cinco dosis de la vacuna DTaP, una en cada una de estas edades:",
+                [
+                  "A los 2 meses.",
+                  "A los 4 meses.",
+                  "A los 6 meses.",
+                  "Entre los 15 y los 18 meses.",
+                  "Entre los 4 y los 6 años."
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propagan la difteria, el tétanos y la tosferina?",
+              "body": [
+                [
+                  "Difteria y tosferina: se contagian por las gotitas que salen al toser o estornudar, o por contacto directo con una persona infectada.",
+                  "Tétanos: las bacterias entran al cuerpo por heridas o cortes abiertos, sobre todo si son profundos o están sucios."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Los efectos secundarios suelen ser leves y se quitan sin tratamiento. Puede haber enrojecimiento, hinchazón o sensibilidad donde se puso la vacuna. Algunos niños tienen fiebre baja, están inquietos o cansados.",
+                "Los efectos secundarios graves después de la vacuna DTaP son raros. En casos poco comunes, el niño puede tener fiebre y, muy de vez en cuando, esa fiebre puede causar una convulsión febril, sobre todo si la vacuna se pone el mismo día que la vacuna contra la gripe. Muy rara vez, los niños más grandes tienen hinchazón donde se puso la vacuna después de una dosis de refuerzo."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Daptacel",
@@ -176,21 +512,153 @@
         "en": "Hib bacteria, which can cause meningitis, pneumonia and serious throat swelling in young children.",
         "es": "La bacteria Hib, que puede causar meningitis, neumonía e hinchazón grave de la garganta en niños pequeños."
       },
-      "dosesSummary": {
-        "en": "3 or 4 doses: 2, 4, (6) months and a booster at 12–15 months, depending on the brand.",
-        "es": "3 o 4 dosis: a los 2, 4 y (6) meses, y un refuerzo a los 12–15 meses, según la marca."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Also part of Pentacel and Vaxelis.",
-        "es": "También forma parte de Pentacel y Vaxelis."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-08",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Hib-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Hib-Datos%20sobre%20vacunacio%CC%81n%20para%20las%20familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Haemophilus influenzae type b (Hib) isn't a flu virus, despite its name. It's a bacteria that causes many illnesses, mostly in children younger than 5. Children with severe Hib infections need hospital treatment.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The Hib vaccine protects your child from:",
+              "body": [
+                [
+                  "Ear infections",
+                  "Pneumonia",
+                  "Epiglottitis, a swelling in the throat that makes it hard to breathe",
+                  "Meningitis, a serious infection of the brain",
+                  "Infections of the blood",
+                  "Infections of the heart, joints and skin",
+                  "Hearing loss that can be short-term or permanent"
+                ],
+                "The good news is that the Hib vaccine teaches your child's immune system to fight off every one of these illnesses."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the Hib vaccine?",
+              "body": [
+                "Before the vaccine, about 1 in 200 young children became very sick from Hib each year. Hib was the leading cause of serious brain infections in children and caused about 1,000 deaths a year. Since the vaccine was first recommended for children in 1985, cases have fallen by more than 99%, so most children are now safe from these serious infections."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the Hib vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the Hib vaccine for all babies and toddlers to protect them from serious Hib disease.",
+                "Most children get 3 or 4 doses, depending on the vaccine brand. Hib is often part of a combination vaccine, which can mean fewer shots:",
+                [
+                  "1st dose at 6 to 8 weeks.",
+                  "2nd dose at 4 months.",
+                  "3rd dose at 6 months, if the vaccine brand needs one.",
+                  "A final booster dose at 12 to 15 months."
+                ],
+                "Starting late? Children younger than 5 who are behind on Hib should still get vaccinated.",
+                [
+                  "How many doses your child needs depends on their age at the first dose and the vaccine brand.",
+                  "Children 15 months and older may need just 1 dose.",
+                  "Healthy children 5 and older who never had a Hib vaccine usually don't need one.",
+                  "Serious Hib infections happen most often in babies and children younger than 5."
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does Hib spread?",
+              "body": [
+                "Hib passes easily from person to person, especially among young children. Even children who look healthy can carry the bacteria in their nose or mouth and spread it to others. Hib spreads through:",
+                [
+                  "Coughs and sneezes",
+                  "Close contact, like hugging or playing together",
+                  "Touching surfaces or toys that have the germs on them, then touching the mouth or nose"
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Serious side effects are rare. Most side effects are mild and go away on their own. There may be redness, swelling or soreness where the shot was given, and some children have a mild fever, fussiness or tiredness."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "A pesar de su nombre, el Haemophilus influenzae tipo b (Hib) no es un virus de la influenza (gripe). Es una bacteria que causa muchas enfermedades, sobre todo en niños menores de 5 años. Los niños con infecciones graves por Hib necesitan tratamiento en el hospital.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra el Hib protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Infecciones de oído.",
+                  "Neumonía.",
+                  "Epiglotitis, una inflamación de la garganta que dificulta la respiración.",
+                  "Meningitis, una infección grave del cerebro.",
+                  "Infecciones de la sangre.",
+                  "Infecciones del corazón, las articulaciones y la piel.",
+                  "Pérdida de la audición, temporal o permanente."
+                ],
+                "Por suerte, la vacuna contra el Hib prepara al sistema inmunitario de su hijo para defenderse de todas estas enfermedades."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué debería vacunar a mi hijo contra el Hib?",
+              "body": [
+                "Antes de que existiera la vacuna, cerca de 1 de cada 200 niños pequeños se enfermaba gravemente por Hib cada año. El Hib era una de las principales causas de infecciones graves del cerebro en los niños y causaba unas 1,000 muertes al año. Desde que la vacuna se recomendó por primera vez en 1985, los casos han bajado un 99 %, y hoy la mayoría de los niños están protegidos contra estas infecciones graves."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra el Hib y cuándo deben vacunarse?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra el Hib para todos los bebés y niños pequeños, para protegerlos de las enfermedades graves por Hib.",
+                "Por lo general, los niños reciben 3 o 4 dosis, según la marca de la vacuna. Muchas veces se da como parte de una vacuna combinada, para que su hijo reciba menos inyecciones:",
+                [
+                  "Primera dosis entre las 6 y las 8 semanas de vida.",
+                  "Segunda dosis a los 4 meses.",
+                  "Tercera dosis a los 6 meses, si la marca de la vacuna la requiere.",
+                  "Última dosis de refuerzo entre los 12 y los 15 meses."
+                ],
+                "¿Su hijo empezó tarde? Los niños menores de 5 años que comienzan tarde la serie contra el Hib deben vacunarse de todos modos.",
+                [
+                  "El número de dosis depende de la edad de su hijo cuando recibe la primera y de la marca de la vacuna.",
+                  "Los niños de 15 meses o más podrían necesitar una sola dosis.",
+                  "Los niños sanos mayores de 5 años que nunca recibieron la vacuna, por lo general, no necesitan vacunarse.",
+                  "Las infecciones graves por Hib son más comunes en bebés y niños menores de 5 años."
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga el Hib?",
+              "body": [
+                "El Hib se contagia fácilmente de una persona a otra, sobre todo entre niños pequeños. Hasta los niños que se ven sanos pueden tener la bacteria en la nariz o la boca y pasársela a otros. El Hib se propaga:",
+                [
+                  "Al toser o estornudar.",
+                  "Por contacto cercano, como abrazos o juegos.",
+                  "Al tocar superficies o juguetes contaminados y luego llevarse las manos a la boca o la nariz."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Los efectos secundarios graves son poco comunes. Por lo general son leves y se quitan solos. Puede haber enrojecimiento, hinchazón o sensibilidad donde se puso la inyección. Algunos niños tienen fiebre baja, están inquietos o cansados."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "ActHIB",
@@ -227,21 +695,128 @@
         "en": "Pneumococcal bacteria, which can cause ear infections, pneumonia, meningitis and blood infections.",
         "es": "La bacteria neumococo, que puede causar infecciones de oído, neumonía, meningitis e infecciones de la sangre."
       },
-      "dosesSummary": {
-        "en": "4 doses: 2, 4, 6 months and 12–15 months.",
-        "es": "4 dosis: a los 2, 4 y 6 meses y a los 12–15 meses."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Given at the same visits as other infant shots.",
-        "es": "Se da en las mismas visitas que otras vacunas del bebé."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2023-05-16",
+          "url": {
+            "en": "https://www.healthychildren.org/English/safety-prevention/immunizations/Pages/Pneumococcal-Conjugate-Vaccine-What-You-Need-to-Know.aspx",
+            "es": "https://www.healthychildren.org/Spanish/safety-prevention/immunizations/Paginas/Pneumococcal-Conjugate-Vaccine-What-You-Need-to-Know.aspx"
+          }
+        },
+        "en": {
+          "intro": "Pneumococcal bacteria are one of the most common causes of pneumonia, and they can cause other illnesses too. The pneumococcal conjugate vaccine (PCV) helps protect your child from them.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The pneumococcal vaccine protects your child from:",
+              "body": [
+                [
+                  "Pneumonia, an infection of the lungs.",
+                  "Ear infections and sinus infections.",
+                  "Meningitis, an infection of the tissue that covers the brain and spinal cord.",
+                  "Bacteremia, an infection of the blood."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the pneumococcal vaccine?",
+              "body": [
+                "Anyone can get pneumococcal disease, but children younger than 2 are among those at highest risk, along with people who have certain medical conditions or other risk factors and adults 65 and older.",
+                "Most infections are mild. Some, though, lead to lasting problems such as brain damage or hearing loss, and meningitis, blood infections and pneumonia caused by these bacteria can be deadly."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the pneumococcal vaccine and when?",
+              "body": [
+                "Babies and young children usually get 4 doses: at 2, 4 and 6 months and at 12 to 15 months.",
+                "Older children and teens who didn't get the recommended doses when they were younger may still need the vaccine, depending on their age, health conditions or other risk factors.",
+                "There are three pneumococcal conjugate vaccines (PCV13, PCV15 and PCV20), recommended for different people based on age and health. Your child's doctor can tell you which one your child needs and how many doses. Some children with certain medical conditions are also advised to get a different kind of pneumococcal vaccine, called PPSV23.",
+                "Tell the doctor if your child has had an allergic reaction to an earlier dose of any pneumococcal conjugate vaccine (including the older PCV7) or to any vaccine that contains diphtheria toxoid, such as DTaP, or has any severe, life-threatening allergies. A child with a mild illness like a cold can still get the vaccine, but a child who is moderately or severely ill should usually wait until they're better."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does pneumococcal disease spread?",
+              "body": [
+                "The bacteria pass from person to person through close contact."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                [
+                  "Redness, swelling, pain or tenderness where the shot was given can happen, along with fever, loss of appetite, fussiness, tiredness, headache, muscle or joint aches and chills.",
+                  "Young children who get this vaccine at the same visit as the inactivated flu shot may have a higher chance of a seizure caused by fever. Ask your child's doctor about it.",
+                  "Some people faint after medical procedures, including shots. Tell the provider if your child feels dizzy or has vision changes or ringing in the ears.",
+                  "As with any medicine, there's a very small chance of a severe allergic reaction, another serious injury or death."
+                ]
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La enfermedad neumocócica la causa una bacteria que puede provocar infecciones de oído y también infecciones más graves. La vacuna antineumocócica conjugada (PCV) ayuda a proteger a su hijo de ellas.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna antineumocócica protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Infecciones de oído.",
+                  "Neumonía, una infección de los pulmones.",
+                  "Bacteriemia, una infección de la sangre.",
+                  "Meningitis, una infección de los tejidos que cubren el cerebro y la médula espinal. Puede causar sordera y daño cerebral, y causa la muerte de alrededor de 1 de cada 10 niños que la contraen."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna antineumocócica?",
+              "body": [
+                "Cualquier persona puede contraer la enfermedad neumocócica, pero el riesgo más alto lo tienen los niños menores de 2 años, los adultos mayores de 65, las personas con ciertas afecciones médicas y las personas que fuman.",
+                "Antes de que la vacuna se usara de forma rutinaria, cada año en los Estados Unidos estas bacterias causaban en niños menores de 5 años más de 700 casos de meningitis, 13,000 infecciones de la sangre, unos 5 millones de infecciones de oído y unas 200 muertes.",
+                "Algunos tipos de la bacteria ya no responden a los medicamentos que se usan para tratarlas, por lo que las infecciones pueden ser difíciles de tratar. Por eso es aún más importante prevenirlas con la vacuna."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna antineumocócica y cuándo deben recibirla?",
+              "body": [
+                "La vacuna antineumocócica conjugada se da de forma rutinaria a los niños a los 2, 4 y 6 meses y a los 12 a 15 meses de edad.",
+                "También se recomienda para niños mayores y adultos con ciertos problemas de salud. El médico de su hijo le puede dar más detalles.",
+                "No debe recibir la vacuna un niño que haya tenido una reacción alérgica grave, que puso su vida en peligro, a una dosis anterior de esta vacuna, a la PCV7 o a cualquier vacuna que contenga toxoide diftérico (como la DTaP), ni un niño con una alergia grave a algún componente de la vacuna. Dígale al médico si su hijo tiene alergias graves.",
+                "Un niño con una enfermedad leve, como un resfriado, puede vacunarse. Si está moderada o gravemente enfermo, por lo general debe esperar a recuperarse."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmite la enfermedad neumocócica?",
+              "body": [
+                "La bacteria pasa de una persona a otra por contacto cercano."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "En los estudios, la mayoría de las reacciones fueron leves:",
+                [
+                  "Cerca de la mitad de los niños tuvieron sueño, perdieron el apetito por un tiempo o tuvieron enrojecimiento o molestia donde se puso la inyección.",
+                  "Cerca de 1 de cada 3 tuvo hinchazón donde se puso la inyección, y cerca de 1 de cada 3 tuvo fiebre leve. Cerca de 1 de cada 20 tuvo una fiebre más alta (de más de 102.2 °F).",
+                  "Hasta 8 de cada 10 estuvieron irritables."
+                ],
+                "Si la vacuna se pone en la misma consulta que la vacuna inactivada contra la gripe, el niño puede tener más riesgo de una convulsión causada por la fiebre. Pregúntele al médico al respecto.",
+                "Algunas personas se desmayan después de un procedimiento médico, como una vacuna; sentarse o recostarse por 15 minutos ayuda a evitarlo. Muy rara vez, un niño mayor tiene un dolor fuerte en el hombro y le cuesta mover el brazo donde se puso la inyección. Una reacción alérgica grave es muy rara: se calcula que ocurre en 1 de cada millón de dosis."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Vaxneuvance",
@@ -273,21 +848,131 @@
         "en": "Polio, a virus that can cause paralysis.",
         "es": "La polio, un virus que puede causar parálisis."
       },
-      "dosesSummary": {
-        "en": "4 doses: 2 and 4 months, 6–18 months, and 4–6 years.",
-        "es": "4 dosis: a los 2 y 4 meses, a los 6–18 meses y a los 4–6 años."
-      },
-      "commonSideEffects": {
-        "en": "Soreness where the shot was given.",
-        "es": "Dolor donde se puso la vacuna."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Also part of Pediarix, Pentacel, Kinrix, Quadracel and Vaxelis.",
-        "es": "También forma parte de Pediarix, Pentacel, Kinrix, Quadracel y Vaxelis."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-11-09",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Polio-Immunization-Facts-for-Families.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Poliomielitis-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Because of vaccines, children today can go to birthday parties and sleepovers without worrying about catching polio. Before the vaccine, polio left thousands of children paralyzed or disabled for life every year. Polio has no cure, but it can be prevented. Your child's immune system learns to recognize and fight polio through a series of 4 shots that starts at 2 months. Ask your pediatrician whether your child is up to date on polio vaccination.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The polio vaccine protects your child from:",
+              "body": [
+                [
+                  "Paralysis, when a child can't move their arms or legs",
+                  "Disability that lasts for life",
+                  "Death"
+                ],
+                "Thanks to vaccines, polio hasn't spread in the U.S. since 1979. It's still found in some parts of the world, though, and people can catch it while traveling. High vaccination rates protect communities and keep diseases like polio from coming back."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the polio vaccine and when?",
+              "body": [
+                "The polio vaccine is part of the routine vaccines recommended for every child. In the United States, children get the inactivated poliovirus vaccine (IPV), which can't cause a polio infection. 3 doses give at least 99% protection against severe disease, and the final booster makes the protection last a long time.",
+                "Most children get 4 doses:",
+                [
+                  "1st dose at 2 months.",
+                  "2nd dose at 4 months.",
+                  "3rd dose at 6 to 18 months.",
+                  "A final booster dose at 4 to 6 years."
+                ],
+                "Children and teens who are behind on polio vaccination can catch up at any time, by starting the series or finishing it."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does polio spread?",
+              "body": [
+                "Polio passes easily from person to person, especially among young children. It can spread through:",
+                [
+                  "Contact with the poop (stool) of someone who is infected",
+                  "Droplets from coughs or sneezes",
+                  "Food or drinks that have the virus in them"
+                ],
+                "People can spread polio even if they don't feel sick."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Most children have no side effects from the polio vaccine. Some have mild ones, such as:",
+                [
+                  "A sore spot where the shot was given",
+                  "Fever"
+                ],
+                "The polio vaccine isn't known to cause serious problems. There's a very small chance of a serious allergic reaction."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Gracias a las vacunas, hoy los niños pueden ir a fiestas de cumpleaños y quedarse a dormir en casa de sus amigos sin miedo a contagiarse de poliomielitis. Antes de la vacuna, cada año miles de niños quedaban paralizados o con una discapacidad física para toda la vida. La poliomielitis no tiene cura, pero se puede prevenir. El sistema inmunitario aprende a reconocerla y a defenderse de ella con una serie de cuatro vacunas que empieza a los 2 meses. Pregúntele al pediatra si su hijo tiene al día sus dosis de la vacuna antipoliomielítica.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna antipoliomielítica protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Parálisis, es decir, no poder mover los brazos o las piernas.",
+                  "Discapacidad para toda la vida.",
+                  "Muerte."
+                ],
+                "Gracias a las vacunas, la poliomielitis no se ha propagado en los Estados Unidos desde 1979. Pero todavía existe en algunas partes del mundo, y las personas pueden contagiarse durante un viaje. Mantener altas las tasas de vacunación protege a las comunidades y evita que vuelvan enfermedades como esta."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna antipoliomielítica y cuándo deben recibirla?",
+              "body": [
+                "Esta vacuna se recomienda para todos los niños como parte de su calendario de vacunas. En los Estados Unidos, la única vacuna recomendada es la vacuna antipoliomielítica inactivada (IPV, por sus siglas en inglés), que no puede causar una infección por el virus de la poliomielitis. Con tres dosis se logra un 99 % de protección contra la enfermedad grave, y la última dosis de refuerzo hace que la protección dure mucho tiempo.",
+                "Por lo general, los niños reciben cuatro dosis:",
+                [
+                  "Primera dosis a los 2 meses.",
+                  "Segunda dosis a los 4 meses.",
+                  "Tercera dosis entre los 6 y los 18 meses.",
+                  "Última dosis de refuerzo entre los 4 y los 6 años."
+                ],
+                "Los niños y adolescentes que no tienen al día la vacuna antipoliomielítica pueden empezar o completar la serie en cualquier momento."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga la poliomielitis?",
+              "body": [
+                "La poliomielitis se contagia fácilmente de una persona a otra, sobre todo entre niños pequeños. Puede propagarse:",
+                [
+                  "Por contacto con las heces de una persona infectada.",
+                  "Por las gotitas que salen al toser o estornudar.",
+                  "Por comidas o bebidas contaminadas."
+                ],
+                "Hasta las personas que no se sienten enfermas pueden contagiar la poliomielitis a otras."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La mayoría de los niños no tienen efectos secundarios con la vacuna antipoliomielítica. Algunos tienen efectos leves, como:",
+                [
+                  "Dolor donde se puso la inyección.",
+                  "Fiebre."
+                ],
+                "No se conocen problemas graves causados por la vacuna antipoliomielítica. Hay una posibilidad muy pequeña de una reacción alérgica grave."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Ipol"
@@ -320,21 +1005,121 @@
         "en": "Influenza (flu), which can cause serious illness and hospital stays in young children.",
         "es": "La influenza (gripe), que puede causar enfermedad grave y hospitalizaciones en niños pequeños."
       },
-      "dosesSummary": {
-        "en": "Every year from 6 months. Some children under 9 need 2 doses, 4 weeks apart, in their first flu season.",
-        "es": "Cada año desde los 6 meses. Algunos niños menores de 9 años necesitan 2 dosis, con 4 semanas de diferencia, en su primera temporada de gripe."
-      },
-      "commonSideEffects": {
-        "en": "Soreness where the shot was given, mild fever, aches. Nasal spray: runny nose.",
-        "es": "Dolor donde se puso la vacuna, fiebre leve, dolores. Vacuna nasal: secreción nasal."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with other vaccines.",
-        "es": "Se puede dar junto con otras vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-03",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Flu-Vaccine-Immunization-Facts-for-Families.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Influenza-Gripe-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Every child 6 months and older should get a flu (influenza) vaccine each year, ideally by the end of October. The vaccine teaches your child's immune system to spot and fight the virus, which helps keep them healthy.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "Thousands of children under 5 are hospitalized with flu complications every year, and about 90% of those children had not been vaccinated."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The flu vaccine protects your child from:",
+              "body": [
+                [
+                  "Symptoms like fever, cough, sore throat, headache, chills, muscle aches and tiredness.",
+                  "Serious health problems, such as swelling of the heart, brain and muscles, organ failure, pneumonia and death."
+                ],
+                "A yearly flu vaccine helps your child's immune system recognize and fight the virus, so they can keep going to school, having playdates and doing what kids love. Some people still catch the flu after the vaccine, but it's usually milder. The flu can be especially serious for children under 5 and for children with conditions like asthma or diabetes."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the flu vaccine and when?",
+              "body": [
+                [
+                  "All children 6 months and older, every flu season, ideally by the end of October. Children getting a flu vaccine for the first time need 2 doses, unless they're 9 or older."
+                ],
+                "There are 2 types of flu vaccines:",
+                [
+                  "A shot, for children 6 months and older.",
+                  "A nasal spray, for healthy children 2 years and older."
+                ],
+                "A mild illness like a cold on the day of the visit doesn't stop your child from getting the vaccine. Tell your child's doctor or care team about any signs of illness, health conditions and medicines your child takes."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does flu spread?",
+              "body": [
+                "Flu viruses can move quickly through a community. When someone with the flu coughs or sneezes, people nearby can breathe the virus in through their nose or mouth. It can also spread when someone touches something with the virus on it, like a door handle, and then puts their fingers in their nose or mouth or rubs their eyes. In the United States, the flu spreads most from fall through spring.",
+                "Flu viruses change, and different strains go around each year. The vaccine is updated every year to match, which is why children and adults need a new flu vaccine every year."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "The flu shot can cause soreness, redness and swelling where it was given, plus fever, muscle aches and headache. There may be a very slightly higher chance of Guillain-Barré Syndrome (GBS), which can cause numbness and muscle weakness. The chance of GBS is higher after having the flu than after the flu vaccine. If your child has had GBS, talk with their doctor about the flu vaccine.",
+                "The nasal spray can cause a runny or stuffy nose, wheezing or headache. Vomiting, muscle aches, fever, sore throat and cough are also possible.",
+                "These side effects are usually mild and don't last long. The flu vaccine can't give your child the flu.",
+                "Most flu vaccines contain tiny amounts of egg protein, but children with egg allergies can get them safely, with no added risk of an allergic reaction."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Se recomienda que todos los niños de 6 meses en adelante reciban cada año la vacuna contra la influenza (gripe), idealmente a principios del otoño. La vacuna le enseña al sistema inmunitario de su hijo a reconocer y combatir el virus, y así lo ayuda a mantenerse sano.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "Cada año, miles de niños menores de 5 años son hospitalizados por complicaciones de la gripe, y cerca del 90 % de esos niños no estaban vacunados."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra la gripe protege a su hijo contra:",
+              "body": [
+                [
+                  "Síntomas como fiebre, tos, dolor de garganta, dolor de cabeza, escalofríos, dolores musculares y cansancio.",
+                  "Problemas de salud graves, como inflamación del corazón, el cerebro y los músculos, falla de órganos, neumonía y muerte."
+                ],
+                "La vacuna anual contra la gripe ayuda al sistema inmunitario de su hijo a reconocer y combatir el virus, para que pueda seguir yendo a la escuela, jugando con sus amigos y haciendo lo que les gusta a los niños. Algunas personas se enferman de gripe aunque se hayan vacunado, pero por lo general con síntomas más leves. La gripe puede ser especialmente grave para los niños menores de 5 años y para los que tienen afecciones como asma o diabetes."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra la gripe y cuándo deben recibirla?",
+              "body": [
+                [
+                  "Todos los niños de 6 meses en adelante, en cada temporada de gripe, idealmente a principios del otoño. Los niños que se vacunan contra la gripe por primera vez necesitan 2 dosis, salvo que tengan más de 9 años."
+                ],
+                "Hay 2 tipos de vacunas contra la gripe:",
+                [
+                  "Una inyección, recomendada para niños de 6 meses en adelante.",
+                  "Un aerosol nasal, para niños sanos de más de 2 años."
+                ],
+                "Su hijo puede vacunarse aunque ese día tenga una enfermedad leve, como un resfriado. Cuéntele al médico o al equipo de atención de su hijo sobre cualquier síntoma, afección médica y medicamento que tome."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga la gripe?",
+              "body": [
+                "Los virus de la gripe pueden extenderse rápido en una comunidad. Cuando una persona con gripe tose o estornuda, quienes están cerca pueden respirar el virus por la nariz o la boca. También se contagia cuando alguien toca una superficie con el virus, como la manija de una puerta, y después se lleva los dedos a la nariz o la boca o se frota los ojos. En los Estados Unidos, la gripe circula más desde el otoño hasta la primavera.",
+                "Los virus de la gripe cambian y cada año circulan cepas distintas. La vacuna se actualiza todos los años para adaptarse, y por eso tanto los niños como los adultos necesitan una vacuna nueva cada año."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La inyección contra la gripe puede causar dolor, enrojecimiento e hinchazón donde se aplicó, además de fiebre, dolores musculares y dolor de cabeza. Puede haber un riesgo un poco mayor de síndrome de Guillain-Barré (GBS, por sus siglas en inglés), que puede causar entumecimiento y debilidad en los músculos. El riesgo de GBS es mayor después de tener gripe que después de vacunarse. Si su hijo ha tenido GBS, hable con el médico sobre la vacuna contra la gripe.",
+                "El aerosol nasal puede causar goteo o congestión nasal, sibilancias o dolor de cabeza. También puede causar vómitos, dolores musculares, fiebre, dolor de garganta y tos.",
+                "Por lo general, estos síntomas son leves y duran poco. La vacuna contra la gripe no causa la gripe.",
+                "La mayoría de las vacunas contra la gripe tienen pequeñas cantidades de proteína de huevo, pero los niños con alergia al huevo pueden recibirlas sin peligro y sin más riesgo de una reacción alérgica."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Flucelvax",
@@ -369,21 +1154,115 @@
         "en": "COVID-19.",
         "es": "El COVID-19."
       },
-      "dosesSummary": {
-        "en": "1 or more doses of the current season's vaccine for ages 6–23 months; for older children at higher risk or who want protection.",
-        "es": "1 o más dosis de la vacuna de la temporada actual para niños de 6 a 23 meses; para niños mayores con más riesgo o que deseen protección."
-      },
-      "commonSideEffects": {
-        "en": "Sore arm, tiredness, headache, mild fever.",
-        "es": "Dolor en el brazo, cansancio, dolor de cabeza, fiebre leve."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with other vaccines.",
-        "es": "Se puede dar junto con otras vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-03",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/COVID-19-Immunization-Facts-for-Families.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/COVID-19-Datos%20sobre%20vacunacio%CC%81n%20para%20las%20familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Millions of children and teens have had COVID vaccines. The vaccine helps prevent illness or make symptoms milder, so children can get on with growing up happy and healthy.",
+          "keyFact": {
+            "figure": "45%",
+            "text": "About 45% of children hospitalized with COVID were just 6 to 23 months old, and fewer than 5% of them were up to date on COVID vaccination."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "Getting the COVID vaccine can keep your family healthy and:",
+              "body": [
+                [
+                  "Prevent COVID-19 illness.",
+                  "Make COVID symptoms less severe.",
+                  "Cut down on sick days and missed activities because of COVID.",
+                  "Lower children's chance of being hospitalized or dying from COVID.",
+                  "Prevent long COVID in children."
+                ],
+                "Some people are more likely than others to get very sick with COVID, including children under 2. In studies of children hospitalized with COVID, about 45% were only 6 to 23 months old, and fewer than 5% of those children were up to date on their COVID vaccine. For children 5 to 17, COVID vaccination is estimated to prevent up to 56% of emergency and urgent care visits. The vaccine doesn't stop every infection, but it gets your child's immune system ready to respond quickly and more effectively."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the COVID vaccine?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the COVID vaccine for:",
+                [
+                  "All children 6 through 23 months old, because they have a high chance of severe COVID illness and hospitalization.",
+                  "Children and teens 2 through 18 years old who have any of these risk factors: a health condition that raises their chance of severe COVID; living in a long-term care facility or other group setting; never having had a COVID vaccine; or living with someone who has a high chance of severe COVID."
+                ],
+                "The AAP also recommends the COVID vaccine for children outside these risk groups when their parent or guardian wants them protected."
+              ]
+            },
+            {
+              "kind": "other",
+              "heading": "Who is at greatest risk of complications from COVID?",
+              "body": [
+                "The COVID emergency has ended, but the virus is still going around, and it's hard to tell in advance who will get seriously ill. Breathing illnesses can be especially risky for babies and toddlers, whose airways and lungs are small and still growing. Babies and toddlers, older adults, and people with certain health conditions (such as obesity, heart disease, lung disease or diabetes) are more likely to be hospitalized with COVID. Vaccinated children can play with baby brothers and sisters and visit grandparents without worry."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Most children have no side effects from the COVID vaccine. When they do, the side effects are usually mild and short, like pain or swelling where the shot was given, headache, chills or a low fever.",
+                "In rare cases, heart swelling has been reported in teens and young adults after the COVID vaccine. The chance of heart swelling is up to six times higher after having COVID than after the vaccine. If you're worried, talk with your child's pediatrician."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Millones de niños y adolescentes ya recibieron vacunas contra el COVID. La vacuna ayuda a evitar la enfermedad o a que los síntomas sean más leves, para que los niños puedan crecer sanos y felices.",
+          "keyFact": {
+            "figure": "45%",
+            "text": "Cerca del 45 % de los niños hospitalizados por COVID tenían apenas entre 6 y 23 meses, y menos del 5 % de ellos tenía al día la vacunación contra el COVID."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "Vacunarse contra el COVID puede mantener a su familia sana, además de aportar los siguientes beneficios:",
+              "body": [
+                [
+                  "Previene la enfermedad por COVID-19.",
+                  "Hace que los síntomas del COVID sean menos intensos.",
+                  "Reduce los días de enfermedad y las actividades que se pierden por el COVID.",
+                  "Baja el riesgo de que los niños sean hospitalizados o mueran por COVID.",
+                  "Previene el COVID prolongado en los niños."
+                ],
+                "Algunas personas tienen más riesgo que otras de enfermarse gravemente de COVID, entre ellas los niños menores de 2 años. En estudios de niños hospitalizados por COVID, cerca del 45 % tenía solo entre 6 y 23 meses, y menos del 5 % de esos niños tenía la vacunación contra el COVID al día. En los niños de 5 a 17 años, se calcula que la vacuna puede evitar hasta el 56 % de las visitas a urgencias y emergencias. La vacuna no evita todos los casos, pero prepara al sistema inmunitario de su hijo para responder enseguida y con más eficacia."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra el COVID?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra el COVID para estos grupos de riesgo:",
+                [
+                  "Todos los niños de 6 a 23 meses, porque tienen un alto riesgo de enfermarse gravemente de COVID y de ser hospitalizados.",
+                  "Niños y adolescentes de 2 a 18 años con alguno de estos factores de riesgo: una afección de salud que aumenta el riesgo de COVID grave; vivir en un centro de cuidado a largo plazo o en otro lugar donde convive mucha gente; no haber recibido nunca la vacuna contra el COVID; o vivir con personas que tienen un alto riesgo de COVID grave."
+                ],
+                "La AAP también recomienda la vacuna contra el COVID para los niños que no están en estos grupos de riesgo si sus padres o tutores quieren que estén protegidos."
+              ]
+            },
+            {
+              "kind": "other",
+              "heading": "¿Quiénes tienen mayor riesgo de sufrir complicaciones debido al COVID?",
+              "body": [
+                "La emergencia por COVID terminó, pero el virus sigue circulando y es difícil saber de antemano quién se enfermará gravemente. Las enfermedades respiratorias pueden ser especialmente riesgosas para los bebés y los niños pequeños, porque sus vías respiratorias y sus pulmones son pequeños y todavía se están desarrollando. Los bebés y niños pequeños, las personas mayores y las personas con ciertas afecciones médicas (como obesidad, enfermedades del corazón, enfermedades de los pulmones o diabetes) tienen más probabilidades de terminar en el hospital. Los niños vacunados pueden jugar con sus hermanitos bebés y visitar a sus abuelos sin preocupaciones."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La mayoría de los niños no tienen efectos secundarios después de la vacuna contra el COVID. Si los tienen, suelen ser leves y pasajeros, como dolor o hinchazón donde se aplicó la inyección, dolor de cabeza, escalofríos o fiebre baja.",
+                "En raras ocasiones se ha informado inflamación del corazón en adolescentes y adultos jóvenes después de la vacuna contra el COVID. Este riesgo es hasta seis veces mayor después de tener COVID que después de vacunarse. Si tiene alguna inquietud, hable con el pediatra de su hijo."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Comirnaty",
@@ -423,21 +1302,123 @@
         "en": "Measles, mumps and rubella.",
         "es": "El sarampión, las paperas y la rubéola."
       },
-      "dosesSummary": {
-        "en": "2 doses: 12–15 months and 4–6 years.",
-        "es": "2 dosis: a los 12–15 meses y a los 4–6 años."
-      },
-      "commonSideEffects": {
-        "en": "Fever or mild rash 1–2 weeks after the shot; soreness where the shot was given.",
-        "es": "Fiebre o sarpullido leve 1 a 2 semanas después de la vacuna; dolor donde se puso."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with varicella as one shot (MMRV, ProQuad). Log both vaccines.",
-        "es": "Se puede dar junto con la de varicela en una sola vacuna (MMRV, ProQuad). Registre las dos vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-10",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/MMR-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/MMR-Datos%20sobre%20vacunacio%CC%81n%20para%20las%20familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "The MMR vaccine is a routine vaccine for every child from age 1. It keeps children healthy by guarding against three diseases: measles, mumps and rubella.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The MMR vaccine protects your child from:",
+              "body": [
+                [
+                  "Measles, which brings a high fever, cough, runny nose, red and watery eyes, and a rash. It can lead to serious problems such as pneumonia, seizures, encephalitis (brain swelling that can cause deafness and intellectual disability) and death. Measles can also cause immune amnesia: it wipes out the body's memory of other germs, so your child can again catch infections they were already protected against.",
+                  "Mumps, which brings fever, headache, muscle aches, tiredness, not wanting to eat, and swollen, tender glands under the ears. Sometimes it causes deafness or swelling of organs.",
+                  "Rubella, which brings fever, sore throat, cough, runny nose, rash, headache, irritated eyes, joint pain and swollen lymph nodes."
+                ],
+                "In the U.S., there are no separate shots for measles, mumps and rubella."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child get the MMR vaccine?",
+              "body": [
+                "The MMR vaccine is the best protection against these 3 serious illnesses. Measles is one of the most contagious viruses in the world. An unvaccinated child who is exposed may have to quarantine and stay out of school for 21 days. Two doses of MMR vaccine protect children from measles 97% of the time.",
+                "Vaccinating your child also protects your family and community. When enough people are vaccinated, these diseases have a harder time spreading, which helps shield babies and other people who are more likely to get very sick."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the MMR vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the MMR vaccine for:",
+                [
+                  "All children, with a first dose at 1 year old and a second dose at 4 to 6 years for full protection.",
+                  "Children who live in or travel to places with measles outbreaks. They may get a first dose at 6 through 11 months, then two more doses after turning 12 months for full protection.",
+                  "Children and teens who missed doses on schedule. They can get 2 MMR doses at least 4 weeks apart."
+                ],
+                "The MMR vaccine contains live, weakened viruses, but it can't cause an infection. Tell your child's doctor about any health conditions before the vaccine."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How do measles, mumps, and rubella spread?",
+              "body": [
+                "Measles is extremely contagious. It spreads easily through droplets when people breathe, cough or sneeze, and when someone touches a contaminated surface and then their eyes, nose or mouth. The virus can stay in the air or on surfaces for up to 2 hours, so an unvaccinated person can get sick just by walking into a room after someone with measles has left. Nine out of 10 people exposed to measles will catch it if they aren't vaccinated, haven't had it before, or have a weak immune system.",
+                "Mumps and rubella spread through saliva or close contact with someone who is infected. A person with mumps can spread the virus even without symptoms. A person with rubella is contagious from 7 days before to 7 days after the rash appears. Rubella during pregnancy can cause miscarriage, stillbirth and birth defects."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Some children have soreness or redness where the shot was given, a mild fever or a mild rash. Very rarely, the fever causes a short seizure, called a febrile seizure. These seizures can be frightening, but they don't cause lasting harm, and they're fairly common when children are sick with a fever."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La vacuna triple viral, o MMR por sus siglas en inglés, es una vacuna de rutina para todos los niños desde que cumplen 1 año. Mantiene sanos a los niños porque los protege de tres enfermedades: el sarampión, las paperas y la rubéola.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna MMR protege a su hijo de las siguientes enfermedades:",
+              "body": [
+                [
+                  "Sarampión, que produce fiebre alta, tos, goteo nasal, sarpullido y ojos rojos y llorosos. Puede traer complicaciones graves como neumonía, convulsiones, encefalitis (inflamación del cerebro que puede dejar sordera y discapacidad intelectual) e incluso la muerte. El sarampión también puede causar amnesia inmunitaria: el cuerpo pierde la memoria de defensa que ya tenía y su hijo puede volver a enfermarse de infecciones contra las que ya estaba protegido.",
+                  "Paperas, que producen fiebre, dolor de cabeza, dolores musculares, cansancio, falta de apetito y ganglios hinchados y sensibles debajo de las orejas. A veces causan sordera e inflamación de órganos.",
+                  "Rubéola, que produce fiebre, dolor de garganta, tos, goteo nasal, sarpullido, dolor de cabeza, ojos irritados, dolor en las articulaciones y ganglios linfáticos inflamados."
+                ],
+                "En los Estados Unidos no hay vacunas separadas contra el sarampión, las paperas y la rubéola."
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué debería vacunar a mi hijo contra el sarampión, las paperas y la rubéola?",
+              "body": [
+                "La vacuna MMR es la mejor manera de proteger a su hijo de estas tres enfermedades graves. El sarampión es uno de los virus más contagiosos del mundo. Si un niño sin vacunar se expone, puede tener que hacer cuarentena y faltar a la escuela durante 21 días. Dos dosis de la vacuna MMR previenen el sarampión en los niños con una eficacia del 97 %.",
+                "Vacunar a su hijo también protege a su familia y a su comunidad. Cuando suficientes personas están vacunadas, a estas enfermedades les cuesta más propagarse, y eso protege a los bebés y a otras personas con más riesgo de enfermarse gravemente."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna MMR y cuándo deben vacunarse?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna MMR para:",
+                [
+                  "Todos los niños, con la primera dosis al cumplir 1 año y la segunda entre los 4 y los 6 años, para quedar totalmente protegidos.",
+                  "Los niños que viven en zonas con brotes de sarampión o viajan a ellas. Pueden recibir la primera dosis entre los 6 y los 11 meses, y luego dos dosis más después de cumplir 12 meses para quedar totalmente protegidos.",
+                  "Los niños y adolescentes que no se vacunaron según el calendario. Pueden recibir 2 dosis de MMR separadas por al menos 4 semanas."
+                ],
+                "La vacuna MMR contiene virus vivos debilitados, pero no puede causar la infección. Antes de vacunar a su hijo, cuéntele al médico sobre cualquier problema de salud que tenga."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propagan el sarampión, las paperas y la rubéola?",
+              "body": [
+                "El sarampión se contagia muy fácilmente por las gotitas que salen al respirar, toser o estornudar, y también al tocar superficies contaminadas y luego tocarse los ojos, la nariz o la boca. El virus puede quedar en el aire o en las superficies hasta 2 horas, así que una persona sin vacunar puede enfermarse con solo entrar a una habitación donde estuvo alguien con sarampión. Nueve de cada diez personas expuestas al sarampión se contagian si no están vacunadas, si nunca tuvieron la enfermedad o si tienen el sistema inmunitario debilitado.",
+                "Las paperas y la rubéola se contagian por la saliva o por contacto cercano con una persona infectada. Alguien con paperas puede contagiar el virus aunque no tenga síntomas. Una persona con rubéola contagia desde 7 días antes hasta 7 días después de que aparece el sarpullido. Si una mujer embarazada tiene rubéola, puede sufrir un aborto espontáneo, la muerte del feto o anomalías congénitas en el bebé."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Algunos niños tienen dolor o enrojecimiento donde se aplicó la inyección, fiebre baja o un sarpullido leve. En muy raras ocasiones, la fiebre provoca una convulsión corta llamada convulsión febril. Estas convulsiones pueden asustar, pero no causan daño a largo plazo y son bastante comunes cuando los niños tienen enfermedades con fiebre."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "M-M-R II",
@@ -470,21 +1451,123 @@
         "en": "Chickenpox (varicella).",
         "es": "La varicela."
       },
-      "dosesSummary": {
-        "en": "2 doses: 12–15 months and 4–6 years.",
-        "es": "2 dosis: a los 12–15 meses y a los 4–6 años."
-      },
-      "commonSideEffects": {
-        "en": "Soreness where the shot was given, mild fever, a few spots like a mild rash.",
-        "es": "Dolor donde se puso la vacuna, fiebre leve, algunas manchas como un sarpullido leve."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with MMR as one shot (MMRV, ProQuad). Log both vaccines.",
-        "es": "Se puede dar junto con la MMR en una sola vacuna (MMRV, ProQuad). Registre las dos vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-11-09",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Varicella-Immunization-Facts-for-Families.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Varicela-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "The AAP recommends the chickenpox (varicella) vaccine for every child from age 1. Preventing infection helps keep children in school or child care and doing the activities they enjoy.",
+          "keyFact": {
+            "figure": "97%",
+            "text": "Before the vaccine, almost every child had chickenpox by age 9. Since routine vaccination began, infections have dropped by 97%."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The chickenpox vaccine protects your child from:",
+              "body": [
+                [
+                  "An itchy, blister-like rash, along with fever, tiredness, headache and not wanting to eat.",
+                  "Serious complications, such as infected blisters that can spread into the blood, lung infections, and infections of the brain or spinal cord, which can mean a hospital stay.",
+                  "Shingles later in life, a painful rash. The chickenpox virus stays asleep in the body and can wake up years later as shingles, and shingles sores can pass chickenpox to babies and children who aren't protected. The vaccine lowers your child's chance of getting shingles when they're older."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the chickenpox vaccine?",
+              "body": [
+                "Your child's immune system fights germs every day, but some viruses spread so easily and can be so serious that it needs a head start.",
+                "Children with chickenpox usually have to stay home for a week or longer. In severe cases the blisters get infected, and sores can form in places like the mouth, throat or eyelids, where they can be very itchy and painful."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the chickenpox vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the chickenpox vaccine for:",
+                [
+                  "All children from 1 year old, with a second dose at 4 to 6 years for full protection.",
+                  "Children and teens who missed doses on that schedule. They can catch up with 2 doses: at least 3 months apart at 7 to 12 years, or 4 to 8 weeks apart at 13 years and older."
+                ],
+                "The chickenpox vaccine is often combined with the MMR (measles, mumps, rubella) vaccine in one shot, called MMRV, so your child gets fewer shots. It contains a live, weakened virus but can't give your child chickenpox. Tell your child's doctor about any health conditions before the vaccine."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does chickenpox spread?",
+              "body": [
+                "It passes easily from person to person, through fluid from the rash or through the air when someone coughs or sneezes. Anyone who hasn't had chickenpox or the vaccine can catch it if they're exposed."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "A sore arm, redness or a rash where the shot was given, and fever are possible. They're usually mild and go away on their own."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Se recomienda la vacuna contra la varicela para todos los niños desde que cumplen 1 año. Al evitar la infección, ayuda a que los niños sigan asistiendo a la escuela o al centro de cuidado infantil y disfrutando de sus actividades favoritas.",
+          "keyFact": {
+            "figure": "97%",
+            "text": "Antes de que existiera la vacunación de rutina, casi todos los niños se contagiaban de varicela antes de los 9 años. Desde entonces, las infecciones han bajado un 97 %."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra la varicela protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Un sarpullido con ampollas que pica mucho, junto con fiebre, cansancio, falta de apetito y dolor de cabeza.",
+                  "Complicaciones graves, como ampollas infectadas por bacterias que pueden pasar a la sangre, infecciones en los pulmones e infecciones en el cerebro o la médula espinal, que pueden requerir una estadía en el hospital.",
+                  "Herpes zóster en el futuro, que causa un sarpullido doloroso. El virus de la varicela queda inactivo en el cuerpo y puede activarse años después como herpes zóster. Las llagas del herpes zóster pueden pasarles la varicela a bebés y niños que no están protegidos. La vacuna reduce la probabilidad de que su hijo tenga herpes zóster cuando sea mayor."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna contra la varicela?",
+              "body": [
+                "El sistema inmunitario de su hijo combate gérmenes todos los días, pero algunos virus se contagian con tanta facilidad y pueden ser tan graves que necesita una ventaja.",
+                "Los niños con varicela casi siempre tienen que quedarse en casa una semana o más. En los casos graves, las ampollas se infectan y pueden aparecer llagas en lugares como la boca, la garganta o los párpados, donde pican y duelen mucho."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra la varicela y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra la varicela para:",
+                [
+                  "Todos los niños desde que cumplen 1 año, con una segunda dosis entre los 4 y los 6 años para quedar totalmente protegidos.",
+                  "Los niños y adolescentes que no recibieron las dosis según el calendario. Pueden ponerse al día con 2 dosis: separadas por 3 meses si tienen de 7 a 12 años, o por 4 a 8 semanas si tienen 13 años o más."
+                ],
+                "Con frecuencia, la vacuna contra la varicela se combina con la vacuna MMR (sarampión, paperas y rubéola) en una sola inyección llamada MMRV, para que su hijo reciba menos pinchazos. Contiene un virus vivo y debilitado, pero no puede enfermar a su hijo de varicela. Antes de vacunarlo, cuéntele al médico sobre cualquier problema de salud que tenga su hijo."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga la varicela?",
+              "body": [
+                "Pasa fácilmente de una persona a otra, por el líquido del sarpullido o por el aire cuando alguien tose o estornuda. Cualquier persona que no haya tenido varicela ni haya recibido la vacuna puede contagiarse si se expone al virus."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Puede haber dolor en el brazo, enrojecimiento o sarpullido donde se aplicó la inyección, y fiebre. Por lo general son leves y desaparecen por sí solos."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Varivax"
@@ -515,21 +1598,123 @@
         "en": "Hepatitis A, a virus that infects the liver.",
         "es": "La hepatitis A, un virus que infecta el hígado."
       },
-      "dosesSummary": {
-        "en": "2 doses at 12–23 months, at least 6 months apart.",
-        "es": "2 dosis entre los 12 y 23 meses, con al menos 6 meses de diferencia."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with other vaccines.",
-        "es": "Se puede dar junto con otras vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-11-09",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/HepatitisA-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/HepatitisA-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "The hepatitis A vaccine helps protect your child from a serious infection of the liver. It's a routine recommendation for every child from 1 year old, so they can grow up healthy and protected.",
+          "keyFact": {
+            "figure": "95%",
+            "text": "In the years after the first recommendation to vaccinate children, hepatitis A infections in the U.S. dropped by 95%."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The hepatitis A vaccine protects your child from:",
+              "body": [
+                [
+                  "Symptoms caused by a swollen, inflamed liver, such as fever, tiredness, not wanting to eat, nausea, vomiting, joint pain, bad stomach pain, diarrhea and jaundice (yellow skin or eyes). These can last for several months.",
+                  "Liver damage, liver failure and death, which hepatitis A can cause in rare cases."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive hepatitis A vaccine?",
+              "body": [
+                "One month after the second dose, more than 99% of healthy children are protected against the hepatitis A virus. Outbreaks still happen often, both in the U.S. and in other countries, so getting the vaccine on time matters for your child's health and well-being."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the hepatitis A vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the hepatitis A vaccine for:",
+                [
+                  "All children at 12 to 23 months, as 2 doses given at least 6 months apart.",
+                  "Babies 6 to 11 months old who will travel to a country where hepatitis A is common, before the trip. A baby who gets a dose before 12 months still needs 2 more doses after turning 12 months."
+                ],
+                "Children who missed the 12- to 23-month window can catch up any time until age 18. If you're not sure whether your child is up to date, ask their pediatrician."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does the hepatitis A virus spread?",
+              "body": [
+                "Hepatitis A is an infection of the liver that can be serious. The virus usually passes from person to person through contact with someone who has it, which happens easily when hands aren't washed well. Caregivers can catch it from changing dirty diapers. People can also get it from food or water handled by someone who has hepatitis A, or by touching objects or surfaces that have the virus on them.",
+                "Children with hepatitis A often have no symptoms, but they can easily spread it to others, including parents and caregivers, who can become very sick if they aren't vaccinated."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Side effects are usually mild and go away on their own within a few days. Some children have soreness or redness where the shot was given, fever, headache, tiredness or less appetite.",
+                "The hepatitis A vaccine was first recommended for children in 1996, and no serious adverse events have been linked to it."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La vacuna contra la hepatitis A ayuda a proteger a su hijo de una infección grave del hígado. Se recomienda de rutina para todos los niños a partir del año de edad, para que crezcan sanos y protegidos.",
+          "keyFact": {
+            "figure": "95%",
+            "text": "En los años después de la primera recomendación de vacunar a los niños, las infecciones por hepatitis A en los Estados Unidos bajaron un 95 %."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra la hepatitis A protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Síntomas causados por la inflamación del hígado, como fiebre, cansancio, falta de apetito, náuseas, vómitos, dolor en las articulaciones, dolor fuerte de estómago, diarrea e ictericia (ojos o piel de color amarillento). Estos síntomas pueden durar varios meses.",
+                  "Daño en el hígado, insuficiencia hepática y la muerte, que la hepatitis A puede causar en casos poco frecuentes."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna contra la hepatitis A?",
+              "body": [
+                "Un mes después de la segunda dosis, más del 99 % de los niños sanos quedan protegidos contra el virus de la hepatitis A. Aun así, siguen apareciendo brotes en los Estados Unidos y en otros países, por eso es importante que su hijo reciba la vacuna a tiempo para cuidar su salud y bienestar."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra la hepatitis A y cuándo deben vacunarse?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra la hepatitis A para:",
+                [
+                  "Todos los niños de 12 a 23 meses, en dos dosis separadas por al menos 6 meses.",
+                  "Los bebés de 6 a 11 meses que vayan a viajar a países donde la hepatitis A es común, antes del viaje. Si un bebé recibe una dosis antes de los 12 meses, de todos modos necesitará dos dosis más después de cumplir el año."
+                ],
+                "Si su hijo no se vacunó entre los 12 y los 23 meses, puede ponerse al día hasta los 18 años. Si tiene dudas sobre las vacunas de su hijo, hable con su pediatra."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga el virus de la hepatitis A?",
+              "body": [
+                "La hepatitis A es una infección del hígado que puede ser grave. El virus suele pasar de una persona a otra por contacto con alguien infectado, algo que ocurre con facilidad cuando no se lavan bien las manos. Los cuidadores pueden contagiarse al cambiar pañales sucios. También es posible contagiarse al comer alimentos o tomar agua que preparó una persona infectada, o al tocar objetos o superficies contaminados con el virus.",
+                "Los niños con hepatitis A muchas veces no tienen síntomas, pero pueden contagiar fácilmente a otras personas, incluidos sus padres o cuidadores, que pueden enfermarse gravemente si no están vacunados."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Los efectos secundarios suelen ser leves y se quitan solos en unos días. Algunos niños tienen dolor o enrojecimiento donde se puso la inyección, fiebre, dolor de cabeza, cansancio o falta de apetito.",
+                "La vacuna contra la hepatitis A se recomendó por primera vez para niños en 1996, y no se ha detectado ningún evento adverso grave relacionado con ella."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Havrix",
@@ -563,21 +1748,121 @@
         "en": "Tetanus, diphtheria and whooping cough in older children and teens.",
         "es": "El tétanos, la difteria y la tos ferina en niños mayores y adolescentes."
       },
-      "dosesSummary": {
-        "en": "1 dose at 11–12 years.",
-        "es": "1 dosis a los 11–12 años."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Often given at the same visit as HPV and MenACWY.",
-        "es": "A menudo se da en la misma visita que la del VPH y la MenACWY."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-11-09",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/Tdap-Immunization-Fact-Sheet.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Tdap-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Has your baby suddenly become a preteen? Then their immune system needs a refresher on fighting tetanus, diphtheria and pertussis. Some of a baby's first shots teach the body to recognize these diseases, but that protection starts to fade around age 11. The Tdap vaccine keeps older children from getting sick and from passing these diseases to people whose protection is low or fading.",
+          "keyFact": {
+            "figure": "75%",
+            "text": "Since vaccination became widespread, whooping cough cases have dropped by more than 75%."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The Tdap vaccine protects your child from:",
+              "body": [
+                [
+                  "Tetanus (also called lockjaw), a disease of the nervous system that makes muscles very stiff. It can make it hard or impossible to open the mouth, swallow or breathe.",
+                  "Diphtheria, a serious throat infection that can lead to breathing problems, paralysis, heart failure and death.",
+                  "Pertussis (also called whooping cough), an infection of the airways that can cause hard coughing and trouble breathing. The cough can go on for several weeks."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the Tdap vaccine?",
+              "body": [
+                "Tdap renews preteens' protection against tetanus, diphtheria and pertussis. Protection against pertussis especially fades as children get older. Vaccines have made a big difference: before they arrived in the 1940s, the US had more than 200,000 reported cases of whooping cough every year, and since vaccination became widespread, cases have fallen by more than 75%. Tdap also helps protect babies and other people who are more likely to get very sick from these diseases."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the Tdap vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends one dose of Tdap for all preteens at age 10 to 11.",
+                "Children and teens 7 to 18 years old who are behind on vaccines can catch up with 1 dose of Tdap as part of their catch-up series. They may need more doses, depending on which vaccines they've had before.",
+                "If you have questions about your child's vaccine history, talk with their pediatrician."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How do tetanus, diphtheria, and pertussis spread?",
+              "body": [
+                [
+                  "Tetanus: the bacteria get into the body through open cuts or wounds.",
+                  "Diphtheria and pertussis: they spread through droplets from coughing or sneezing, or through close contact with someone who is infected."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Side effects are usually mild and go away on their own. Some people have redness, swelling or tenderness where the shot was given, and some have a mild fever, headache, upset stomach (nausea) or tiredness. Serious side effects are rare."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "¿Su bebé de pronto ya es un preadolescente? Entonces su sistema inmunitario necesita un repaso para defenderse del tétanos, la difteria y la tosferina. Algunas de las primeras vacunas que reciben los bebés le enseñan al cuerpo a reconocer estas enfermedades, pero esa protección empieza a debilitarse alrededor de los 11 años. La vacuna Tdap evita que los niños más grandes se enfermen y que les pasen estas enfermedades a personas con defensas bajas o debilitadas.",
+          "keyFact": {
+            "figure": "75%",
+            "text": "Desde que comenzó la vacunación generalizada, los casos de tos convulsa han bajado un 75 %."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna Tdap protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Tétanos (también llamado trismo), una enfermedad del sistema nervioso que pone los músculos muy rígidos. Puede hacer difícil o imposible abrir la boca, tragar o respirar.",
+                  "Difteria, una infección grave de la garganta que puede causar problemas para respirar, parálisis, insuficiencia cardíaca y la muerte.",
+                  "Tosferina (también llamada tos convulsa), una infección respiratoria que puede causar tos fuerte y dificultad para respirar. La tos puede durar varias semanas."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna Tdap?",
+              "body": [
+                "La vacuna Tdap refuerza la protección de los preadolescentes contra el tétanos, la difteria y la tosferina. Sobre todo, la protección contra la tosferina se debilita a medida que los niños crecen. Las vacunas han hecho una gran diferencia: antes de que existieran, en la década de 1940, en los Estados Unidos se informaban más de 200,000 casos de tos convulsa al año, y desde que la vacunación se generalizó, los casos han bajado más del 75 %. La vacuna Tdap también ayuda a proteger a los bebés y a otras personas con más probabilidades de enfermarse gravemente por estas enfermedades."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna Tdap y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda una dosis de la vacuna Tdap para todos los preadolescentes entre los 10 y los 11 años.",
+                "Los niños y adolescentes de 7 a 18 años que estén atrasados con sus vacunas pueden recibir una dosis de Tdap dentro de un esquema para ponerse al día. Según las vacunas que hayan recibido antes, es posible que necesiten más dosis.",
+                "Si tiene dudas sobre las vacunas que ha recibido su hijo, hable con el pediatra."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmiten el tétanos, la difteria y la tosferina?",
+              "body": [
+                [
+                  "Tétanos: las bacterias entran al cuerpo por cortes o heridas abiertas.",
+                  "Difteria y tosferina: se contagian por las gotitas que salen al toser o estornudar, o por contacto directo con una persona infectada."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Los efectos secundarios suelen ser leves y desaparecen solos. Algunas personas tienen enrojecimiento, hinchazón o sensibilidad donde se aplicó la inyección, y otras pueden tener fiebre baja, dolor de cabeza, náuseas o cansancio. Los efectos graves son poco comunes."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Adacel",
@@ -615,21 +1900,139 @@
         "en": "Tetanus and diphtheria. Unlike Tdap, it doesn't protect against whooping cough.",
         "es": "El tétanos y la difteria. A diferencia de la Tdap, no protege contra la tos ferina."
       },
-      "dosesSummary": {
-        "en": "For children 7 and older catching up on DTaP: after a first dose of Tdap, the rest of the catch-up doses can be Td or Tdap. It doesn't count as the 11–12 year Tdap booster.",
-        "es": "Para niños de 7 años o más que se están poniendo al día con la DTaP: después de una primera dosis de Tdap, las demás dosis de puesta al día pueden ser Td o Tdap. No cuenta como el refuerzo de Tdap de los 11 a 12 años."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; headache; tiredness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; dolor de cabeza; cansancio."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given at the same visit as other vaccines.",
-        "es": "Se puede poner en la misma consulta que otras vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2021-04-09",
+          "url": {
+            "en": "https://www.healthychildren.org/English/safety-prevention/immunizations/Pages/Tetanus-Diphtheria-Pertussis-Tdap-Vaccine-What-You-Need-to-Know.aspx",
+            "es": "https://www.healthychildren.org/Spanish/safety-prevention/immunizations/Paginas/Tetanus-Diphtheria-Pertussis-Tdap-Vaccine-What-You-Need-to-Know.aspx"
+          }
+        },
+        "en": {
+          "intro": "Td is a vaccine that protects against tetanus and diphtheria. Unlike Tdap, it doesn't protect against whooping cough (pertussis). It's used for older children catching up on missed shots and for booster doses.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The Td vaccine protects your child from:",
+              "body": [
+                [
+                  "Tetanus (also known as lockjaw), which causes painful stiffening of the muscles. It can make it impossible to open the mouth, cause trouble swallowing and breathing, and lead to death.",
+                  "Diphtheria, which can lead to trouble breathing, heart failure, paralysis and death."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the Td vaccine?",
+              "body": [
+                "Before vaccines, the United States saw as many as 200,000 cases of diphtheria and pertussis a year, and hundreds of cases of tetanus.",
+                "Protection needs a top-up over time. Booster doses are recommended every 10 years, or sooner after a severe and dirty wound or burn, and Td is one of the vaccines that can be used for them."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the Td vaccine and when?",
+              "body": [
+                "Td is used for:",
+                [
+                  "Children and teens 7 to 18 years old who are catching up on missed DTaP doses. The first catch-up dose should be Tdap; the rest can be Td or Tdap. A Td dose doesn't take the place of the Tdap booster at 11 to 12 years.",
+                  "Booster doses for adults every 10 years, or sooner after a severe and dirty wound or burn. A booster can be Td or Tdap."
+                ],
+                "Tell the doctor if your child has had an allergic reaction to an earlier dose of any vaccine against tetanus, diphtheria or pertussis, or has any severe, life-threatening allergies; has had severe pain or swelling after a vaccine against tetanus or diphtheria; has seizures or another nervous system problem; or has ever had Guillain-Barré syndrome (GBS). A child with a mild illness like a cold can still get the vaccine, but a child who is moderately or severely ill should usually wait until they're better.",
+                "Talk with your child's pediatrician if you have questions about their vaccine history."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How do tetanus and diphtheria spread?",
+              "body": [
+                [
+                  "Tetanus: the bacteria get into the body through cuts or wounds.",
+                  "Diphtheria: it spreads from person to person."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                [
+                  "Pain, redness or swelling where the shot was given, mild fever, headache, tiredness, and nausea, vomiting, diarrhea or stomachache sometimes happen after these booster shots.",
+                  "Some people faint after medical procedures, including shots. Tell the provider if your child feels dizzy or has vision changes or ringing in the ears.",
+                  "As with any medicine, there's a very small chance of a severe allergic reaction, another serious injury or death."
+                ]
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La Td es una vacuna que protege contra el tétanos y la difteria. A diferencia de la Tdap, no protege contra la tosferina. Se usa en niños mayores que se están poniendo al día con las vacunas y como dosis de refuerzo.",
+          "keyFact": {
+            "figure": "99%",
+            "text": "Desde que comenzó la vacunación, los casos de tétanos y difteria han bajado cerca de un 99 %."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna Td protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Tétanos (también conocido como trismo), que causa una rigidez dolorosa de los músculos, por lo general en todo el cuerpo. Puede trabar la mandíbula de modo que la persona no puede abrir la boca ni tragar. Aun con la mejor atención médica, causa la muerte de 1 de cada 10 personas infectadas.",
+                  "Difteria, que forma una capa gruesa en la parte de atrás de la garganta. Puede causar problemas para respirar, parálisis, insuficiencia cardíaca y la muerte."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna Td?",
+              "body": [
+                "El tétanos y la difteria pueden ser graves incluso en adolescentes y adultos. Antes de las vacunas, en los Estados Unidos había hasta 200,000 casos al año de difteria y tosferina, y cientos de casos de tétanos. Desde que comenzó la vacunación, el tétanos y la difteria han bajado cerca de un 99 %.",
+                "La protección necesita refuerzos: se recomienda un refuerzo de Td cada 10 años."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna Td y cuándo deben recibirla?",
+              "body": [
+                "La Td se usa para:",
+                [
+                  "Niños y adolescentes de 7 a 18 años que se están poniendo al día con las dosis de DTaP que les faltan. La primera dosis de puesta al día debe ser Tdap; las demás pueden ser Td o Tdap. Una dosis de Td no reemplaza el refuerzo de Tdap de los 11 a 12 años.",
+                  "Un refuerzo cada 10 años. Si la persona nunca recibió la Tdap, uno de esos refuerzos debe ser Tdap. Después de una cortada o quemadura grave, se puede poner la Tdap para prevenir el tétanos."
+                ],
+                "Dígale al médico si su hijo tuvo una reacción alérgica que puso su vida en peligro después de una vacuna contra el tétanos, la difteria o la tosferina, o si tiene una alergia grave a algún componente de la vacuna. Consúltele también si su hijo ha tenido convulsiones u otro problema del sistema nervioso, dolor o hinchazón fuertes después de una vacuna con difteria, tétanos o tosferina, o el síndrome de Guillain-Barré (GBS), o si no se siente bien el día de la vacuna.",
+                "Quien haya entrado en coma o haya tenido varias convulsiones en los 7 días siguientes a una dosis de DTP o DTaP no debe recibir la Tdap, a menos que se haya encontrado otra causa. Aun así, puede recibir la Td."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmiten el tétanos y la difteria?",
+              "body": [
+                [
+                  "Tétanos: la bacteria entra en el cuerpo a través de cortadas, raspaduras o heridas.",
+                  "Difteria: se transmite de persona a persona al toser o estornudar."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Por lo general son leves y se pasan solos, y la mayoría de las personas que reciben estos refuerzos no tienen ningún problema. Los efectos leves más comunes son:",
+                [
+                  "Dolor donde se puso la inyección (en 3 de cada 4 adolescentes) y enrojecimiento o hinchazón (en cerca de 1 de cada 5 personas).",
+                  "Fiebre leve de al menos 100.4 °F o 38 °C (hasta en 1 de cada 25 adolescentes).",
+                  "Dolor de cabeza, cansancio o dolores del cuerpo (en 1 de cada 3 o 4 personas, aproximadamente).",
+                  "Náuseas, vómitos, diarrea o dolor de estómago (hasta en 1 de cada 4 adolescentes).",
+                  "Con menos frecuencia, escalofríos, dolor en las articulaciones, sarpullido o glándulas inflamadas."
+                ],
+                "A veces los efectos son moderados, como fiebre de más de 102 °F o 38.8 °C o hinchazón de todo el brazo (hasta en 3 de cada 100). Rara vez hay hinchazón, dolor fuerte, sangrado y enrojecimiento graves en el brazo.",
+                "Algunas personas se desmayan después de un procedimiento médico, como una vacuna; sentarse o recostarse por 15 minutos ayuda a evitarlo. Muy rara vez hay un dolor fuerte en el hombro. Una reacción alérgica grave es muy poco común: se calcula en menos de 1 de cada millón de dosis."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Tenivac",
@@ -663,21 +2066,125 @@
         "en": "HPV, which can cause several types of cancer later in life.",
         "es": "El VPH, que puede causar varios tipos de cáncer más adelante en la vida."
       },
-      "dosesSummary": {
-        "en": "2 doses 6–12 months apart when started at 9–14 years (AAP recommends starting at 9–12). 3 doses if started at 15 or older.",
-        "es": "2 dosis con 6 a 12 meses de diferencia si se empieza entre los 9 y 14 años (la AAP recomienda empezar entre los 9 y 12). 3 dosis si se empieza a los 15 años o más."
-      },
-      "commonSideEffects": {
-        "en": "Soreness where the shot was given; some teens feel faint, so they may sit for 15 minutes afterward.",
-        "es": "Dolor donde se puso la vacuna; algunos adolescentes se sienten mareados, por eso pueden quedarse sentados 15 minutos después."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Often given at the same visit as Tdap and MenACWY.",
-        "es": "A menudo se da en la misma visita que la Tdap y la MenACWY."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2022-05-20",
+          "url": {
+            "en": "https://www.healthychildren.org/English/safety-prevention/immunizations/Pages/are-your-kids-protected-from-cancer-caused-by-hpv.aspx",
+            "es": "https://www.healthychildren.org/Spanish/safety-prevention/immunizations/Paginas/are-your-kids-protected-from-cancer-caused-by-hpv.aspx"
+          }
+        },
+        "en": {
+          "intro": "Human papillomavirus (HPV) is a common virus that spreads easily: most adults are infected at least once in their life. The HPV vaccine protects children now from cancers that HPV can cause years or decades later.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "The HPV vaccine protects against more than 90% of the cancers caused by the virus."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The HPV vaccine protects your child from:",
+              "body": [
+                [
+                  "More than 90% of the cancers caused by HPV, including almost all cases of cervical cancer and a high share of other HPV-related cancers, such as cancers of the penis, vagina, vulva and anus and of the head and neck.",
+                  "Pre-cancers, abnormal cells that can turn into cancer.",
+                  "Nearly all cases of genital warts."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the HPV vaccine?",
+              "body": [
+                "Most of the time the body keeps HPV in check, but there's no way to know who will go on to get cancer or other health problems. Each year more than 46,000 people, men and women, get cancers caused by HPV, and more than 7,000 die from them.",
+                "Getting the vaccine early protects children before they're ever exposed to the virus. It also works better at younger ages, partly because preteens make more antibodies after the shot than older teens. The protection seems to last a lifetime."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the HPV vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the HPV vaccine for:",
+                [
+                  "Children from 9 through 12 years. Most children who get their first dose before their 15th birthday need 2 doses, 6 to 12 months apart.",
+                  "Teens who start at 15 or older, and younger people with certain immune conditions. They need 3 doses over 6 months: the second 1 to 2 months after the first, and the third 6 months after the first."
+                ],
+                "The vaccine is approved for everyone 9 through 26 years old, and some adults 27 through 45 may also be able to get it. It can be given at the same visit as other vaccines. If your child hasn't started the series by 9 to 12 years, ask about it at the next checkup."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does HPV spread?",
+              "body": [
+                "Through skin-to-skin contact. HPV is the most common sexually transmitted infection in the U.S., but it can spread without sex. Three out of four adults will have at least one HPV infection before age 30."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "As with any shot, your child's arm may be sore or red afterward. Preteens and teens sometimes faint after medical procedures, so they're asked to stay seated in the office or waiting room for about 15 minutes after any shot.",
+                "The vaccine has a very good safety record. Millions of doses have been given with no serious safety concerns, and its safety is still being tracked in more than 80 countries."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "El virus del papiloma humano (VPH) es un virus común que se propaga con facilidad: la mayoría de los adultos se infectan al menos una vez en la vida. La vacuna contra el VPH protege a los niños desde ahora contra tipos de cáncer que el VPH puede causar años o décadas después.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "La vacuna contra el VPH protege contra más del 90 % de los tipos de cáncer causados por el virus."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra el VPH protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Más del 90 % de los tipos de cáncer causados por el VPH, incluidos casi todos los casos de cáncer de cuello uterino y un alto porcentaje de otros tipos de cáncer relacionados con el VPH, como el de pene, vagina, vulva, ano y cabeza y cuello.",
+                  "Lesiones precancerosas, es decir, células anormales que pueden convertirse en cáncer.",
+                  "Casi el 100 % de los casos de verrugas genitales."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna contra el VPH?",
+              "body": [
+                "Casi siempre el cuerpo logra controlar el VPH, pero no hay forma de saber quién tendrá cáncer u otros problemas de salud. Cada año, más de 46,000 personas, hombres y mujeres, tienen cáncer causado por el VPH, y más de 7,000 mueren por esa causa.",
+                "Vacunar a los niños a tiempo los protege antes de que estén expuestos al virus. Además, la vacuna funciona mejor a edades más tempranas, en parte porque los preadolescentes producen más anticuerpos que los adolescentes mayores. La protección parece durar toda la vida."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra el VPH y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna contra el VPH para:",
+                [
+                  "Niños de 9 a 12 años. La mayoría de los que reciben la primera dosis antes de cumplir 15 años necesitan 2 dosis, con 6 a 12 meses de diferencia.",
+                  "Adolescentes que empiezan a los 15 años o más, y personas jóvenes con ciertas afecciones inmunitarias. Necesitan 3 dosis en un periodo de 6 meses: la segunda de 1 a 2 meses después de la primera, y la tercera 6 meses después de la primera."
+                ],
+                "La vacuna está aprobada para todas las personas de 9 a 26 años, y algunos adultos de 27 a 45 años también podrían recibirla. Se puede poner al mismo tiempo que otras vacunas. Si su hijo no ha empezado la serie entre los 9 y 12 años, pregunte por ella en el próximo chequeo."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmite el VPH?",
+              "body": [
+                "Por contacto de piel con piel. El VPH es la infección de transmisión sexual más común en los Estados Unidos, pero no se transmite solo por las relaciones sexuales, y alguien que ha tenido una sola pareja también puede tenerlo. Tres de cada cuatro adultos tendrán al menos una infección por VPH antes de los 30 años."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "Como con cualquier vacuna, su hijo puede tener dolor o enrojecimiento en el brazo después de la inyección. Los preadolescentes y adolescentes a veces se desmayan después de un procedimiento médico, por eso se les pide que se queden sentados en el consultorio o la sala de espera unos 15 minutos después de cada inyección.",
+                "La vacuna tiene muy buenos antecedentes de seguridad. Se han distribuido millones de dosis sin problemas de seguridad graves, y su seguridad se sigue vigilando en más de 80 países."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Gardasil 9"
@@ -712,21 +2219,119 @@
         "en": "Meningococcal bacteria (groups A, C, W, Y), which cause meningitis and blood infections.",
         "es": "La bacteria meningococo (grupos A, C, W, Y), que causa meningitis e infecciones de la sangre."
       },
-      "dosesSummary": {
-        "en": "2 doses: 11–12 years and a booster at 16.",
-        "es": "2 dosis: a los 11–12 años y un refuerzo a los 16."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Often given at the same visit as Tdap and HPV.",
-        "es": "A menudo se da en la misma visita que la Tdap y la del VPH."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2025-10-27",
+          "url": {
+            "en": "https://www.healthychildren.org/English/ages-stages/teen/Pages/Meningococcal-Disease-Information-for-Teens-and-College-Students-.aspx",
+            "es": "https://www.healthychildren.org/Spanish/ages-stages/teen/Paginas/meningococcal-disease-information-for-teens-and-college-students-.aspx"
+          }
+        },
+        "en": {
+          "intro": "Meningococcal disease is rare but serious, and it can become life-threatening within hours. The AAP recommends the MenACWY vaccine for every preteen, with a booster at 16.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The MenACWY vaccine protects your child from:",
+              "body": [
+                [
+                  "Meningococcal bacteria of types A, C, W and Y. In the United States, types B, C and Y cause the most infections.",
+                  "Meningitis, an infection of the lining of the brain and spinal cord.",
+                  "Meningococcal sepsis, an infection of the blood."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the MenACWY vaccine?",
+              "body": [
+                "These infections can turn life-threatening within hours unless they're found and treated early. About 15 in 100 people who get meningococcal disease die, and 1 in 5 survivors live with lasting problems such as losing an arm or leg, deafness, nervous system problems or brain damage.",
+                "Teens and young adults 16 to 23 years old are at higher risk. Germs pass quickly in crowded places like college dorms and military barracks, so first-year college students and military recruits are more likely to get sick. Others at higher risk include babies younger than 1, people with conditions or medicines that weaken the immune system, travelers to places or events with high rates of the disease (such as northern sub-Saharan Africa or the Hajj), and high-risk people exposed during an outbreak.",
+                "The disease is often mistaken for flu or a cold. Signs include fever (usually above 101.4°F), a sudden, severe headache, a stiff neck with headache and sensitivity to light, a flat pink, red or purple rash that shows most on the lower legs, feet, forearms and hands, nausea, vomiting or diarrhea, muscle aches and confusion. Get medical care right away."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the MenACWY vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the MenACWY vaccine for:",
+                [
+                  "All children at 11 to 12 years, with a booster dose at 16. A teen who gets the first dose at 16 or older doesn't need a booster.",
+                  "Anyone 2 months or older with certain medical conditions."
+                ],
+                "Many colleges ask for proof of a MenACWY dose within the 5 years before school starts. MenACWY and MenB can be given at the same visit, and for children 10 and older who need both at the same visit, a combined MenABCWY shot can be used instead of two separate shots, if available. No vaccine yet protects against all 5 common types in a single shot. Your child's doctor will recommend the right vaccine based on age and health risks."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does meningococcal disease spread?",
+              "body": [
+                "The bacteria pass from person to person through saliva (spit), usually through close contact such as coughing or kissing. About 1 in 10 people carry the bacteria in their nose and throat and never get sick."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Most people don't have serious side effects. Redness and swelling where the shot was given, muscle aches or a slight fever can happen. These are usually mild and go away in a few days."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La enfermedad meningocócica es poco frecuente pero grave, y puede poner en peligro la vida en cuestión de horas. La AAP recomienda la vacuna MenACWY para todos los preadolescentes, con un refuerzo a los 16 años.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna MenACWY protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Las bacterias meningocócicas de los tipos A, C, W e Y. En los Estados Unidos, los tipos B, C e Y son los que causan la mayoría de las infecciones.",
+                  "Meningitis, una infección del revestimiento del cerebro y la médula espinal.",
+                  "Septicemia meningocócica, una infección de la sangre."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna MenACWY?",
+              "body": [
+                "Estas infecciones pueden poner en peligro la vida en cuestión de horas si no se diagnostican y tratan a tiempo. Aproximadamente 15 de cada 100 personas con enfermedad meningocócica mueren, y 1 de cada 5 sobrevivientes queda con problemas duraderos, como la pérdida de una o más extremidades, sordera, problemas del sistema nervioso o lesiones cerebrales.",
+                "Los adolescentes y adultos jóvenes de 16 a 23 años corren un riesgo mayor. Los gérmenes se transmiten rápido en lugares concurridos, como las residencias universitarias y los cuarteles militares, por lo que los estudiantes universitarios de primer año y los reclutas militares tienen más probabilidades de enfermarse. También corren más riesgo los bebés menores de 1 año, las personas con enfermedades o medicamentos que debilitan el sistema inmunitario, quienes viajan a zonas o eventos con muchos casos (como el norte de África subsahariana o el Hajj) y las personas de alto riesgo expuestas a un brote.",
+                "La enfermedad suele confundirse con la gripe o un resfriado. Los signos incluyen fiebre (por lo general, de más de 101.4 °F o 38.6 °C), dolor de cabeza repentino y fuerte, cuello rígido con dolor de cabeza y sensibilidad a la luz, un sarpullido plano de color rosado, rojo o morado que se nota más en la parte baja de las piernas, los pies, los antebrazos y las manos, náuseas, vómitos o diarrea, dolores musculares y confusión. Busque atención médica de inmediato."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna MenACWY y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna MenACWY para:",
+                [
+                  "Todos los niños de 11 a 12 años, con una dosis de refuerzo a los 16. Si su hijo recibe la primera dosis a los 16 años o después, no necesita refuerzo.",
+                  "Cualquier persona a partir de los 2 meses de edad con determinadas afecciones médicas."
+                ],
+                "Muchas universidades piden constancia de una dosis de MenACWY en los 5 años anteriores al inicio de clases. La MenACWY y la MenB se pueden poner en la misma consulta y, para niños de 10 años o más que necesitan ambas en la misma consulta, se puede usar una vacuna combinada, la MenABCWY, en lugar de dos inyecciones, si está disponible. Por ahora, ninguna vacuna protege en una sola inyección contra los 5 tipos comunes. El médico de su hijo le recomendará la vacuna adecuada según su edad y sus riesgos de salud."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmite la enfermedad meningocócica?",
+              "body": [
+                "La bacteria pasa de una persona a otra a través de la saliva, por lo general por contacto cercano, como al toser o besar a alguien. Alrededor de 1 de cada 10 personas tiene estas bacterias en la nariz y la garganta y nunca se enferma."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La mayoría de las personas no tienen efectos secundarios graves. Puede haber enrojecimiento e hinchazón donde se puso la inyección, dolor muscular o fiebre leve. Por lo general, son leves y desaparecen en pocos días."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Menveo",
@@ -760,21 +2365,121 @@
         "en": "Meningococcal group B bacteria.",
         "es": "La bacteria meningococo del grupo B."
       },
-      "dosesSummary": {
-        "en": "For ages 16–18, decided with your pediatrician; earlier for some health conditions.",
-        "es": "Entre los 16 y 18 años, según lo que decida con su pediatra; antes en algunas condiciones de salud."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; mild fever; fussiness.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; fiebre leve; irritabilidad."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Penbraya and Penmenvy cover groups A, B, C, W and Y in one shot.",
-        "es": "Penbraya y Penmenvy protegen contra los grupos A, B, C, W y Y en una sola vacuna."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2025-10-27",
+          "url": {
+            "en": "https://www.healthychildren.org/English/ages-stages/teen/Pages/Meningococcal-Disease-Information-for-Teens-and-College-Students-.aspx",
+            "es": "https://www.healthychildren.org/Spanish/ages-stages/teen/Paginas/meningococcal-disease-information-for-teens-and-college-students-.aspx"
+          }
+        },
+        "en": {
+          "intro": "Meningococcal disease is rare but serious, and it can become life-threatening within hours. Full protection takes two kinds of meningococcal vaccine: MenACWY and MenB. The MenB vaccine protects against type B.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The MenB vaccine protects your child from:",
+              "body": [
+                [
+                  "Meningococcal bacteria of type B, one of the types that cause the most infections in the United States.",
+                  "Meningitis, an infection of the lining of the brain and spinal cord.",
+                  "Meningococcal sepsis, an infection of the blood."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the MenB vaccine?",
+              "body": [
+                "These infections can turn life-threatening within hours unless they're found and treated early. About 15 in 100 people who get meningococcal disease die, and 1 in 5 survivors live with lasting problems such as losing an arm or leg, deafness, nervous system problems or brain damage.",
+                "Teens and young adults 16 to 23 years old are at higher risk. Germs pass quickly in crowded places like college dorms and military barracks, so first-year college students and military recruits are more likely to get sick. Others at higher risk include babies younger than 1, people with conditions or medicines that weaken the immune system, travelers to places or events with high rates of the disease (such as northern sub-Saharan Africa or the Hajj), and high-risk people exposed during an outbreak.",
+                "The disease is often mistaken for flu or a cold. Signs include fever (usually above 101.4°F), a sudden, severe headache, a stiff neck with headache and sensitivity to light, a flat pink, red or purple rash that shows most on the lower legs, feet, forearms and hands, nausea, vomiting or diarrhea, muscle aches and confusion. Get medical care right away.",
+                "The MenACWY vaccine doesn't protect against type B, so a teen needs both vaccines to be fully protected."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the MenB vaccine and when?",
+              "body": [
+                "The American Academy of Pediatrics (AAP) recommends the MenB vaccine for:",
+                [
+                  "Children 10 and older who are at higher risk of meningococcal B infections.",
+                  "Teens and young adults 16 through 23 who choose it for short-term protection against type B. The preferred age is 16 through 18 years."
+                ],
+                "Many colleges ask for proof of a MenACWY dose within the 5 years before school starts. MenACWY and MenB can be given at the same visit, and for children 10 and older who need both at the same visit, a combined MenABCWY shot can be used instead of two separate shots, if available. No vaccine yet protects against all 5 common types in a single shot. Your child's doctor will recommend the right vaccine based on age and health risks."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does meningococcal disease spread?",
+              "body": [
+                "The bacteria pass from person to person through saliva (spit), usually through close contact such as coughing or kissing. About 1 in 10 people carry the bacteria in their nose and throat and never get sick."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of the vaccine?",
+              "body": [
+                "Most people don't have serious side effects. Redness and swelling where the shot was given, muscle aches or a slight fever can happen. These are usually mild and go away in a few days."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La enfermedad meningocócica es poco frecuente pero grave, y puede poner en peligro la vida en cuestión de horas. Para estar protegido por completo se necesitan dos tipos de vacuna antimeningocócica: la MenACWY y la MenB. La vacuna MenB protege contra el tipo B.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna MenB protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "Las bacterias meningocócicas del tipo B, uno de los tipos que causan la mayoría de las infecciones en los Estados Unidos.",
+                  "Meningitis, una infección del revestimiento del cerebro y la médula espinal.",
+                  "Septicemia meningocócica, una infección de la sangre."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna MenB?",
+              "body": [
+                "Estas infecciones pueden poner en peligro la vida en cuestión de horas si no se diagnostican y tratan a tiempo. Aproximadamente 15 de cada 100 personas con enfermedad meningocócica mueren, y 1 de cada 5 sobrevivientes queda con problemas duraderos, como la pérdida de una o más extremidades, sordera, problemas del sistema nervioso o lesiones cerebrales.",
+                "Los adolescentes y adultos jóvenes de 16 a 23 años corren un riesgo mayor. Los gérmenes se transmiten rápido en lugares concurridos, como las residencias universitarias y los cuarteles militares, por lo que los estudiantes universitarios de primer año y los reclutas militares tienen más probabilidades de enfermarse. También corren más riesgo los bebés menores de 1 año, las personas con enfermedades o medicamentos que debilitan el sistema inmunitario, quienes viajan a zonas o eventos con muchos casos (como el norte de África subsahariana o el Hajj) y las personas de alto riesgo expuestas a un brote.",
+                "La enfermedad suele confundirse con la gripe o un resfriado. Los signos incluyen fiebre (por lo general, de más de 101.4 °F o 38.6 °C), dolor de cabeza repentino y fuerte, cuello rígido con dolor de cabeza y sensibilidad a la luz, un sarpullido plano de color rosado, rojo o morado que se nota más en la parte baja de las piernas, los pies, los antebrazos y las manos, náuseas, vómitos o diarrea, dolores musculares y confusión. Busque atención médica de inmediato.",
+                "La vacuna MenACWY no protege contra el tipo B, por eso los adolescentes necesitan las dos vacunas para estar protegidos por completo."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna MenB y cuándo deben recibirla?",
+              "body": [
+                "La American Academy of Pediatrics (AAP) recomienda la vacuna MenB para:",
+                [
+                  "Niños de 10 años o más con mayor riesgo de infecciones por meningococo del tipo B.",
+                  "Adolescentes y adultos jóvenes de 16 a 23 años que decidan vacunarse para tener protección a corto plazo contra el tipo B. La edad recomendada es de 16 a 18 años."
+                ],
+                "Muchas universidades piden constancia de una dosis de MenACWY en los 5 años anteriores al inicio de clases. La MenACWY y la MenB se pueden poner en la misma consulta y, para niños de 10 años o más que necesitan ambas en la misma consulta, se puede usar una vacuna combinada, la MenABCWY, en lugar de dos inyecciones, si está disponible. Por ahora, ninguna vacuna protege en una sola inyección contra los 5 tipos comunes. El médico de su hijo le recomendará la vacuna adecuada según su edad y sus riesgos de salud."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmite la enfermedad meningocócica?",
+              "body": [
+                "La bacteria pasa de una persona a otra a través de la saliva, por lo general por contacto cercano, como al toser o besar a alguien. Alrededor de 1 de cada 10 personas tiene estas bacterias en la nariz y la garganta y nunca se enferma."
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna?",
+              "body": [
+                "La mayoría de las personas no tienen efectos secundarios graves. Puede haber enrojecimiento e hinchazón donde se puso la inyección, dolor muscular o fiebre leve. Por lo general, son leves y desaparecen en pocos días."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Bexsero",
@@ -809,71 +2514,165 @@
         "en": "RSV, a common cause of serious breathing illness in babies. This is an antibody shot, not a vaccine.",
         "es": "El VRS (virus respiratorio sincitial), una causa común de enfermedad respiratoria grave en los bebés. Es una inyección de anticuerpos, no una vacuna."
       },
-      "dosesSummary": {
-        "en": "1 dose during RSV season for babies under 8 months, depending on whether the pregnant parent got an RSV vaccine; some higher-risk children get a dose in their second season.",
-        "es": "1 dosis durante la temporada de VRS para bebés menores de 8 meses, según si la persona embarazada recibió la vacuna contra el VRS; algunos niños con más riesgo reciben una dosis en su segunda temporada."
-      },
-      "commonSideEffects": {
-        "en": "Soreness where the shot was given, mild rash.",
-        "es": "Dolor donde se puso la inyección, sarpullido leve."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given with other infant shots.",
-        "es": "Se puede dar junto con otras vacunas del bebé."
+      "factSheet": {
+        "source": {
+          "kind": "aapFactSheet",
+          "updated": "2026-09-03",
+          "url": {
+            "en": "https://downloads.aap.org/AAP/PDF/RSV-Immunization-Facts-for-Families.pdf",
+            "es": "https://downloads.aap.org/AAP/PDF/Virus-respiratorio-sincitial-VRS-Datos-sobre-vacunacio%CC%81n-para-las-familias.pdf"
+          }
+        },
+        "en": {
+          "intro": "Babies can be protected from severe RSV disease in two ways: the pregnant parent gets an immunization near the end of pregnancy, or the baby gets an RSV immunization. Both work very well to prevent severe RSV disease.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "RSV immunization prevents about 90% of RSV hospital stays in babies."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The RSV immunization protects your child from:",
+              "body": [
+                [
+                  "Respiratory Syncytial Virus (RSV), a common virus that causes a runny nose, less interest in eating, cough, sneezing, fever and wheezing.",
+                  "Severe RSV disease, which can make it hard for your child to breathe and get enough oxygen.",
+                  "Hospital stays for severe RSV infection, which can mean intensive care and a breathing machine (ventilator)."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why is RSV immunization recommended?",
+              "body": [
+                "Babies are most at risk for severe RSV in their first 6 months. RSV is the top reason babies are hospitalized in the United States. Each year, about 2 to 3 of every 100 babies under 3 months old who aren't immunized end up in the hospital.",
+                "RSV immunization works very well. It prevents about 90% of hospital stays in babies."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the RSV immunization and when?",
+              "body": [
+                "Every baby younger than 8 months should be protected from RSV in one of these ways:",
+                "Option 1: RSV immunization for the pregnant person",
+                [
+                  "In most of the US, it's only given from September through March.",
+                  "It's given at 32 to 36 weeks of pregnancy.",
+                  "Anyone who got an RSV immunization in an earlier pregnancy shouldn't get it again. The baby should get the RSV immunization instead (see Option 2).",
+                  "The pregnant person's antibodies pass to the baby before birth."
+                ],
+                "Option 2: RSV immunization for babies",
+                [
+                  "In most of the US, it's only given from October through March.",
+                  "Every baby younger than 8 months should get it if the birth parent didn't get an RSV immunization during the pregnancy.",
+                  "It can be given in the hospital soon after birth or at the doctor's office. The youngest babies are the most likely to get very sick from RSV, so getting it as soon as possible is recommended.",
+                  "It works right away. Your baby is protected as soon as they get it."
+                ],
+                "Additional protection for some children with risk factors",
+                [
+                  "Some children 8 to 19 months old with certain health conditions, such as severe lung disease or a badly weakened immune system, may still be at higher risk. Their doctor may recommend another dose for extra protection."
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does RSV spread?",
+              "body": [
+                "RSV spreads easily through the air and through touch. It can spread:",
+                [
+                  "When droplets from a cough or sneeze land in the eyes, nose or mouth, or when someone touches a surface with those droplets on it and then touches their eyes, nose or mouth.",
+                  "Through close contact with someone who has RSV.",
+                  "From hard surfaces, where RSV can live for hours. Washing hands often and staying away from people who are sick can help slow the spread, but immunization is the best protection against severe RSV."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "What are the side effects of infant RSV immunization?",
+              "body": [
+                "Some people get a rash, pain, redness or swelling where the immunization was given. These side effects are usually mild and go away on their own.",
+                "RSV immunization is safe, and serious side effects are rare. If you have questions or concerns, talk with your child's doctor or care team."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "Hay dos formas de proteger a los bebés de la enfermedad grave por VRS: vacunar a la madre al final del embarazo o darle al bebé una vacuna contra el VRS. Las dos opciones son muy eficaces para prevenir la enfermedad grave por VRS.",
+          "keyFact": {
+            "figure": "90%",
+            "text": "La vacunación contra el VRS previene cerca del 90 % de las hospitalizaciones de bebés."
+          },
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacunación contra el VRS protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "El virus respiratorio sincitial (VRS), un virus común que causa goteo nasal, menos apetito, tos, estornudos, fiebre y sibilancias.",
+                  "La enfermedad grave por VRS, que puede hacer que a su hijo le cueste respirar y recibir suficiente oxígeno.",
+                  "La hospitalización por una infección grave por VRS, que puede requerir cuidados intensivos y un respirador."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué se recomienda la vacunación contra el VRS?",
+              "body": [
+                "Los bebés tienen el mayor riesgo de enfermarse gravemente de VRS durante sus primeros 6 meses. El VRS es la causa principal de hospitalización de bebés en los Estados Unidos: cada año, entre 2 y 3 de cada 100 bebés menores de 3 meses que no están vacunados terminan en el hospital.",
+                "La vacunación contra el VRS es muy eficaz: previene cerca del 90 % de las hospitalizaciones de bebés."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra el VRS y cuándo deben recibirla?",
+              "body": [
+                "Todos los bebés menores de 8 meses deben estar protegidos contra el VRS con una de estas opciones:",
+                "Opción 1: vacuna contra el VRS para embarazadas",
+                [
+                  "En casi todo Estados Unidos, solo se aplica de septiembre a marzo.",
+                  "Se aplica entre las semanas 32 y 36 del embarazo.",
+                  "Las mujeres que recibieron una dosis en un embarazo anterior no deben volver a vacunarse. En ese caso, el bebé debe recibir la vacuna contra el VRS (vea la Opción 2).",
+                  "Los anticuerpos de la madre pasan al bebé antes de nacer."
+                ],
+                "Opción 2: vacuna contra el VRS para bebés",
+                [
+                  "En casi todo Estados Unidos, solo se aplica de octubre a marzo.",
+                  "Todos los bebés menores de 8 meses deben recibirla si la madre no se vacunó contra el VRS durante el embarazo.",
+                  "Se puede aplicar en el hospital poco después del nacimiento o en el consultorio del médico. Cuanto más pequeño es el bebé, más riesgo tiene de enfermarse gravemente de VRS, así que se recomienda vacunarlo lo antes posible.",
+                  "Funciona de inmediato. En cuanto el bebé la recibe, queda protegido."
+                ],
+                "Protección adicional para algunos niños con factores de riesgo",
+                [
+                  "Algunos niños de 8 a 19 meses con ciertas afecciones médicas, como una enfermedad pulmonar grave o un sistema inmunitario muy debilitado, pueden tener todavía más riesgo. El médico puede recomendar otra dosis para reforzar la protección."
+                ]
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se propaga el VRS?",
+              "body": [
+                "El VRS se contagia fácilmente por el aire y por contacto físico. Puede propagarse:",
+                [
+                  "Cuando las gotitas de una tos o un estornudo llegan a los ojos, la nariz o la boca, o al tocar una superficie con esas gotitas y luego tocarse los ojos, la nariz o la boca.",
+                  "Por contacto cercano con una persona que tiene VRS.",
+                  "Por superficies duras, donde el VRS puede vivir durante horas. Lavarse las manos con frecuencia y evitar el contacto cercano con personas enfermas ayuda a reducir el contagio, pero la vacuna es la mejor protección contra la enfermedad grave por VRS."
+                ]
+              ]
+            },
+            {
+              "kind": "sideEffects",
+              "heading": "¿Cuáles son los efectos secundarios de la vacuna contra el VRS en bebés?",
+              "body": [
+                "Algunas personas tienen sarpullido, dolor, enrojecimiento o hinchazón donde se aplicó la vacuna. Estos efectos suelen ser leves y desaparecen solos.",
+                "La vacuna contra el VRS es segura y los efectos secundarios graves son poco comunes. Si tiene preguntas o inquietudes, hable con el médico o el equipo de atención de su hijo."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Beyfortus",
         "Enflonsia"
-      ],
-      "links": {
-        "healthyChildren": null,
-        "aapFactSheet": "https://www.aap.org/IZFactSheets"
-      }
-    },
-    {
-      "id": "dengue",
-      "sample": true,
-      "abbreviation": "Dengue",
-      "name": {
-        "en": "Dengue",
-        "es": "Dengue"
-      },
-      "searchAliases": {
-        "en": [
-          "dengue",
-          "dengvaxia",
-          "dengue fever"
-        ],
-        "es": [
-          "dengue"
-        ]
-      },
-      "protectsAgainst": {
-        "en": "Dengue, a virus spread by mosquitoes.",
-        "es": "El dengue, un virus que transmiten los mosquitos."
-      },
-      "dosesSummary": {
-        "en": "3 doses (at 0, 6 and 12 months) for ages 9–16 who live where dengue is common and had a lab-confirmed dengue infection before.",
-        "es": "3 dosis (a los 0, 6 y 12 meses) entre los 9 y 16 años para quienes viven donde el dengue es común y tuvieron antes una infección de dengue confirmada por laboratorio."
-      },
-      "commonSideEffects": {
-        "en": "Headache; soreness where the shot was given; tiredness; mild fever.",
-        "es": "Dolor de cabeza; dolor donde se puso la vacuna; cansancio; fiebre leve."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given at the same visit as other vaccines.",
-        "es": "Se puede poner en la misma consulta que otras vacunas."
-      },
-      "productNames": [
-        "Dengvaxia"
       ],
       "links": {
         "healthyChildren": null,
@@ -904,21 +2703,107 @@
         "en": "Mpox, a virus that causes a rash and fever.",
         "es": "El mpox, un virus que causa sarpullido y fiebre."
       },
-      "dosesSummary": {
-        "en": "2 doses, 4 weeks apart, for some adolescents 18 years old at higher risk.",
-        "es": "2 dosis, con 4 semanas de diferencia, para algunos adolescentes de 18 años con mayor riesgo."
-      },
-      "commonSideEffects": {
-        "en": "Soreness, redness or swelling where the shot was given; tiredness; headache.",
-        "es": "Dolor, enrojecimiento o hinchazón donde se puso la vacuna; cansancio; dolor de cabeza."
-      },
-      "reasonsToPostpone": {
-        "en": "Your pediatrician may wait if your child has a moderate or severe illness, with or without fever. A mild cold is usually not a reason to wait.",
-        "es": "Su pediatra puede esperar si su hijo tiene una enfermedad moderada o grave, con o sin fiebre. Un resfriado leve normalmente no es motivo para esperar."
-      },
-      "givenWith": {
-        "en": "Can be given at the same visit as other vaccines.",
-        "es": "Se puede poner en la misma consulta que otras vacunas."
+      "factSheet": {
+        "source": {
+          "kind": "healthyChildren",
+          "updated": "2025-11-06",
+          "url": {
+            "en": "https://www.healthychildren.org/English/safety-prevention/immunizations/Pages/mpox-in-children-symptoms-testing-treatment-and-immunization-tips.aspx",
+            "es": "https://www.healthychildren.org/Spanish/safety-prevention/immunizations/Paginas/mpox-in-children-symptoms-testing-treatment-and-immunization-tips.aspx"
+          }
+        },
+        "en": {
+          "intro": "Mpox is a disease caused by the monkeypox virus that brings fever and a rash. The risk to children and teens in the U.S. is very low, and most infections in children so far have been mild. There's no need for most children to get the vaccine.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "The mpox vaccine protects your child from:",
+              "body": [
+                [
+                  "Mpox, which causes fever and a rash. Before or along with the rash, early signs can include fever, swollen lymph nodes, headache, sore throat and cough.",
+                  "The mpox rash, which starts as flat spots that become raised bumps, then fluid-filled blisters, then white or yellow sores filled with pus. It can look like other rashes, such as chickenpox, herpes, hand, foot and mouth disease, molluscum or an allergic rash."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "Why should my child receive the mpox vaccine?",
+              "body": [
+                "Some people are more likely to get very sick with mpox: babies and children under 1, children with eczema or other skin or immune conditions, and people who are pregnant or breastfeeding. One type of the virus, clade I, usually causes more severe disease than clade II.",
+                "Mpox caused a worldwide outbreak in 2022, and the U.S. has had more than 35,000 clade II cases since then, very few in children or teens. Clade II still spreads at low levels, mostly in small clusters. Clade I is rare in the U.S. and mostly linked to travel to Central and East Africa, but in October 2025 three cases were found in Southern California in people who hadn't traveled.",
+                "Most people get better in 2 to 4 weeks, even without medicine. Children with complications or severe disease, or who are at risk for it, may need a medicine that works against the virus."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "Who should receive the mpox vaccine and when?",
+              "body": [
+                "Most children and adults don't need the mpox vaccine. It's recommended for:",
+                [
+                  "Adults with risk factors for mpox infection, including some older teens at higher risk.",
+                  "Children and teens who were exposed to someone with mpox.",
+                  "People who work with the virus in a lab or care for patients who have it."
+                ],
+                "When it's needed, it can be given the same day as most other vaccines, including the flu vaccine. After the mpox vaccine (Jynneos), people might consider waiting 4 weeks before an mRNA COVID vaccine, especially teen and young adult males, who may be at higher risk of myocarditis."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "How does mpox spread?",
+              "body": [
+                "Anyone can get mpox. It spreads most often by touching the rash, or things like blankets, furniture or clothes that touched the rash. It can also spread through close face-to-face contact, which is more of a risk for people who live with or are close to someone infected, and through close contact, including sexual contact. It doesn't spread through a casual conversation or walking past someone in a store. It can also pass between people and animals.",
+                "A person can spread mpox from the time symptoms start until all scabs have fallen off and new skin has formed, which can take up to 4 weeks. If your child had close contact with someone who has or may have mpox, check them for symptoms for 21 days: take their temperature daily and check their skin for a new rash and their mouth for sores."
+              ]
+            }
+          ]
+        },
+        "es": {
+          "intro": "La viruela símica (mpox) es una enfermedad causada por el virus de la viruela símica que produce fiebre y sarpullido. El riesgo para los niños y adolescentes en los Estados Unidos es muy bajo, y la mayoría de las infecciones en niños han sido leves. La mayoría de los niños no necesitan esta vacuna.",
+          "keyFact": null,
+          "sections": [
+            {
+              "kind": "protects",
+              "heading": "La vacuna contra la viruela símica protege a su hijo de lo siguiente:",
+              "body": [
+                [
+                  "La viruela símica, que causa fiebre y sarpullido. Antes del sarpullido o al mismo tiempo, los primeros signos pueden ser fiebre, ganglios linfáticos inflamados, dolor de cabeza, dolor de garganta y tos.",
+                  "El sarpullido de la viruela símica, que empieza como manchas planas que se convierten en protuberancias, luego en ampollas con líquido y después en llagas blancas o amarillas con pus. Puede parecerse a otros sarpullidos, como los de la varicela, el herpes, la enfermedad de manos, pies y boca, el molusco o una alergia."
+                ]
+              ]
+            },
+            {
+              "kind": "why",
+              "heading": "¿Por qué mi hijo debe recibir la vacuna contra la viruela símica?",
+              "body": [
+                "Algunas personas tienen más riesgo de enfermarse gravemente: los bebés y niños menores de 1 año, los niños con eccema u otras afecciones de la piel o inmunitarias, y las embarazadas y las mujeres que están amamantando. Un tipo del virus, el subtipo I, suele causar una enfermedad más grave que el subtipo II.",
+                "La viruela símica causó un brote mundial en 2022, y desde entonces los Estados Unidos han tenido más de 35,000 casos del subtipo II, muy pocos en niños o adolescentes. El subtipo II todavía circula en niveles bajos, sobre todo en pequeños grupos. El subtipo I es poco frecuente en los Estados Unidos y casi siempre se relaciona con viajes a África central y oriental, pero en octubre de 2025 se encontraron tres casos en el sur de California en personas que no habían viajado.",
+                "La mayoría de las personas se recuperan en dos a cuatro semanas, incluso sin medicamentos. Si su hijo tiene complicaciones o una forma grave de la enfermedad, o corre riesgo de tenerla, podría necesitar un medicamento contra el virus."
+              ]
+            },
+            {
+              "kind": "who",
+              "heading": "¿Quiénes deben recibir la vacuna contra la viruela símica y cuándo deben recibirla?",
+              "body": [
+                "No es necesario vacunar de forma generalizada a los niños ni a la mayoría de los adultos. La vacuna se recomienda para:",
+                [
+                  "Adultos con factores de riesgo de infección por viruela símica, incluidos algunos adolescentes mayores con más riesgo.",
+                  "Niños y adolescentes que hayan estado expuestos a una persona con viruela símica.",
+                  "Personas que trabajan con el virus en un laboratorio o que atienden a pacientes infectados."
+                ],
+                "Cuando está indicada, se puede poner el mismo día que la mayoría de las demás vacunas, incluida la de la gripe. Después de la vacuna contra la viruela símica (Jynneos), se podría considerar esperar 4 semanas antes de recibir una vacuna de ARNm contra el COVID, sobre todo los adolescentes y adultos jóvenes varones, que podrían tener más riesgo de miocarditis."
+              ]
+            },
+            {
+              "kind": "spread",
+              "heading": "¿Cómo se transmite la viruela símica?",
+              "body": [
+                "Cualquier persona puede contraer la viruela símica. Se transmite sobre todo al tocar el sarpullido o cosas que estuvieron en contacto con él, como mantas, muebles o ropa. También puede transmitirse por contacto cara a cara prolongado, lo que es un riesgo mayor para quienes viven con una persona infectada o tienen contacto cercano con ella, y por contacto cercano, incluido el sexual. No se transmite en una conversación casual ni al pasar junto a alguien en una tienda. También puede pasar entre personas y animales.",
+                "Una persona puede contagiar desde que aparecen los síntomas hasta que se caen todas las costras y se forma piel nueva, lo que puede tardar hasta 4 semanas. Si su hijo tuvo contacto cercano con alguien que tiene o podría tener viruela símica, vigile si tiene síntomas durante 21 días: tómele la temperatura cada día y revísele la piel en busca de un nuevo sarpullido y la boca en busca de llagas."
+              ]
+            }
+          ]
+        }
       },
       "productNames": [
         "Jynneos"

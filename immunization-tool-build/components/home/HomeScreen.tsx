@@ -18,6 +18,7 @@ import type { Question, SetUpChild } from '@/lib/api/schemas';
 import { schedule as scheduleData } from '@/lib/data';
 import type { ChildSchedule, DoseState } from '@/lib/schedule';
 import { useChildSchedules } from '@/lib/schedule/useChildSchedule';
+import { QuestionEditForm } from '@/components/questions/QuestionEditForm';
 import { QuickActions } from './QuickActions';
 import s from './home.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
@@ -42,6 +43,14 @@ function nextUp(sched: ChildSchedule): { kind: 'overdue' | 'dueNow' | 'next'; do
     kind: 'next',
     doses: upcoming.filter((d) => d.windowStart === upcoming[0].windowStart),
   };
+}
+
+const STATUS_RANK: Record<ChildSchedule['timingStatus'], number> = { overdue: 0, dueSoon: 1, onTrack: 2 };
+
+/** Child cards in status order: overdue, then due now, then up to date (still loading last). Ties keep the children's order. */
+function byStatus(kids: SetUpChild[], schedules: Array<ChildSchedule | undefined>) {
+  const rank = (sc: ChildSchedule | undefined) => (sc ? STATUS_RANK[sc.timingStatus] : 3);
+  return kids.map((child, i) => ({ child, schedule: schedules[i] })).sort((a, b) => rank(a.schedule) - rank(b.schedule));
 }
 
 export function HomeScreen() {
@@ -88,9 +97,9 @@ export function HomeScreen() {
         <h1 id="home-child-status">{t('title')}</h1>
         {loadError}
         <ul className={s.cards}>
-          {children.map((child, i) => (
+          {byStatus(children, schedules).map(({ child, schedule }) => (
             <li key={child.id}>
-              <ChildCard child={child} schedule={schedules[i]} />
+              <ChildCard child={child} schedule={schedule} />
             </li>
           ))}
         </ul>
@@ -152,7 +161,10 @@ function ChildQuestions(props: { child: SetUpChild; shown: Question[]; checked: 
   const t = useTranslations('home');
   const tErr = useTranslations('errors');
   const text = useScheduleText();
+  const tPrep = useTranslations('visitPrep');
   const update = useUpdateQuestion(child.id);
+  // The question whose text is being edited (Edit), if any.
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   function toggle(q: Question, resolved: boolean) {
     onCheck(q.id, resolved);
@@ -169,14 +181,25 @@ function ChildQuestions(props: { child: SetUpChild; shown: Question[]; checked: 
           const on = checked[q.id] ?? q.resolved;
           return (
             <li key={q.id} className={`${s.question} ${on ? s.qResolved : ''}`}>
-              <label className={s.qLabel}>
-                <input type="checkbox" checked={on} onChange={(e) => toggle(q, e.target.checked)} />
-                <span className={s.qBody}>
-                  {q.vaccineId && <span className={s.qVaccine}>{text.vaccineName(q.vaccineId)}</span>}
-                  <span className={s.qText}>{q.text}</span>
-                </span>
-              </label>
-              <QuestionAnswer child={child} question={q} />
+              {editingId === q.id ? (
+                <QuestionEditForm childId={child.id} question={q} onDone={() => setEditingId(null)} />
+              ) : (
+                <>
+                  <div className={s.qTop}>
+                    <label className={s.qLabel}>
+                      <input type="checkbox" checked={on} onChange={(e) => toggle(q, e.target.checked)} />
+                      <span className={s.qBody}>
+                        {q.vaccineId && <span className={s.qVaccine}>{text.vaccineName(q.vaccineId)}</span>}
+                        <span className={s.qText}>{q.text}</span>
+                      </span>
+                    </label>
+                    <LinkButton className={s.qEdit} onClick={() => setEditingId(q.id)} aria-label={tPrep('editQuestion', { text: q.text })}>
+                      {tPrep('edit')}
+                    </LinkButton>
+                  </div>
+                  <QuestionAnswer child={child} question={q} />
+                </>
+              )}
             </li>
           );
         })}

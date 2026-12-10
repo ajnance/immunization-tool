@@ -172,17 +172,46 @@ export const scheduleDataSchema = z.object({
 
 // ---------- data/vaccines/catalog.json ----------
 
+/** A fact-sheet paragraph (string) or bullet list (array of strings). */
+const factBlockSchema = z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
+
+/** One language of a vaccine's fact sheet: AAP's "Immunization Facts for Families" headings, in its order. */
+const factSheetTextSchema = z.object({
+  intro: z.string().min(1),
+  /** The sheet's statistic callout ("97%" + a sentence), shown after the first section. */
+  keyFact: z.object({ figure: z.string().min(1), text: z.string().min(1) }).nullable(),
+  sections: z
+    .array(
+      z.object({
+        /** Which fact-sheet section this is; the page puts the dose table after `who`. */
+        kind: z.enum(['protects', 'why', 'who', 'spread', 'sideEffects', 'other']),
+        heading: z.string().min(1),
+        body: z.array(factBlockSchema).min(1),
+      }),
+    )
+    .min(1),
+});
+
+/** Vaccine page content, from AAP's fact sheet or (where there's none yet) HealthyChildren.org. */
+export const factSheetSchema = z.object({
+  source: z.object({
+    kind: z.enum(['aapFactSheet', 'healthyChildren']),
+    updated: z.iso.date().nullable(),
+    url: z.object({ en: z.url().nullable(), es: z.url().nullable() }),
+  }),
+  en: factSheetTextSchema,
+  es: factSheetTextSchema,
+});
+
 export const vaccineSchema = z.object({
   id: z.string(),
   sample: z.boolean(),
   abbreviation: z.string(),
   name: localizedText,
   searchAliases: z.object({ en: z.array(z.string()), es: z.array(z.string()) }),
+  /** One line on what it protects against (used where a vaccine is listed, e.g. the schedule's "why"). */
   protectsAgainst: localizedText,
-  dosesSummary: localizedText,
-  commonSideEffects: localizedText,
-  reasonsToPostpone: localizedText,
-  givenWith: localizedText,
+  factSheet: factSheetSchema,
   productNames: z.array(z.string()),
   links: z.object({ healthyChildren: z.url().nullable(), aapFactSheet: z.url().nullable() }),
 });
@@ -290,6 +319,7 @@ export type ScheduleSeries = z.infer<typeof scheduleSeriesSchema>;
 export type ScheduleDose = z.infer<typeof scheduleDoseSchema>;
 export type DoseOverride = z.infer<typeof doseOverrideSchema>;
 export type Vaccine = z.infer<typeof vaccineSchema>;
+export type FactSheetText = Vaccine['factSheet']['en'];
 export type Catalog = z.infer<typeof catalogSchema>;
 export type Fixtures = z.infer<typeof fixturesSchema>;
 export type FixtureChild = z.infer<typeof fixtureChildSchema>;

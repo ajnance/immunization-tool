@@ -16,7 +16,7 @@
     "catchUpThrough": "catchUpThrough is the last age for which Table 1 shows a catch-up (purple) bar. Past it, the dose is no longer recommended and is not shown as overdue.",
     "relativeDoses": "Some doses are timed from the previous dose (windowRelativeToPrevious). Compute the window from the actual date of the previous received dose; overdue starts at overdueRelativeToPrevious. If the previous dose isn't recorded, show the dose as upcoming with no date.",
     "notNeeded": "Table 2: some doses aren't needed. notNeededIf on a dose: not needed when the previous dose was given at or after previousDoseGivenFromAge (and, with previousDoseAfterDose, at least that interval after the named dose): DTaP 5, IPV 4, MenACWY 2. finalDoseFromAge on a series (Hib 15 months, PCV 24 months, healthy children): a dose given at or after that age is the last one needed, and a child that age or older (within catch-up) needs only one more dose. A caregiver can also record a dose as not needed (status notNeeded) where one of these rules could apply. CLINICAL REVIEW NEEDED. notNeededByPediatrician on a series: the caregiver can record these doses as not needed (all doses when `doses` is absent, and then a dose recorded as not needed covers the later ones); the app can't tell on its own (rotavirus brand, varicella immunity). finalFromAge on a dose (Hib 3 at 12 months, IPV 3 at 4 years): given at or after that age (or still missing once the child is that age, with history), it's the last dose. lateStart on a series: a shorter or longer series by the age at dose 1 (Hib, PCV, HPV).",
-    "appointmentTypes": "Visit Prep: AAP schedule series are given at checkups. Annual and conditional vaccines list the appointment types they're offered at (appointmentTypes): flu and the RSV antibody at seasonal vaccination visits; COVID-19, MenB, dengue and mpox at either, since they can be given any time of year. CLINICAL REVIEW NEEDED.",
+    "appointmentTypes": "Visit Prep: AAP schedule series are given at checkups. Annual and conditional vaccines list the appointment types they're offered at (appointmentTypes): flu and the RSV antibody at seasonal vaccination visits; COVID-19, MenB and mpox at either, since they can be given any time of year. CLINICAL REVIEW NEEDED.",
     "countsLater": "countsFromAge on a series (MenACWY: 10 years): doses given before that age don't count; they stay on the record, flagged, and the series' doses follow them. lastDoseFromAge (IPV: 4 years): when every routine dose was before that age, one more dose is needed. countsIfIntervalAtLeast on a dose: given early by mistake, it still counts from this interval (DTaP 4, varicella 2).",
     "twoDoses": "twoDoses on an annual vaccine: some young children need 2 doses this season (flu: under 9 with fewer than 2 doses before July 1, or no history; COVID-19: 6–23 months never vaccinated). Dose 2 is due once the interval after dose 1 has passed. COVID-19 has no season: its season runs August through July (the whole year). CLINICAL REVIEW NEEDED for treating no recorded history as none.",
     "catchUpFor": "catchUpFor on the tdap series (Table 2's Td/Tdap row): from 7 years a child's missing DTaP doses are shown as 'now given as Td or Tdap', and the catch-up doses are on the Tdap series, followed by the 11–12 booster. Td and Tdap records (and DTaP given by mistake at 7+) fill them by date; a Tdap at 10+ is also the booster."
@@ -1352,12 +1352,6 @@
       "vaccineId": "menb",
       "rule": "Ages 16–18 years based on shared clinical decision-making; certain high-risk groups from age 10.",
       "appShows": "'Talk with your pediatrician' at 16, never overdue.",
-      "appointmentTypes": ["checkup", "seasonal"]
-    },
-    {
-      "vaccineId": "dengue",
-      "rule": "Ages 9–16 living in areas with endemic dengue with lab-confirmed prior infection.",
-      "appShows": "Not shown unless added as a dose.",
       "appointmentTypes": ["checkup", "seasonal"]
     },
     {

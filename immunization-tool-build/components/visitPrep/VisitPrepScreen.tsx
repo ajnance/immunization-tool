@@ -26,6 +26,7 @@ import { schedule } from '@/lib/data';
 import { todayISO } from '@/lib/dates';
 import { doseTarget, vaccinesForAppointment } from '@/lib/schedule';
 import { useChildSchedule } from '@/lib/schedule/useChildSchedule';
+import { QuestionEditForm } from '@/components/questions/QuestionEditForm';
 import s from './visitPrep.module.css';
 import { Button, ButtonLink } from '@/components/design-system/atoms/Button';
 import { Select, TextArea } from '@/components/design-system/atoms/FormControl';
@@ -379,7 +380,7 @@ function QuestionRow({ child, question }: { child: SetUpChild; question: Questio
   const answer = question.answer?.trim();
 
   function start(what: 'question' | 'answer') {
-    setDraft(what === 'question' ? question.text : (question.answer ?? ''));
+    if (what === 'answer') setDraft(question.answer ?? '');
     setEditing(what);
   }
 
@@ -401,27 +402,27 @@ function QuestionRow({ child, question }: { child: SetUpChild; question: Questio
           aria-label={question.resolved ? t('reopen', { text: question.text }) : t('resolve', { text: question.text })}
         />
       </label>
-      {editing ? (
+      {editing === 'question' ? (
+        <QuestionEditForm childId={child.id} question={question} onDone={() => setEditing(null)} className={s.editForm} />
+      ) : editing === 'answer' ? (
         <form
           className={s.editForm}
           onSubmit={(e) => {
             e.preventDefault();
-            // The question needs text; an empty answer removes it.
-            if (editing === 'question' && !draft.trim()) return;
-            const patch = editing === 'question' ? { text: draft.trim() } : { answer: draft.trim() };
-            update.mutate({ id: question.id, patch: { ...patch, updatedAt: question.updatedAt } }, { onSuccess: () => setEditing(null) });
+            // An empty answer removes it.
+            update.mutate({ id: question.id, patch: { answer: draft.trim(), updatedAt: question.updatedAt } }, { onSuccess: () => setEditing(null) });
           }}
         >
-          {editing === 'answer' && <p className={s.qText}>{question.text}</p>}
-          <label htmlFor={`${uid}-edit`} className={editing === 'answer' ? s.label : 'visually-hidden'}>
-            {editing === 'question' ? t('editLabel') : t('answerLabel')}
+          <p className={s.qText}>{question.text}</p>
+          <label htmlFor={`${uid}-edit`} className={s.label}>
+            {t('answerLabel')}
           </label>
           <TextArea size="sm" id={`${uid}-edit`} value={draft} onChange={(e) => setDraft(e.target.value)} />
           <div className={s.buttons}>
             <Button type="button" onClick={() => setEditing(null)}>
               {t('cancel')}
             </Button>
-            <Button type="submit" variant="primary" disabled={(editing === 'question' && !draft.trim()) || update.isPending}>
+            <Button type="submit" variant="primary" disabled={update.isPending}>
               {t('save')}
             </Button>
           </div>

@@ -59,11 +59,11 @@ The order the engine checks them in: received → exempt → needsInfo → notGi
 
 ### Seasonal and conditional vaccines
 
-Flu, COVID-19, RSV antibody, MenB, dengue and mpox never make a child overdue and never change the child's overall status. They're reported separately (`seasonal` in the engine's output) with these states: `dueThisSeason`, `received`, `outOfSeason`, `notYetEligible`, `askPediatrician`. **In app.**
+Flu, COVID-19, RSV antibody, MenB and mpox never make a child overdue and never change the child's overall status. They're reported separately (`seasonal` in the engine's output) with these states: `dueThisSeason`, `received`, `outOfSeason`, `notYetEligible`, `askPediatrician`. **In app.**
 
 ### Appointment types (Visit Prep)
 
-Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the vaccines offered at the picked appointment (`vaccinesForAppointment` in the engine, computed at the appointment date): routine series doses due or overdue then go with checkups; annual and conditional vaccines list their types in `appointmentTypes` in `data/schedule/`: flu and the RSV antibody at seasonal visits only; COVID-19, MenB, dengue and mpox at both, since they can be given any time of year. Seasonal vaccines show only while `dueThisSeason`. **App rule.**
+Appointments are a checkup or a seasonal vaccination visit. Visit Prep shows the vaccines offered at the picked appointment (`vaccinesForAppointment` in the engine, computed at the appointment date): routine series doses due or overdue then go with checkups; annual and conditional vaccines list their types in `appointmentTypes` in `data/schedule/`: flu and the RSV antibody at seasonal visits only; COVID-19, MenB and mpox at both, since they can be given any time of year. Seasonal vaccines show only while `dueThisSeason`. **App rule.**
 
 ---
 
@@ -270,10 +270,10 @@ These are never due or overdue in the app. **In app.**
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | RSV antibody (nirsevimab, clesrovimab) | 1 dose in the first RSV season for infants under 8 months, depending on the pregnant parent's RSV vaccine; a second-season dose at 8–19 months for some children. | "Talk with your pediatrician" through 19 months |
 | Meningococcal B (MenB)                 | Ages 16–18 by shared decision with the pediatrician (2 doses, same brand, at least 6 months apart).                                                               | "Talk with your pediatrician" from 16 years     |
-| Dengue                                 | Ages 9–16 in areas with endemic dengue and lab-confirmed past infection (3 doses at 0, 6, 12 months).                                                             | Nothing unless a dose is recorded               |
 | Mpox                                   | Age 18 for some adolescents (2 doses, 28 days apart).                                                                                                             | Nothing unless a dose is recorded               |
 
-- **Dengue and mpox** are in the vaccine catalog, so they can be found in search and recorded. **In app.**
+- **Mpox** is in the vaccine catalog, so it can be found in search and recorded. **In app.**
+- **Dengue** is on the AAP 2026 schedule (Table 1, 9–16 years) but is **not in the app**: US distribution of the only vaccine (Dengvaxia) stopped in September 2025 and the last doses expired in September 2026, so US children can't get it. **Differs** (decided with the team, Dec 2026). Add it back if a dengue vaccine becomes available in the US again.
 
 ---
 
@@ -281,7 +281,9 @@ These are never due or overdue in the app. **In app.**
 
 ### The app differs from AAP
 
-None left. The earlier differences (Hib and PCV minimum ages, varicella and DTaP spacing, the COVID-19 season, dengue and mpox in the catalog) are in the app now.
+- **Dengue** is left out of the app (the vaccine is no longer available in the US; see section 4).
+
+The earlier differences (Hib and PCV minimum ages, varicella and DTaP spacing, the COVID-19 season, mpox in the catalog) are in the app now.
 
 ### AAP rules not modeled yet
 

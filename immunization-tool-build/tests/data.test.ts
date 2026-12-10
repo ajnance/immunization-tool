@@ -12,7 +12,7 @@ describe('seed data', () => {
 
   it('every scheduled vaccine is in the catalog', () => {
     const ids = [...schedule.series, ...schedule.annual, ...schedule.conditional].map((s) => s.vaccineId);
-    const missing = ids.filter((id) => !getVaccine(id) && !['dengue', 'mpox'].includes(id));
+    const missing = ids.filter((id) => !getVaccine(id));
     expect(missing).toEqual([]);
   });
 

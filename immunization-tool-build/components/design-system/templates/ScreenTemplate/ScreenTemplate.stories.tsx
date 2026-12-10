@@ -109,11 +109,11 @@ export const Detail: Story = {
             </a>
           }
           title="Chickenpox (varicella)"
-          intro="Protects against: Chickenpox (varicella)."
+          intro="The AAP recommends the chickenpox (varicella) vaccine for every child from age 1."
         />
         <section>
-          <h2>Doses and timing</h2>
-          <p>2 doses: 12–15 months and 4–6 years.</p>
+          <h2>Who should receive the chickenpox vaccine and when?</h2>
+          <p>All children from 1 year old, with a second dose at 4 to 6 years for full protection.</p>
         </section>
       </ScreenTemplate>
     </AppFrame>

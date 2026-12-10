@@ -94,6 +94,15 @@ export function useUpdateQuestion(childId: string) {
   });
 }
 
+/** Delete a question (Edit on Home and Visit Prep). */
+export function useDeleteQuestion(childId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.questions.remove(childId, id),
+    onSuccess: (_r, id) => qc.setQueryData<Question[]>(queryKeys.questions(childId), (old = []) => old.filter((q) => q.id !== id)),
+  });
+}
+
 export function useLogin() {
   const qc = useQueryClient();
   return useMutation({
