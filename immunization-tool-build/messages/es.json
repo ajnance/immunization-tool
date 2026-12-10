@@ -700,7 +700,12 @@
     "manageProfiles": "Administrar perfiles",
     "noChildren": "Todavía no ha agregado niños.",
     "editChild": "Editar a {name}",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "deleteAll": "Eliminar todos los datos de la aplicación",
+    "deleteAllTitle": "¿Eliminar todos los datos de la aplicación?",
+    "deleteAllBody": "¿Está seguro? Esto elimina todos sus datos en esta aplicación: cada niño, sus registros de vacunas, preguntas, citas y la configuración de recordatorios. No podrá recuperarlos.",
+    "deleteAllCancel": "Cancelar",
+    "deleteAllYes": "Eliminar todos los datos"
   },
   "reminders": {
     "messageIntro": "Recordatorio de la Herramienta de vacunas de la AAP: a {name} le tocan vacunas pronto.",

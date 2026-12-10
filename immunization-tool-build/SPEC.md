@@ -247,6 +247,7 @@ All caregiver and child data is stored on the caregiver's HealthyChildren.org ac
 | GET | `/api/account` | Account, locale, agreement status, onboarding status |
 | PATCH | `/api/account` | Locale, agreement acceptance, onboardingComplete |
 | GET | `/api/account/my-account-children` | Children on the AAP My Account profile (for 1b) |
+| DELETE | `/api/account/data` | Delete all app data (Settings): children, records, questions, reminders; back to first visit, signed out |
 | GET | `/api/children` | Tracked children |
 | POST | `/api/children` | Create children (batch, from 1b) |
 | GET / PATCH / DELETE | `/api/children/:childId` | Read, update (1c, 3), remove |

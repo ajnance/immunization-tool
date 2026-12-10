@@ -43,6 +43,8 @@ export const account = {
   get: () => apiRequest('/api/account', { schema: accountSchema }),
   patch: (patch: Patch<Account>) => apiRequest('/api/account', { method: 'PATCH', body: patch, schema: accountSchema }),
   myAccountChildren: () => apiRequest('/api/account/my-account-children', { schema: z.array(myAccountChildSchema) }),
+  /** Deletes all of this app's data on the account (children, records, questions, reminders) and signs out. */
+  deleteAllData: () => apiRequest('/api/account/data', { method: 'DELETE' }),
 };
 
 export const children = {

@@ -3,11 +3,11 @@
 // Notification settings (→ 8a, reminders per child), Add app to device and
 // Using this app / FAQ (placeholders: no destination yet), Language, Manage profiles
 // (a pill per child → Edit Child 3, where a child can also be removed), then
-// Log out at the bottom.
+// Log out, then a "Delete all app data" link that asks first in a popup.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useLocaleSetting } from '@/components/providers/LocaleProvider';
 import {
   ArrowUpRightIcon,
@@ -23,12 +23,16 @@ import {
   UsersIcon,
 } from '@/components/shell/icons';
 import { useSelectedChild } from '@/components/shell/SelectedChild';
-import { useLogout } from '@/lib/api/hooks';
+import { useDeleteAllData, useLogout } from '@/lib/api/hooks';
 import { entryPath } from '@/lib/config';
 import type { Locale } from '@/lib/api/schemas';
 import { locales } from '@/lib/i18n';
 import s from './settings.module.css';
 import { Button } from '@/components/design-system/atoms/Button';
+import { LinkButton } from '@/components/design-system/atoms/TextLink';
+import { FormError } from '@/components/design-system/atoms/FieldText';
+import { ButtonGroup } from '@/components/design-system/molecules/ButtonGroup';
+import { Dialog } from '@/components/design-system/organisms/Dialog';
 import { Select } from '@/components/design-system/atoms/FormControl';
 import { FieldLabel } from '@/components/design-system/atoms/FieldText';
 import { ListRowButton, ListRowLink, ListRows } from '@/components/design-system/molecules/ListRow';
@@ -42,6 +46,7 @@ export function SettingsScreen() {
   const logout = useLogout();
   const { children } = useSelectedChild();
   const uid = useId();
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
     <ScreenTemplate as="div">
@@ -102,8 +107,44 @@ export function SettingsScreen() {
         >
           {t('logout')}
         </Button>
+        <LinkButton className={s.deleteAll} strong={false} onClick={() => setConfirmDelete(true)}>
+          {t('deleteAll')}
+        </LinkButton>
       </div>
+      {confirmDelete && <DeleteAllDialog onClose={() => setConfirmDelete(false)} />}
     </ScreenTemplate>
+  );
+}
+
+/** Asks before deleting everything: it can't be undone. Afterwards the user is signed out and back at the start. */
+function DeleteAllDialog({ onClose }: { onClose(): void }) {
+  const t = useTranslations('settings');
+  const tErr = useTranslations('errors');
+  const router = useRouter();
+  const remove = useDeleteAllData();
+  return (
+    <Dialog
+      title={t('deleteAllTitle')}
+      onClose={onClose}
+      footer={
+        <ButtonGroup>
+          <Button type="button" onClick={onClose} disabled={remove.isPending}>
+            {t('deleteAllCancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate(undefined, { onSuccess: () => router.replace(entryPath) })}
+          >
+            {t('deleteAllYes')}
+          </Button>
+        </ButtonGroup>
+      }
+    >
+      <p className={s.dialogText}>{t('deleteAllBody')}</p>
+      {remove.isError && <FormError>{tErr('saveFailed')}</FormError>}
+    </Dialog>
   );
 }
 

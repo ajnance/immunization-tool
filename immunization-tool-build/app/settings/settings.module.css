@@ -99,3 +99,12 @@
 .shade3 {
   background: var(--gray-300);
 }
+
+/* Delete all app data: a plain link under Log out, centered; it opens a confirm popup. */
+.deleteAll {
+  align-self: center;
+  margin-top: calc(-1 * var(--space-4));
+}
+.dialogText {
+  margin: 0;
+}

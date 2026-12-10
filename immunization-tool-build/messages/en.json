@@ -700,7 +700,12 @@
     "manageProfiles": "Manage profiles",
     "noChildren": "No children added yet.",
     "editChild": "Edit {name}",
-    "logout": "Log out"
+    "logout": "Log out",
+    "deleteAll": "Delete all app data",
+    "deleteAllTitle": "Delete all app data?",
+    "deleteAllBody": "Are you sure? This deletes all of your data in this app: every child, their vaccine records, questions, appointments and reminder settings. You can't get it back.",
+    "deleteAllCancel": "Cancel",
+    "deleteAllYes": "Delete all data"
   },
   "reminders": {
     "messageIntro": "Reminder from the AAP Immunization Tool: {name} has vaccines coming up.",

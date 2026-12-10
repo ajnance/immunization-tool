@@ -192,6 +192,27 @@ export function createHandlers(store: MockStore): HttpHandler[] {
     }),
 
     // ---- Account ----
+    // Settings → Delete all app data: every child of this account and their records, questions, scans and
+    // reminder settings; the account goes back to first visit (agreement and onboarding) and is signed out.
+    http.delete(`${API}/account/data`, () => {
+      const a = auth();
+      if (a.fail) return a.fail;
+      const d = db();
+      const ids = new Set(d.children.filter((c) => c.accountId === a.account.id).map((c) => c.id));
+      const others = <T extends { childId: string }>(rows: T[]) => rows.filter((r) => !ids.has(r.childId));
+      d.children = d.children.filter((c) => !ids.has(c.id));
+      d.doses = others(d.doses);
+      d.customVaccines = others(d.customVaccines);
+      d.exemptions = others(d.exemptions);
+      d.questions = others(d.questions);
+      d.scans = others(d.scans);
+      d.reminders = d.reminders.filter((r) => r.accountId !== a.account.id);
+      const row = d.accounts.find((x) => x.id === a.account.id)!;
+      Object.assign(row, { agreementVersionAccepted: undefined, agreementAcceptedAt: undefined, onboardingComplete: false, updatedAt: nowStamp() });
+      d.session = null;
+      store.save();
+      return new HttpResponse(null, { status: 204 });
+    }),
     http.get(`${API}/account`, () => {
       const a = auth();
       return a.fail ?? HttpResponse.json(out(a.account));

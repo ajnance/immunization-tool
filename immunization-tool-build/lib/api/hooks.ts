@@ -120,6 +120,15 @@ export function useLogout() {
   });
 }
 
+/** Settings → Delete all app data. The server also ends the session, so the cache is dropped like Log out. */
+export function useDeleteAllData() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.account.deleteAllData,
+    onSuccess: () => qc.clear(),
+  });
+}
+
 export function useMyAccountChildren() {
   return useQuery({ queryKey: queryKeys.myAccountChildren, queryFn: api.account.myAccountChildren });
 }

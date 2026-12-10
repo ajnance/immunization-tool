@@ -123,6 +123,34 @@ test('Settings: one card with Add a child, Notification settings, device, FAQ, l
   expect(logoutBox!.y).toBeGreaterThan(profilesBox!.y + profilesBox!.height);
 });
 
+test('Settings: Delete all app data asks first; Cancel keeps everything, Delete all data signs out and starts over', async ({ page }) => {
+  await logIn(page);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  const main = page.getByRole('main');
+  // A link under Log out.
+  const link = main.getByRole('button', { name: 'Delete all app data' });
+  const logoutBox = await main.getByRole('button', { name: 'Log out' }).boundingBox();
+  expect((await link.boundingBox())!.y).toBeGreaterThan(logoutBox!.y + logoutBox!.height);
+
+  // It asks first, and says it can't be undone. Cancel keeps everything.
+  await link.click();
+  const dialog = page.getByRole('dialog', { name: 'Delete all app data?' });
+  await expect(dialog).toContainText('Are you sure?');
+  await expect(dialog).toContainText("You can't get it back.");
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Manage profiles' }).getByRole('listitem')).toHaveCount(5);
+
+  // Delete all data: signed out, back at the start; logging in again is a first visit with no children.
+  await link.click();
+  await dialog.getByRole('button', { name: 'Delete all data' }).click();
+  await expect(page).toHaveURL(/\/start/);
+  await logIn(page);
+  await expect(page).toHaveURL(/\/onboarding\//);
+  const children = await page.evaluate(() => fetch('/api/children').then((r) => r.json()));
+  expect(children).toEqual([]);
+});
+
 test('Edit Child: lists doses a new birth date would make wrong before saving; checks the phone', async ({ page }) => {
   await logIn(page);
   const maya = await kid(page, 'Maya');
