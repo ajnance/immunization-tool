@@ -334,6 +334,32 @@ test('Home: no past questions link; each question has Add answer, and the answer
   await expect(general).toContainText('Answer: Yes. Bring it so the office can add each new dose.');
 });
 
+test('Home: Edit a question; Delete asks first, Keep it keeps it, Delete removes it', async ({ page }) => {
+  await logIn(page);
+  const oq = page.getByRole('region', { name: 'Open Questions' });
+  const q = 'Can she get the flu shot at the 6-month visit too?';
+  await oq.getByRole('button', { name: `Edit: ${q}` }).click();
+  await expect(oq.getByRole('textbox', { name: 'Question' })).toHaveValue(q);
+
+  // Delete asks first, in place of Cancel / Save; focus moves to Keep it.
+  await oq.getByRole('button', { name: `Delete: ${q}` }).click();
+  const confirm = oq.getByRole('group', { name: "Delete this question? This can't be undone." });
+  await expect(confirm).toBeVisible();
+  await expect(oq.getByRole('button', { name: 'Save' })).toHaveCount(0);
+  await expect(confirm.getByRole('button', { name: 'Keep it' })).toBeFocused();
+
+  // Keep it: back to the edit form, focus on Delete, nothing deleted.
+  await confirm.getByRole('button', { name: 'Keep it' }).click();
+  await expect(oq.getByRole('button', { name: `Delete: ${q}` })).toBeFocused();
+  await expect(oq.getByRole('textbox', { name: 'Question' })).toHaveValue(q);
+
+  // Delete: the question is gone (Maya had only this one, so her group goes too).
+  await oq.getByRole('button', { name: `Delete: ${q}` }).click();
+  await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(oq).not.toContainText(q);
+  await expect(page.getByRole('link', { name: "Prepare for Maya's visit" })).toHaveCount(0);
+});
+
 test('guide links into the app use the selected child; guides follow the language setting', async ({ page }) => {
   await logIn(page);
   await openChild(page, 'Leo');

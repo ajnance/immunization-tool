@@ -66,3 +66,20 @@ export const WithNeedsInfo: Story = {
 };
 export const NothingDue: Story = { args: { status: 'onTrack', next: [], moreLabel: undefined } };
 export const Loading: Story = { args: { status: undefined } };
+
+/** On Home: cards sorted by status (Overdue, then Due soon, then On track); children with the same status keep the account's order. */
+export const OrderOnHome: Story = {
+  render: (args) => (
+    <ul style={{ display: 'flex', flexDirection: 'column', gap: 12, margin: 0, padding: 0, listStyle: 'none' }}>
+      <li>
+        <ChildStatusCard {...args} {...Overdue.args} />
+      </li>
+      <li>
+        <ChildStatusCard {...args} {...DueSoon.args} />
+      </li>
+      <li>
+        <ChildStatusCard {...args} {...OnTrack.args} name="Leo" />
+      </li>
+    </ul>
+  ),
+};

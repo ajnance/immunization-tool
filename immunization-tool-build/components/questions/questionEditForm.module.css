@@ -12,6 +12,19 @@
 .delete {
   margin-left: auto;
 }
+/* Delete asks first, in a box in place of the buttons (as for entries and appointments). */
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.confirmBox p {
+  margin: 0;
+  font-weight: 600;
+}
 .error {
   margin: 0;
   font-weight: 600;
