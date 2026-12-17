@@ -16,6 +16,8 @@ Built from: **ChildStatusChip**, **DoseChip** (needs info), a link, the chevron 
 - **The whole card opens the child's page.** The child's name is the link (its accessible name is what's visible) and is stretched over the card; the chevron shows it goes somewhere.
 - **Top right: timing only** (Overdue · Due soon · On track), the most urgent one.
 - **Next doses**: up to **3**, the short vaccine name and its age window; the rest as "+N more". When nothing is due or coming, "Nothing due right now".
+- **The same vaccine more than once** (a child who missed several doses): each line gets its dose number, "DTaP · Dose 2". With one dose on the list, no number. The count includes doses under "+N more".
+- **A 7+ catch-up dose** reads "Tdap or Td" with "Catch-up from 7 years", not "Tdap". Only the first missing catch-up dose is overdue, so it's on the card once.
 - **Needs info** is its own chip under the list ("1 needs info"), never the top chip.
 - While the child's record loads, only the name shows.
 - **Order on Home: most urgent first.** Overdue cards first, then Due soon, then On track; children with the same status keep the account's child order, and a card still loading goes last. The order follows the card's timing chip (`ChildSchedule.timingStatus`), so Needs info doesn't change it. Home sorts the cards (`byStatus` in `components/home/HomeScreen.tsx`); the card itself doesn't.
@@ -24,6 +26,8 @@ Built from: **ChildStatusChip**, **DoseChip** (needs info), a link, the chevron 
 <Canvas of={Stories.OrderOnHome} />
 
 <Canvas of={Stories.Overdue} />
+<Canvas of={Stories.RepeatedVaccine} />
+<Canvas of={Stories.OlderCatchUp} />
 <Canvas of={Stories.OnTrack} />
 <Canvas of={Stories.WithNeedsInfo} />
 <Canvas of={Stories.NothingDue} />

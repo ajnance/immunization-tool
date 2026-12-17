@@ -214,7 +214,7 @@ Table 2 has a separate Td/Tdap row for 7–18 years: from 7, a child behind on D
 - **Doses needed in all** (DTaP already given + catch-up): 4 if the first DTaP dose was before the 1st birthday, otherwise 3.
 - **Spacing:** each catch-up dose 4 weeks after the previous one; the final one 6 months after. While a dose is due or overdue but not given, the next is spaced from today, so only the first missing dose is overdue.
 - **DTaP from 7:** its missing doses read "Now given as Td or Tdap" (as many as the catch-up needs; the rest are Not needed). They stay on the list so DTaP history can still be entered.
-- **On the Tdap series:** the catch-up doses come first, then the 11–12 booster. The chips read "Overdue · Tdap or Td" and the window reads "Catch-up from 7 years (Tdap or Td)". They're due for 1 month from their start, then overdue (or Not entered with no DTaP, Td or Tdap history).
+- **On the Tdap series:** the catch-up doses come first, then the 11–12 booster. The chips read "Overdue · Tdap or Td" (or "From June 2027 · Tdap or Td" for a later one), Home's child card reads "Tdap or Td · Catch-up from 7 years", and the window reads "Catch-up from 7 years (Tdap or Td)". They're due for 1 month from their start, then overdue (or Not entered with no DTaP, Td or Tdap history).
 - **Recording:** a caregiver records a Td (Td is in the vaccine catalog) or a Tdap, and the app works out which dose it is: Td and Tdap given at 7 or older fill the catch-up doses in date order, and the first Tdap at 10 or older is also the booster. A record's dose number doesn't matter. Other entries (Not sure, Delayed, Declined) apply to the missing doses in order. **App rule** for that last part.
 
 ### Human papillomavirus (HPV)
@@ -226,6 +226,7 @@ Table 2 has a separate Td/Tdap row for 7–18 years: from 7, a child behind on D
 
 - **AAP recommends starting at 9–12 years.** **In app.**
 - **Dose 2 is timed from dose 1**, not from the birth date. Until dose 1 is given, dose 2 is upcoming with no date. **In app.**
+- **On the Timeline**, dose 2 sits under "9–12 years" with dose 1, like AAP's Table 1 (one "2-dose series" bar). Until dose 1 is recorded its row says "6–12 months after dose 1". This is placement only: the due date still counts from dose 1. Any dose timed from the previous one (HPV 3, IPV 5) sits in that dose's age group too. **App rule.**
 - **Catch-up through 18 years.** **In app.**
 - **Started at 15 or older:** 3 doses at 0, 1–2 and 6 months (minimum intervals: dose 1→2 4 weeks, dose 2→3 12 weeks, dose 1→3 5 months). **In app** (`lateStart`; dose 3 is in the data but only used then). Dose 3's window, 4–5 months after dose 2, is an **App rule.**
 - A dose given too soon must be repeated. **In app** (flagged as given too soon).
@@ -304,3 +305,4 @@ Also not modeled: PCV at 12–23 months when the earlier doses were before 12 mo
 18b. Flu and COVID-19: no earlier doses recorded counts as none, so a young child is shown as needing 2.
 18c. COVID-19's vaccine year starts August 1.
 18d. HPV dose 3 (started at 15 or older) is due 4–5 months after dose 2, overdue from 6.
+18e. Td/Tdap catch-up: while a catch-up dose is due or overdue but not given, the next one is spaced from today, so its date moves later until that dose is recorded.

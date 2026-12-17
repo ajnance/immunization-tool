@@ -41,6 +41,28 @@ export const Overdue: Story = {
     ],
   },
 };
+/** Several missed doses of one vaccine: each line has its dose number. */
+export const RepeatedVaccine: Story = {
+  args: {
+    name: 'Ava',
+    status: 'overdue',
+    moreLabel: '+2 more',
+    next: [
+      { key: '1', vaccine: 'DTaP · Dose 2', window: '4 months' },
+      { key: '2', vaccine: 'DTaP · Dose 3', window: '6 months' },
+      { key: '3', vaccine: 'DTaP · Dose 4', window: '15–18 months' },
+    ],
+  },
+};
+/** 7 or older and behind on DTaP: the catch-up dose is Tdap or Td. */
+export const OlderCatchUp: Story = {
+  args: {
+    name: 'Noah',
+    status: 'overdue',
+    moreLabel: undefined,
+    next: [{ key: '1', vaccine: 'Tdap or Td', window: 'Catch-up from 7 years' }],
+  },
+};
 export const OnTrack: Story = {
   args: {
     status: 'onTrack',
