@@ -301,19 +301,18 @@ describe('Td/Tdap catch-up from 7 years (Table 2’s Td/Tdap row, catchUpFor on 
     const r = run({ dob: '2019-01-01', today: '2026-11-23', doses: [got('dtap', 1, '2019-03-01')] });
     for (const n of [2, 3, 4]) expect(stateOf(r, 'dtap', n)).toMatchObject({ state: 'noLongerRecommended', ageLimit: 'replaced' });
     expect(stateOf(r, 'dtap', 5).state).toBe('notNeeded');
-    // Catch-up starts at 7 years (Jan 1, 2026): then 4 weeks later, then 6 months after that; the booster follows.
+    // Catch-up starts at 7 years (Jan 1, 2026). Only the first missing dose is overdue: the next is 4 weeks after today at
+    // the earliest, then 6 months after that; the booster follows.
     expect(tdap(r).map((d) => [d.doseNumber, d.state, d.olderCatchUp ?? false, d.windowStart])).toEqual([
       [1, 'overdue', true, '2026-01-01'],
-      [2, 'overdue', true, '2026-01-29'],
-      [3, 'overdue', true, '2026-07-29'],
+      [2, 'upcoming', true, '2026-12-21'],
+      [3, 'upcoming', true, '2027-06-21'],
       [4, 'upcoming', false, '2030-01-01'],
     ]);
     // A missing dose opens a new Tdap record.
     expect(tdap(r)[0].link).toEqual({ vaccineId: 'tdap', doseNumber: 1 });
     expect(r.catchUp.filter((c) => c.vaccineId === 'tdap').map((c) => [c.doseNumber, c.earliestDate, c.olderCatchUp])).toEqual([
       [1, '2026-11-23', true],
-      [2, '2026-11-23', true],
-      [3, '2026-11-23', true],
     ]);
   });
 
@@ -323,7 +322,7 @@ describe('Td/Tdap catch-up from 7 years (Table 2’s Td/Tdap row, catchUpFor on 
     for (const n of [4, 5]) expect(stateOf(r, 'dtap', n).state).toBe('notNeeded');
     expect(tdap(r).map((d) => [d.state, d.windowStart])).toEqual([
       ['overdue', '2023-06-01'],
-      ['overdue', '2023-12-01'],
+      ['upcoming', '2027-05-23'], // the final dose: 6 months after today at the earliest
       ['upcoming', '2027-06-01'],
     ]);
   });
@@ -361,7 +360,7 @@ describe('Td/Tdap catch-up from 7 years (Table 2’s Td/Tdap row, catchUpFor on 
 
   it('a DTaP given by mistake at 10+ counts as a catch-up dose and the booster', () => {
     const r = run({ dob: '2014-01-15', today: '2025-06-15', doses: [got('dtap', 1, '2024-03-01')] });
-    expect(tdap(r).map((d) => d.state)).toEqual(['overdue', 'overdue', 'notNeeded']); // 2 more catch-up doses; the booster is done
+    expect(tdap(r).map((d) => d.state)).toEqual(['overdue', 'upcoming', 'notNeeded']); // 2 more catch-up doses; the booster is done
   });
 
   it('Delayed, Not sure and the like apply to the missing doses in order', () => {
@@ -384,6 +383,19 @@ describe('Td/Tdap catch-up from 7 years (Table 2’s Td/Tdap row, catchUpFor on 
     expect(stateOf(r, 'dtap', 4).ageLimit).toBe('replaced');
     expect(stateOf(r, 'dtap', 5).state).toBe('notNeeded');
     expect(tdap(r)[0]).toMatchObject({ state: 'dueNow', olderCatchUp: true, windowStart: '2026-12-01' });
+  });
+
+  it('a missing dose is never overdue together with the one before it: the next is spaced from today until that one is given', () => {
+    const doses = [got('dtap', 1, '2018-01-01'), got('dtap', 2, '2018-03-01')];
+    const base = { dob: '2017-11-01', doses }; // Noah's case: 2 catch-up doses, the second 6 months after the first
+    const at = (today: string) => tdap(run({ ...base, today })).filter((d) => d.olderCatchUp);
+    expect(at('2026-12-17').map((d) => [d.state, d.windowStart])).toEqual([
+      ['overdue', '2024-11-01'],
+      ['upcoming', '2027-06-17'],
+    ]);
+    expect(at('2027-12-17').map((d) => d.state)).toEqual(['overdue', 'upcoming']);
+    const given = run({ ...base, today: '2026-12-17', doses: [...doses, got('tdap', 1, '2026-05-01')] });
+    expect(tdap(given).map((d) => d.state)).toEqual(['received', 'overdue', 'upcoming']); // dose 1 given: dose 2 was due Nov 1
   });
 
   it('with no DTaP history, catch-up doses are Not entered, not overdue (rule 2)', () => {

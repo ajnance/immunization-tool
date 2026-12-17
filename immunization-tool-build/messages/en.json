@@ -260,6 +260,8 @@
     "dueDose": "Dose {n} of {of} due"
   },
   "home": {
+    "tdapOrTd": "Tdap or Td",
+    "olderCatchUp": "Catch-up from 7 years",
     "title": "Child Status",
     "alertSchedule": "The AAP updated its vaccine schedule on {date}.",
     "alertLink": "See what changed",

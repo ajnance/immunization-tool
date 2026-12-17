@@ -85,6 +85,8 @@ function DoseLink({
   const text = useScheduleText();
   const label = text.stateLabel(dose, childName);
   const delayedTo = text.delayedDate(dose);
+  // A dose timed from the previous one has no date until that one is given: say what it waits for.
+  const timing = showVaccine && dose.state === 'upcoming' && !dose.windowStart && text.relativeStart(dose) ? text.doseWindowLabel(dose) : undefined;
   return (
     // Accessible name = the visible text, with the vaccine name hidden in front
     // where it isn't shown (WCAG 2.5.3): "Hepatitis B Dose 1 Given Mar 20, 2025".
@@ -95,6 +97,7 @@ function DoseLink({
       <span className={s.doseName}>
         {showVaccine ? `${text.vaccineShort(dose.vaccineId)} · ` : <span className="visually-hidden">{text.vaccineName(dose.vaccineId)} </span>}
         {text.doseLabel(dose.doseNumber)}
+        {timing && <span className={s.timing}> {timing}</span>}
       </span>
       {delayedTo ? (
         // Two chips: that it's delayed, and its regular status at the new date.
@@ -146,16 +149,21 @@ export function ScheduleTimeline({ schedule, childId, childName }: { schedule: C
 
   // Group by recommended age window, in date order. A delayed dose stays in its original place: its regular age
   // group, placed by where it sat before the delay moved it (`scheduledStart`). A dose timed from the previous dose
-  // (e.g. HPV 2: 6–12 months after dose 1) goes where the recommended gap puts it, taking the previous dose as given
-  // when it was given, when it's Delayed to, or else when it's recommended. Only a dose with no date at all goes last.
+  // (e.g. HPV 2: 6–12 months after dose 1) goes in that dose's age group, after it. Its place there comes from the
+  // recommended gap, taking the previous dose as given when it was given, when it's Delayed to, or else when it's
+  // recommended. Only a dose with no date at all goes last.
   const doses = schedule.series.flatMap((x) => x.doses);
   const placed = new Map<DoseState, string>();
+  const groupOf = new Map<DoseState, string>();
   for (const series of schedule.series) {
     let previous: string | undefined; // when the previous dose was (or is expected to be) given
+    let previousGroup: string | undefined;
     for (const d of series.doses) {
       const gap = text.relativeStart(d);
       const at = (text.delayedDate(d) ? d.scheduledStart : d.windowStart) ?? (gap && previous ? addAge(previous, gap) : undefined);
       if (at) placed.set(d, at);
+      previousGroup = (gap && previousGroup) || text.doseWindowLabel(d);
+      groupOf.set(d, previousGroup);
       previous = d.record?.dateGiven ?? text.delayedDate(d) ?? d.windowStart ?? at;
     }
   }
@@ -163,7 +171,7 @@ export function ScheduleTimeline({ schedule, childId, childName }: { schedule: C
   const dated = doses.filter((d) => when(d)).sort((a, b) => when(a)!.localeCompare(when(b)!));
   const groups: Array<{ key: string; label: string; start: string; doses: DoseState[] }> = [];
   for (const d of dated) {
-    const key = text.doseWindowLabel(d);
+    const key = groupOf.get(d)!;
     const g = groups.find((x) => x.key === key);
     if (g) g.doses.push(d);
     else groups.push({ key, label: key, start: when(d)!, doses: [d] });

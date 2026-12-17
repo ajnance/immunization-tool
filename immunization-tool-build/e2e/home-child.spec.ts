@@ -462,3 +462,13 @@ test('schedule List view is alphabetical by vaccine name', async ({ page }) => {
   expect(en[0]).toBe('Chickenpox (varicella)');
   expect(en).toEqual([...en].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
 });
+
+test('timeline: HPV dose 2 sits under "9–12 years" with dose 1, and says what it is timed from until dose 1 is given', async ({ page }) => {
+  await logIn(page);
+  await page.getByTestId('child-card').filter({ hasText: 'Maya' }).getByRole('link').click();
+  await showSchedule(page, 'timeline');
+  const sched = page.getByRole('tabpanel', { name: 'Schedule' });
+  const stage = sched.getByRole('listitem').filter({ has: page.getByRole('heading', { name: '9–12 years', exact: true }) });
+  await expect(stage.getByRole('link')).toHaveText([/HPV · Dose 1/, /HPV · Dose 2 6–12 months after dose 1\s*Upcoming/]);
+  await expect(sched.getByRole('heading', { name: /after dose/ })).toHaveCount(0);
+});

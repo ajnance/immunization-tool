@@ -277,12 +277,18 @@ function ChildCard({ child, schedule }: { child: SetUpChild; schedule: ChildSche
   const next = schedule ? nextUp(schedule) : null;
   const listed = next?.doses.slice(0, MAX_LISTED) ?? [];
   const more = (next?.doses.length ?? 0) - listed.length;
+  // An older child's catch-up dose is Tdap or Td. A vaccine with several doses on the list gets dose numbers.
+  const vaccineLine = (d: DoseState) => {
+    const name = d.olderCatchUp ? t('tdapOrTd') : text.vaccineShort(d.vaccineId);
+    const repeated = (next?.doses.filter((x) => x.vaccineId === d.vaccineId).length ?? 0) > 1;
+    return repeated ? `${name} · ${text.doseLabel(d.doseNumber)}` : name;
+  };
   return (
     <ChildStatusCard
       name={child.name}
       href={`/child/${child.id}`}
       status={schedule?.timingStatus}
-      next={listed.map((d) => ({ key: `${d.vaccineId}-${d.doseNumber}`, vaccine: text.vaccineShort(d.vaccineId), window: text.doseWindowLabel(d) }))}
+      next={listed.map((d) => ({ key: `${d.vaccineId}-${d.doseNumber}`, vaccine: vaccineLine(d), window: d.olderCatchUp ? t('olderCatchUp') : text.doseWindowLabel(d) }))}
       moreLabel={more > 0 ? t('more', { count: more }) : undefined}
       nothingDueLabel={t('nothingDue')}
       needsInfoLabel={schedule && schedule.counts.needsInfo > 0 ? t('needsInfo', { count: schedule.counts.needsInfo }) : undefined}

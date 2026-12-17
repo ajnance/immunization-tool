@@ -53,9 +53,15 @@
   gap: var(--space-1);
 }
 .doseName {
-  flex: none;
+  flex: 0 1 auto;
   font-size: var(--text-sm);
   white-space: nowrap;
+}
+/* Under a dose with no date yet: "6–12 months after dose 1". */
+.timing {
+  display: block;
+  color: var(--color-text-muted);
+  white-space: normal;
 }
 
 /* Timeline: a vertical line with age stages. */

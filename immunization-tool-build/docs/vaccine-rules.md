@@ -212,7 +212,7 @@ Table 2 has a separate Td/Tdap row for 7–18 years: from 7, a child behind on D
 
 - **Fully vaccinated** = 5 valid DTaP doses, or 4 if dose 4 was given at 4 years or older.
 - **Doses needed in all** (DTaP already given + catch-up): 4 if the first DTaP dose was before the 1st birthday, otherwise 3.
-- **Spacing:** each catch-up dose 4 weeks after the previous one; the final one 6 months after.
+- **Spacing:** each catch-up dose 4 weeks after the previous one; the final one 6 months after. While a dose is due or overdue but not given, the next is spaced from today, so only the first missing dose is overdue.
 - **DTaP from 7:** its missing doses read "Now given as Td or Tdap" (as many as the catch-up needs; the rest are Not needed). They stay on the list so DTaP history can still be entered.
 - **On the Tdap series:** the catch-up doses come first, then the 11–12 booster. The chips read "Overdue · Tdap or Td" and the window reads "Catch-up from 7 years (Tdap or Td)". They're due for 1 month from their start, then overdue (or Not entered with no DTaP, Td or Tdap history).
 - **Recording:** a caregiver records a Td (Td is in the vaccine catalog) or a Tdap, and the app works out which dose it is: Td and Tdap given at 7 or older fill the catch-up doses in date order, and the first Tdap at 10 or older is also the booster. A record's dose number doesn't matter. Other entries (Not sure, Delayed, Declined) apply to the missing doses in order. **App rule** for that last part.

@@ -422,7 +422,7 @@ const RECORD_STATE: Partial<Record<DoseRecord['status'], DoseState['state']>> = 
  * not), or a DTaP by mistake then, is the booster. The app works this out from the dates, so a record's dose number
  * doesn't matter. Other entries (Not sure, Delayed, Declined…) apply to the missing doses in order. A missing catch-up
  * dose is due for 1 month from its start (4 weeks after the previous dose, the last 6 months), then overdue (Not
- * entered with no DTaP, Td or Tdap history: rule 2). Td or Tdap given at 7–9 beyond the catch-up doesn't count.
+ * entered with no DTaP, Td or Tdap history: rule 2). While one is due or overdue, the next is spaced from today. Td or Tdap given at 7–9 beyond the catch-up doesn't count.
  */
 function computeTdFamily(series: ScheduleSeries, input: ScheduleInput, target: SeriesState | undefined): SeriesState {
   const rule = series.catchUpFor!;
@@ -495,7 +495,10 @@ function computeTdFamily(series: ScheduleSeries, input: ScheduleInput, target: S
       ...(plannedDate ? { plannedDate } : {}),
       ...(state === 'noLongerRecommended' ? { ageLimit: 'remaining' as const } : {}),
     });
-    anchor = state === 'postponed' && plannedDate ? plannedDate : start;
+    // A dose that's due but still missing can't be given before today, so the next one is spaced from today at the
+    // earliest: only the first missing dose is ever overdue.
+    if (state === 'postponed' && plannedDate) anchor = plannedDate;
+    else anchor = state === 'dueNow' || state === 'overdue' ? max(start, today) : start;
   }
 
   // The booster: the first Tdap at 10 or older (also a catch-up dose or not); a DTaP given by mistake then counts too.

@@ -260,6 +260,8 @@
     "dueDose": "Le toca la dosis {n} de {of}"
   },
   "home": {
+    "tdapOrTd": "Tdap o Td",
+    "olderCatchUp": "Puesta al día desde los 7 años",
     "title": "Estado de los niños",
     "alertSchedule": "La AAP actualizó su calendario de vacunas el {date}.",
     "alertLink": "Ver qué cambió",

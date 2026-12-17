@@ -482,7 +482,8 @@ test('Noah (9, behind on DTaP): Td/Tdap catch-up on the Tdap series, recorded as
   await expect(page.getByRole('link', { name: 'Diphtheria, tetanus and whooping cough (DTaP) Dose 5 Not needed' })).toBeVisible();
   // The catch-up doses are on Tdap, then the 11–12 booster.
   await expect(page.getByRole('link', { name: /\(Tdap\) Dose 1 Overdue · Tdap or Td/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 2 Overdue · Tdap or Td/ })).toBeVisible();
+  // Only the first is overdue: the second can't be given until 6 months after it.
+  await expect(page.getByRole('link', { name: /\(Tdap\) Dose 2 From .* · Tdap or Td/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /\(Tdap\) Dose 3 From/ })).toBeVisible();
   // Hib 3 at 16 months, IPV 3 at 4 years: the next dose isn't needed.
   await expect(page.getByRole('link', { name: /Haemophilus.*Dose 4 Not needed/ })).toBeVisible();
@@ -518,7 +519,7 @@ test('Noah (9, behind on DTaP): Td/Tdap catch-up on the Tdap series, recorded as
   await page.getByRole('button', { name: 'Save' }).click();
   await showSchedule(page);
   await expect(page.getByRole('link', { name: new RegExp(`\\(Tdap\\) Dose 1 Given ${month} ${lastMonth.getUTCFullYear()}`) })).toBeVisible();
-  // The last catch-up dose is 6 months after it, so it isn't overdue any more.
+  // The last catch-up dose is 6 months after it.
   await expect(page.getByRole('link', { name: /\(Tdap\) Dose 2 From .* · Tdap or Td/ })).toBeVisible();
 
   // DTaP 5 can be not needed: the choice is there.
